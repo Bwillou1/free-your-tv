@@ -1,0 +1,171 @@
+import { WALLPAPERS } from '../config/wallpapers';
+import { DEFAULT_REGION_CODE } from '../config/regions';
+import type { Locale } from '../i18n';
+
+export const PREFERENCES_STORAGE_KEY = 'fytv_preferences_v1';
+export const WALLPAPER_INTERVAL_OPTIONS = [0, 1, 5, 15, 30, 60] as const;
+export const TEXT_SCALE_OPTIONS = ['normal', 'large', 'xlarge'] as const;
+
+export type TextScale = (typeof TEXT_SCALE_OPTIONS)[number];
+
+export interface TvPreferences {
+  wallpaperIndex: number;
+  /** Zero disables automatic wallpaper changes. */
+  wallpaperIntervalMinutes: number;
+  textScale: TextScale;
+  locale: Locale;
+  region: string;
+}
+
+export type TvPreferencesPatch = Partial<TvPreferences>;
+
+export const DEFAULT_PREFERENCES: TvPreferences = {
+  wallpaperIndex: 0,
+  wallpaperIntervalMinutes: 5,
+  textScale: 'normal',
+  locale: 'en',
+  region: DEFAULT_REGION_CODE
+};
+
+const PREFERENCE_KEYS = new Set([
+  'wallpaperIndex',
+  'wallpaperIntervalMinutes',
+  'textScale',
+  'locale',
+  'region'
+]);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object';
+}
+
+function isLocale(value: unknown): value is Locale {
+  return value === 'en' || value === 'fr' || value === 'es' || value === 'de';
+}
+
+function isRegion(value: unknown): value is string {
+  return typeof value === 'string' && /^[A-Z]{2}$/.test(value);
+}
+
+function isWallpaperIndex(value: unknown): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isSafeInteger(value) &&
+    value >= 0 &&
+    value < WALLPAPERS.length
+  );
+}
+
+function isWallpaperInterval(value: unknown): value is number {
+  return (
+    typeof value === 'number' &&
+    (WALLPAPER_INTERVAL_OPTIONS as readonly number[]).includes(value)
+  );
+}
+
+function isTextScale(value: unknown): value is TextScale {
+  return (TEXT_SCALE_OPTIONS as readonly string[]).includes(value as string);
+}
+
+/** Validate and whitelist a remote or local settings patch. */
+export function sanitizePreferencesPatch(value: unknown): TvPreferencesPatch | null {
+  if (!isRecord(value)) return null;
+  if (Object.keys(value).some((key) => !PREFERENCE_KEYS.has(key))) return null;
+  const patch: TvPreferencesPatch = {};
+  let recognized = false;
+
+  if (value.wallpaperIndex !== undefined) {
+    if (!isWallpaperIndex(value.wallpaperIndex)) return null;
+    patch.wallpaperIndex = value.wallpaperIndex;
+    recognized = true;
+  }
+  if (value.wallpaperIntervalMinutes !== undefined) {
+    if (!isWallpaperInterval(value.wallpaperIntervalMinutes)) return null;
+    patch.wallpaperIntervalMinutes = value.wallpaperIntervalMinutes;
+    recognized = true;
+  }
+  if (value.textScale !== undefined) {
+    if (!isTextScale(value.textScale)) return null;
+    patch.textScale = value.textScale;
+    recognized = true;
+  }
+  if (value.locale !== undefined) {
+    if (!isLocale(value.locale)) return null;
+    patch.locale = value.locale;
+    recognized = true;
+  }
+  if (value.region !== undefined) {
+    if (!isRegion(value.region)) return null;
+    patch.region = value.region;
+    recognized = true;
+  }
+  return recognized ? patch : null;
+}
+
+export function isTvPreferences(value: unknown): value is TvPreferences {
+  if (!isRecord(value)) return false;
+  if (Object.keys(value).some((key) => !PREFERENCE_KEYS.has(key))) return false;
+  return (
+    isWallpaperIndex(value.wallpaperIndex) &&
+    isWallpaperInterval(value.wallpaperIntervalMinutes) &&
+    isTextScale(value.textScale) &&
+    isLocale(value.locale) &&
+    isRegion(value.region)
+  );
+}
+
+export function mergePreferences(
+  current: TvPreferences,
+  patch: TvPreferencesPatch
+): TvPreferences {
+  return { ...current, ...patch };
+}
+
+function readStoredPreferences(): TvPreferences {
+  try {
+    if (typeof localStorage === 'undefined') return { ...DEFAULT_PREFERENCES };
+    const raw = localStorage.getItem(PREFERENCES_STORAGE_KEY);
+    if (!raw) return { ...DEFAULT_PREFERENCES };
+    const parsed: unknown = JSON.parse(raw);
+    if (!isTvPreferences(parsed)) return { ...DEFAULT_PREFERENCES };
+    return { ...parsed };
+  } catch {
+    return { ...DEFAULT_PREFERENCES };
+  }
+}
+
+export function loadPreferences(): TvPreferences {
+  const stored = readStoredPreferences();
+  // Migrate the original independent locale/region keys without overwriting a
+  // newer synchronized preference value.
+  try {
+    if (typeof localStorage === 'undefined') return stored;
+    const rawPreferences = localStorage.getItem(PREFERENCES_STORAGE_KEY);
+    if (rawPreferences) return stored;
+    const locale = localStorage.getItem('fytv_locale');
+    const region = localStorage.getItem('fytv_region');
+    return {
+      ...stored,
+      locale: isLocale(locale) ? locale : stored.locale,
+      region: isRegion(region) ? region : stored.region
+    };
+  } catch {
+    return stored;
+  }
+}
+
+export function savePreferences(preferences: TvPreferences): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(PREFERENCES_STORAGE_KEY, JSON.stringify(preferences));
+    }
+  } catch {
+    // Keep the in-memory preferences when storage is unavailable.
+  }
+}
+
+export function applyPreferencesToDocument(preferences: TvPreferences): void {
+  if (typeof document === 'undefined') return;
+  document.documentElement.dataset.textScale = preferences.textScale;
+  document.documentElement.lang = preferences.locale;
+}

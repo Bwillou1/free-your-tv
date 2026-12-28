@@ -1,72 +1,211 @@
 import Hls from 'hls.js';
+import {
+  checkStream,
+  getStreamRejection,
+  inspectHlsManifest,
+  inspectHlsMetadata,
+  streamGuard,
+  type StreamChannelIdentity,
+  type StreamRejection
+} from '../streams/streamGuard';
 
 export interface PlayerController {
   destroy: () => void;
 }
 
+export interface PlayHlsCallbacks {
+  onReady?: () => void;
+  onError?: () => void;
+  onReject?: (rejection: StreamRejection) => void;
+}
+
+function clearVideo(video: HTMLVideoElement): void {
+  video.pause();
+  video.removeAttribute('src');
+  // Load stops the old resource after the source attribute is removed.
+  video.load();
+}
+
+function configureVideo(video: HTMLVideoElement): void {
+  video.playsInline = true;
+  video.autoplay = true;
+  video.preload = 'auto';
+  video.setAttribute?.('playsinline', '');
+  video.setAttribute?.('webkit-playsinline', '');
+}
+
 /**
  * Attaches an HLS stream to a <video> element using hls.js,
  * with automatic fallback to native HLS playback (Safari / webOS / iOS).
+ * Every path passes through the stream guard before a source is attached.
  */
 export function playHlsStream(
   video: HTMLVideoElement,
   url: string,
-  callbacks: { onReady?: () => void; onError?: () => void } = {}
+  callbacks: PlayHlsCallbacks = {},
+  channel?: StreamChannelIdentity
 ): PlayerController {
+  configureVideo(video);
   let hls: Hls | null = null;
   let destroyed = false;
+  let rejected = false;
+  const abort = new AbortController();
+  let removeNativeListeners: (() => void) | null = null;
+  let removeEncryptionListeners: (() => void) | null = null;
+
+  const reject = (rejection: StreamRejection): void => {
+    if (destroyed || rejected) return;
+    rejected = true;
+    abort.abort();
+    if (hls) {
+      hls.destroy();
+      hls = null;
+    }
+    removeEncryptionListeners?.();
+    removeEncryptionListeners = null;
+    removeNativeListeners?.();
+    removeNativeListeners = null;
+    clearVideo(video);
+    callbacks.onReject?.(rejection);
+  };
+
+  const listenForEncryption = (): void => {
+    if (removeEncryptionListeners) return;
+    const onEncrypted = () => reject({ reason: 'drm', channel: channel?.name });
+    video.addEventListener('encrypted', onEncrypted);
+    video.addEventListener('webkitneedkey', onEncrypted);
+    removeEncryptionListeners = () => {
+      video.removeEventListener('encrypted', onEncrypted);
+      video.removeEventListener('webkitneedkey', onEncrypted);
+    };
+  };
 
   const tryPlay = () => {
-    video.play().catch(() => {
+    if (destroyed || rejected) return;
+    void video.play().catch(() => {
       // Autoplay might require user interaction in some desktop browsers.
     });
   };
 
-  if (Hls.isSupported()) {
+  const inspectMetadata = (data: unknown): boolean => {
+    const rejection = inspectHlsMetadata(data);
+    if (rejection) {
+      reject({ ...rejection, channel: channel?.name });
+      return true;
+    }
+    return false;
+  };
+
+  const setupHls = (): void => {
+    listenForEncryption();
     hls = new Hls({
       enableWorker: true,
-      lowLatencyMode: true
+      lowLatencyMode: true,
+      // The shield never decrypts content or configures a DRM license service.
+      enableSoftwareAES: false,
+      emeEnabled: false
     });
-    hls.loadSource(url);
-    hls.attachMedia(video);
+
+    hls.on(Hls.Events.MANIFEST_LOADED, (_event, data) => {
+      if (inspectMetadata(data)) return;
+    });
+    hls.on(Hls.Events.LEVEL_LOADED, (_event, data) => {
+      const rejection = inspectHlsManifest(data.details.m3u8, channel) ?? inspectHlsMetadata(data.details);
+      if (rejection) reject({ ...rejection, channel: channel?.name });
+    });
+    hls.on(Hls.Events.AUDIO_TRACK_LOADED, (_event, data) => {
+      const rejection = inspectHlsManifest(data.details.m3u8, channel) ?? inspectHlsMetadata(data.details);
+      if (rejection) reject({ ...rejection, channel: channel?.name });
+    });
+    hls.on(Hls.Events.FRAG_LOADING, (_event, data) => {
+      inspectMetadata(data);
+    });
+    hls.on(Hls.Events.KEY_LOADING, (_event, data) => {
+      inspectMetadata(data);
+    });
+    hls.on(Hls.Events.KEY_LOADED, (_event, data) => {
+      inspectMetadata(data);
+    });
+    hls.on(Hls.Events.FRAG_DECRYPTED, (_event, data) => {
+      inspectMetadata(data);
+    });
     hls.on(Hls.Events.MANIFEST_PARSED, () => {
-      if (destroyed) return;
+      if (destroyed || rejected) return;
       callbacks.onReady?.();
       tryPlay();
     });
     hls.on(Hls.Events.ERROR, (_event, data) => {
-      if (destroyed) return;
-      if (data.fatal) {
-        callbacks.onError?.();
-      }
+      if (destroyed || rejected) return;
+      if (inspectMetadata(data)) return;
+      if (data.fatal) callbacks.onError?.();
     });
-  } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-    video.src = url;
+
+    hls.loadSource(url);
+    hls.attachMedia(video);
+  };
+
+  const setupNativeHls = (): void => {
+    listenForEncryption();
     const onLoaded = () => {
-      if (destroyed) return;
+      if (destroyed || rejected) return;
       callbacks.onReady?.();
       tryPlay();
     };
     const onErr = () => {
-      if (destroyed) return;
+      if (destroyed || rejected) return;
       callbacks.onError?.();
     };
     video.addEventListener('loadedmetadata', onLoaded, { once: true });
     video.addEventListener('error', onErr, { once: true });
-  } else {
-    callbacks.onError?.();
-  }
+    removeNativeListeners = () => {
+      video.removeEventListener('loadedmetadata', onLoaded);
+      video.removeEventListener('error', onErr);
+    };
+    video.src = url;
+  };
+
+  // The guard emits an immediate status snapshot; defer it so callers can finish
+  // assigning their controller before a cached blocklist rejection is delivered.
+  const unsubscribe = streamGuard.subscribe(() => {
+    queueMicrotask(() => {
+      if (destroyed || rejected) return;
+      const rejection = getStreamRejection(url, channel);
+      if (rejection) reject(rejection);
+    });
+  });
+
+  const start = async (): Promise<void> => {
+    const rejection = await checkStream(url, channel, abort.signal);
+    if (destroyed || rejected) return;
+    if (rejection) {
+      reject(rejection);
+      return;
+    }
+    if (Hls.isSupported()) {
+      setupHls();
+    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      setupNativeHls();
+    } else {
+      callbacks.onError?.();
+    }
+  };
+  void start();
 
   return {
     destroy: () => {
+      if (destroyed) return;
       destroyed = true;
+      abort.abort();
+      unsubscribe();
+      removeEncryptionListeners?.();
+      removeEncryptionListeners = null;
+      removeNativeListeners?.();
+      removeNativeListeners = null;
       if (hls) {
         hls.destroy();
         hls = null;
       }
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
+      clearVideo(video);
     }
   };
 }

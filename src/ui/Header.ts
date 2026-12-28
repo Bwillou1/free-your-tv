@@ -1,9 +1,8 @@
-import { getLocale, SUPPORTED_LOCALES, t, type Locale } from '../i18n';
+import { getLocale, t } from '../i18n';
+import { escapeHtml } from './html';
 
 export interface HeaderProps {
   wallpaperCaption: string;
-  onLocaleChange: (locale: Locale) => void;
-  onOpenPairing: () => void;
   onOpenSettings: () => void;
 }
 
@@ -33,8 +32,6 @@ function formatDate(): string {
 }
 
 export function renderHeader(container: HTMLElement, props: HeaderProps): void {
-  const activeLocale = getLocale();
-
   container.innerHTML = `
     <header class="ag-header">
       <div class="ag-clock-block">
@@ -51,48 +48,19 @@ export function renderHeader(container: HTMLElement, props: HeaderProps): void {
           <button
             type="button"
             class="ag-circle-btn"
-            data-role="lang-cycle"
-            aria-label="${t('nav.language')}"
-            title="${t('nav.language')}: ${activeLocale.toUpperCase()}"
-          >
-            <span class="ag-lang-code">${activeLocale.toUpperCase()}</span>
-          </button>
-
-          <button
-            type="button"
-            class="ag-circle-btn"
-            data-role="pair-btn"
-            aria-label="${t('nav.pair')}"
-            title="${t('nav.pair')}"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M20 14v.01"/><path d="M20 20h.01"/><path d="M14 20h3"/>
-            </svg>
-          </button>
-
-          <button
-            type="button"
-            class="ag-circle-btn"
             data-role="settings-btn"
             aria-label="${t('nav.settings')}"
             title="${t('nav.settings')}"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
             </svg>
           </button>
         </div>
-        ${props.wallpaperCaption ? `<span class="ag-wallpaper-caption">${props.wallpaperCaption}</span>` : ''}
+        ${props.wallpaperCaption ? `<span class="ag-wallpaper-caption">${escapeHtml(props.wallpaperCaption)}</span>` : ''}
       </div>
     </header>
   `;
 
-  container.querySelector('[data-role="lang-cycle"]')?.addEventListener('click', () => {
-    const idx = SUPPORTED_LOCALES.findIndex((l) => l.code === activeLocale);
-    const next = SUPPORTED_LOCALES[(idx + 1) % SUPPORTED_LOCALES.length].code;
-    props.onLocaleChange(next);
-  });
-
-  container.querySelector('[data-role="pair-btn"]')?.addEventListener('click', props.onOpenPairing);
   container.querySelector('[data-role="settings-btn"]')?.addEventListener('click', props.onOpenSettings);
 }

@@ -1,16 +1,21 @@
 import type { CatalogCategoryId, CatalogItem, CatalogRow } from '../core/catalogBuilder';
 import { getUniformTileColor } from '../core/tileTheme';
 import { t } from '../i18n';
+import { escapeHtml } from './html';
+import { focusAndCenter } from './focus';
 
 export type DockItem = CatalogItem;
 
 export interface LibraryModalHandle {
   destroy: () => void;
+  navigate: (direction: 'left' | 'right' | 'up' | 'down') => void;
+  select: () => void;
 }
 
 const FILTER_PILLS: readonly ('all' | CatalogCategoryId)[] = [
   'all',
   'apps',
+  'shortcuts',
   'news',
   'movies',
   'docs',
@@ -21,12 +26,12 @@ const FILTER_PILLS: readonly ('all' | CatalogCategoryId)[] = [
 ];
 
 function getTileVisual(item: CatalogItem): { style: string; html: string; hasBanner: boolean } {
-  if (item.kind === 'app') {
+  if (item.kind === 'app' || item.kind === 'web') {
     const app = item.data;
-    if (app.banner) {
+    if (item.kind === 'app' && app.banner) {
       return {
         style: `background: #0d111a;`,
-        html: `<img class="tile-banner-img" src="${app.banner}" alt="${app.name}" loading="lazy" />`,
+        html: `<img class="tile-banner-img" src="${escapeHtml(app.banner)}" alt="${escapeHtml(app.name)}" loading="lazy" />`,
         hasBanner: true
       };
     }
@@ -37,16 +42,16 @@ function getTileVisual(item: CatalogItem): { style: string; html: string; hasBan
         hasBanner: false
       };
     }
-    if (app.icon) {
+    if (item.kind === 'app' && app.icon) {
       return {
         style: `background: ${app.accentColor}; color: ${app.textColor ?? '#FFFFFF'};`,
-        html: `<img class="tile-logo-img" src="${app.icon}" alt="${app.name}" loading="lazy" />`,
+        html: `<img class="tile-logo-img" src="${escapeHtml(app.icon)}" alt="${escapeHtml(app.name)}" loading="lazy" />`,
         hasBanner: false
       };
     }
     return {
       style: `background: ${app.accentColor}; color: ${app.textColor ?? '#FFFFFF'};`,
-      html: `<span class="ag-tile-wordmark">${app.name}</span>`,
+      html: `<span class="ag-tile-wordmark">${escapeHtml(app.name)}</span>`,
       hasBanner: false
     };
   }
@@ -57,13 +62,13 @@ function getTileVisual(item: CatalogItem): { style: string; html: string; hasBan
   if (ch.logo) {
     return {
       style: `background: ${bg}; color: ${textColor};`,
-      html: `<img class="tile-logo-img" src="${ch.logo}" alt="${ch.name}" loading="lazy" />`,
+      html: `<img class="tile-logo-img" src="${escapeHtml(ch.logo)}" alt="${escapeHtml(ch.name)}" loading="lazy" />`,
       hasBanner: false
     };
   }
   return {
     style: `background: ${bg}; color: ${textColor};`,
-    html: `<span class="ag-tile-wordmark">${ch.name}</span>`,
+    html: `<span class="ag-tile-wordmark">${escapeHtml(ch.name)}</span>`,
     hasBanner: false
   };
 }
@@ -72,11 +77,13 @@ export function openLibraryModal(
   rowsPromise: Promise<CatalogRow[]>,
   fallbackRows: CatalogRow[],
   onSelect: (item: CatalogItem) => void,
-  onClose: () => void
+  onClose: () => void,
+  initialQuery = '',
+  initialFilter: 'all' | CatalogCategoryId = 'all'
 ): LibraryModalHandle {
   let rows: CatalogRow[] = fallbackRows;
-  let activeFilter: 'all' | CatalogCategoryId = 'all';
-  let query = '';
+  let activeFilter: 'all' | CatalogCategoryId = initialFilter;
+  let query = initialQuery;
   let destroyed = false;
 
   const overlay = document.createElement('div');
@@ -121,10 +128,12 @@ export function openLibraryModal(
                     <button
                       type="button"
                       class="catalog-card ${v.hasBanner ? 'has-banner' : ''}"
-                      style="${v.style}"
-                      data-row="${row.id}"
+                      style="${escapeHtml(v.style)}"
+                      data-row="${escapeHtml(row.id)}"
                       data-idx="${idx}"
-                      title="${item.data.name}"
+                      data-source="${item.kind === 'channel' ? 'iptv' : item.data.source}"
+                      aria-label="${escapeHtml(item.data.name)}"
+                      title="${escapeHtml(item.data.name)}"
                     >
                       ${v.html}
                     </button>
@@ -198,6 +207,7 @@ export function openLibraryModal(
   overlay.querySelector('[data-role="close-btn"]')?.addEventListener('click', onClose);
 
   const searchInput = overlay.querySelector<HTMLInputElement>('[data-role="search"]');
+  if (searchInput) searchInput.value = initialQuery;
   searchInput?.addEventListener('input', () => {
     query = searchInput.value;
     renderRows();
@@ -213,6 +223,7 @@ export function openLibraryModal(
   });
 
   renderRows();
+  if (initialQuery) searchInput?.focus();
 
   rowsPromise
     .then((loaded) => {
@@ -224,10 +235,59 @@ export function openLibraryModal(
       // Keep fallback rows visible.
     });
 
+  const catalogCards = (): HTMLButtonElement[] =>
+    Array.from(overlay.querySelectorAll<HTMLButtonElement>('.catalog-card'));
+
+  const focusCard = (card: HTMLButtonElement): void => {
+    overlay.querySelectorAll('.catalog-card.is-focused').forEach((item) => item.classList.remove('is-focused'));
+    card.classList.add('is-focused');
+    focusAndCenter(card);
+  };
+
+  const navigate = (direction: 'left' | 'right' | 'up' | 'down'): void => {
+    if (destroyed) return;
+    const cards = catalogCards();
+    if (cards.length === 0) return;
+    const active = document.activeElement as HTMLButtonElement | null;
+    const activeIndex = cards.indexOf(active as HTMLButtonElement);
+    if (activeIndex < 0) {
+      focusCard(cards[0]);
+      return;
+    }
+    const rows = Array.from(overlay.querySelectorAll<HTMLElement>('.catalog-row'))
+      .map((row) => Array.from(row.querySelectorAll<HTMLButtonElement>('.catalog-card')))
+      .filter((row) => row.length > 0);
+    const rowIndex = rows.findIndex((row) => row.includes(cards[activeIndex]));
+    const cardIndex = rows[rowIndex]?.indexOf(cards[activeIndex]) ?? 0;
+    if (direction === 'left' || direction === 'right') {
+      const row = rows[rowIndex];
+      const offset = direction === 'left' ? -1 : 1;
+      const target = row?.[Math.max(0, Math.min(row.length - 1, cardIndex + offset))];
+      if (target) focusCard(target);
+      return;
+    }
+    const targetRow = rows[Math.max(0, Math.min(rows.length - 1, rowIndex + (direction === 'up' ? -1 : 1)))];
+    if (targetRow?.length) focusCard(targetRow[Math.min(cardIndex, targetRow.length - 1)]);
+  };
+
+  const select = (): void => {
+    if (destroyed) return;
+    const cards = catalogCards();
+    const active = cards.find((card) => card === document.activeElement) ?? cards[0];
+    active?.click();
+  };
+
+  if (!initialQuery) {
+    const firstCard = catalogCards()[0];
+    if (firstCard) focusCard(firstCard);
+  }
+
   return {
     destroy: () => {
       destroyed = true;
       overlay.remove();
-    }
+    },
+    navigate,
+    select
   };
 }

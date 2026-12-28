@@ -26,10 +26,9 @@ export interface LauncherApp {
   id: string;
   name: string;
   kind: 'app';
-  source: 'native' | 'web';
-  packageName?: string;
+  source: 'native';
+  packageName: string;
   deepLink?: string;
-  launchUrl?: string;
   banner: string | null;
   icon: string | null;
   svgLogo: string | null;
@@ -37,11 +36,28 @@ export interface LauncherApp {
   textColor?: string;
 }
 
+/** A web/TV shortcut is never represented as an installed native application. */
+export interface WebTvShortcut {
+  id: string;
+  name: string;
+  kind: 'web';
+  source: 'web';
+  url: string;
+  banner?: null;
+  icon?: null;
+  svgLogo: string | null;
+  accentColor: string;
+  textColor?: string;
+}
+
+export type AppEntry = LauncherApp | WebTvShortcut;
+
 declare global {
   interface Window {
     AndroidLauncher?: {
       getInstalledApps?: () => NativeAppEntry[];
       launchApp?: (packageName: string) => void;
+      launchSystemSettings?: (section: string) => void;
     };
   }
 }
@@ -68,67 +84,76 @@ export function saveHiddenApps(ids: string[]): void {
 
 const REGISTRY = appsRegistry as RegistryEntry[];
 
-export function getInstalledOrWebApps(regionCode: string): LauncherApp[] {
+/**
+ * Return only applications reported by the native Android client bridge.
+ * The registry is metadata enrichment, never a source of fabricated installations.
+ */
+export function getInstalledNativeApps(): LauncherApp[] {
+  if (typeof window === 'undefined') return [];
   const hidden = new Set(loadHiddenApps());
-
-  // Tier 1: Native Android TV / Google TV / Fire TV bridge.
   const nativeBridge = window.AndroidLauncher;
-  if (nativeBridge && typeof nativeBridge.getInstalledApps === 'function') {
-    const rawApps = nativeBridge.getInstalledApps() ?? [];
-    return rawApps
-      .filter((app) => {
-        if (!app.packageName || !app.label) return false;
-        if (!app.hasLeanbackLauncher && !app.hasLauncher) return false;
-        if (isSystemPackage(app.packageName)) return false;
-        if (hidden.has(app.packageName)) return false;
-        return true;
-      })
-      .map((app) => {
-        const reg = REGISTRY.find((r) => r.androidPackage === app.packageName);
-        return {
-          id: app.packageName,
-          name: app.label,
-          kind: 'app' as const,
-          source: 'native' as const,
-          packageName: app.packageName,
-          deepLink: reg?.deepLink,
-          launchUrl: reg?.webUrl,
-          banner: app.banner ?? null,
-          icon: app.icon ?? null,
-          svgLogo: reg?.svgLogo ?? null,
-          accentColor: reg?.brandColor ?? '#14161B',
-          textColor: reg?.textColor ?? '#FFFFFF'
-        };
-      });
-  }
+  if (!nativeBridge || typeof nativeBridge.getInstalledApps !== 'function') return [];
 
-  // Tier 2: Web / PWA fallback from extensible JSON registry.
-  return REGISTRY.filter(
-    (entry) =>
-      (entry.regions === 'all' || entry.regions.includes(regionCode)) &&
-      !hidden.has(entry.id)
-  ).map((entry) => ({
+  let rawApps: NativeAppEntry[];
+  try {
+    const detected = nativeBridge.getInstalledApps() ?? [];
+    rawApps = Array.isArray(detected) ? detected : [];
+  } catch {
+    return [];
+  }
+  return rawApps
+    .filter((app) => {
+      if (typeof app.packageName !== 'string' || typeof app.label !== 'string') return false;
+      if (!app.packageName || !app.label) return false;
+      if (!app.hasLeanbackLauncher && !app.hasLauncher) return false;
+      if (isSystemPackage(app.packageName)) return false;
+      if (hidden.has(app.packageName)) return false;
+      return true;
+    })
+    .map((app) => {
+      const reg = REGISTRY.find((entry) => entry.androidPackage === app.packageName);
+      return {
+        id: app.packageName,
+        name: app.label,
+        kind: 'app' as const,
+        source: 'native' as const,
+        packageName: app.packageName,
+        deepLink: reg?.deepLink,
+        banner: app.banner ?? null,
+        icon: app.icon ?? null,
+        svgLogo: reg?.svgLogo ?? null,
+        accentColor: reg?.brandColor ?? '#14161B',
+        textColor: reg?.textColor ?? '#FFFFFF'
+      };
+    });
+}
+
+export function getWebTvShortcuts(regionCode = 'all'): WebTvShortcut[] {
+  return REGISTRY.filter((entry) => {
+    if (!entry.webUrl.startsWith('https://')) return false;
+    return entry.regions === 'all' || entry.regions.includes(regionCode);
+  }).map((entry) => ({
     id: entry.id,
     name: entry.name,
-    kind: 'app' as const,
+    kind: 'web' as const,
     source: 'web' as const,
-    packageName: entry.androidPackage,
-    deepLink: entry.deepLink,
-    launchUrl: entry.webUrl,
-    banner: null,
-    icon: null,
+    url: entry.webUrl,
     svgLogo: entry.svgLogo ?? null,
     accentColor: entry.brandColor,
-    textColor: entry.textColor ?? '#FFFFFF'
+    textColor: entry.textColor
   }));
 }
 
 export function launchApp(app: LauncherApp): void {
+  if (typeof window === 'undefined') return;
   if (app.source === 'native' && app.packageName && window.AndroidLauncher?.launchApp) {
     window.AndroidLauncher.launchApp(app.packageName);
-    return;
   }
-  if (app.launchUrl) {
-    window.open(app.launchUrl, '_blank', 'noopener,noreferrer');
+}
+
+export function launchWebShortcut(shortcut: WebTvShortcut): void {
+  if (typeof window === 'undefined') return;
+  if (shortcut.source === 'web' && shortcut.url.startsWith('https://')) {
+    window.open(shortcut.url, '_blank', 'noopener,noreferrer');
   }
 }

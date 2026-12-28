@@ -13,7 +13,10 @@ export interface DpadHandlers {
  */
 export function attachDpad(handlers: DpadHandlers): () => void {
   const listener = (event: KeyboardEvent) => {
-    const tag = (event.target as HTMLElement | null)?.tagName;
+    const target = event.target as HTMLElement | null;
+    // The player owns arrows and Back while its video or zapping guide has focus.
+    if (target?.closest?.('.player-overlay')) return;
+    const tag = target?.tagName;
     if (tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA') {
       if (event.key === 'Escape') {
         handlers.onBack?.();

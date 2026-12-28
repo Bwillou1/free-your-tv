@@ -14,7 +14,16 @@
     "title": "Telefon koppeln",
     "subtitle": "Scannen Sie diesen Code mit Ihrem Telefon, um Lieblingssender auszuwählen und über Nostr-Relays zu synchronisieren. Ohne Konto oder Passwort.",
     "close": "Schließen",
-    "session": "Kopplungssitzung"
+    "session": "Kopplungssitzung",
+    "copy": "Fernbedienungslink kopieren",
+    "copied": "Link kopiert",
+    "status": {
+      "connecting": "Verbindung zu Relays...",
+      "waiting": "Warten auf dein Telefon...",
+      "connected": "Telefon verbunden",
+      "error": "Koppeln nicht verfügbar. Prüfe die Relays und versuche es erneut.",
+      "closed": "Koppeln beendet"
+    }
   },
   "settings": {
     "title": "Einstellungen",
@@ -22,14 +31,42 @@
     "appSection": "Anwendung",
     "systemSection": "Android TV System",
     "language": "Sprache",
-    "region": "Land / Region",
+    "region": "Land",
     "pair": "QR-Code-Kopplung",
     "wallpaper": "Landschaft wechseln",
     "screensaver": "Uhr-Bildschirmschoner",
     "androidSettings": "Android TV Einstellungen",
     "wifi": "WLAN / Netzwerk",
     "display": "Bild & Ton",
-    "manageApps": "Installierte Apps verwalten"
+    "manageApps": "Installierte Apps verwalten",
+    "advanced": "Erweiterte Optionen / Android-TV-Einstellungen anzeigen",
+    "advancedHint": "Öffne die Geräteeinstellungen über die native Brücke, falls verfügbar, oder nutze die Panels unten.",
+    "stopPairing": "Koppeln beenden",
+    "nativeOpen": "Native Einstellungen öffnen",
+    "textSize": "Textgröße",
+    "textScale": {
+      "normal": "Normal",
+      "large": "Groß",
+      "xlarge": "Sehr groß"
+    },
+    "wallpaperSection": "Hintergrund & Darstellung",
+    "wallpaperChoice": "Hintergrund",
+    "wallpaperInterval": "Automatisch wechseln",
+    "interval": {
+      "0": "Aus",
+      "1": "Jede Minute",
+      "5": "Alle 5 Minuten",
+      "15": "Alle 15 Minuten",
+      "30": "Alle 30 Minuten",
+      "60": "Jede Stunde"
+    },
+    "shieldSection": "Stream-Schutz",
+    "syncShield": "Blocklist jetzt synchronisieren",
+    "disclaimer": "Diese App hostet keine Videos, umgeht kein DRM und indexiert nur öffentliche Streams aus dem Community-Verzeichnis.",
+    "legalSection": "Lizenz & Credits",
+    "licenseText": "free-your-tv steht unter der MIT-Lizenz.",
+    "creditsText": "Hintergründe sind CC0; Metadaten und Blocklist stammen aus dem iptv-org-Community-Verzeichnis. Quellen siehe CREDITS.md.",
+    "creditsLink": "iptv-org/database"
   },
   "greeting": {
     "morning": "GUTEN MORGEN",
@@ -52,7 +89,15 @@
   "player": {
     "back": "Zurück",
     "loading": "Verbindung zum Stream...",
-    "error": "Dieser Stream ist derzeit nicht verfügbar."
+    "error": "Dieser Stream ist derzeit nicht verfügbar.",
+    "lockTitle": "Wiedergabe blockiert",
+    "blockedBlocklist": "Dieser Kanal steht auf der öffentlichen iptv-org-Blocklist und kann nicht wiedergegeben werden.",
+    "blockedDrm": "DRM-geschützte HLS-Streams sind blockiert. Diese App umgeht kein DRM.",
+    "blockedEncrypted": "Verschlüsselte HLS-Streams sind blockiert. Wähle einen öffentlichen, unverschlüsselten Stream.",
+    "lockHint": "Die Wiedergabe wurde zu deiner Sicherheit gestoppt.",
+    "backHome": "Zur Startseite",
+    "blockedHttp": "Dieser Stream ist gesperrt oder nicht verfügbar (HTTP {status}) und kann nicht abgespielt werden.",
+    "backChannels": "Zu den Kanälen zurück"
   },
   "library": {
     "title": "Katalog",
@@ -62,7 +107,7 @@
     "liveTv": "Live-TV",
     "close": "Schließen",
     "categories": {
-      "apps": "Meine Apps & Plattformen",
+      "apps": "Installierte Apps",
       "news": "Live: Nachrichten & Info",
       "general": "Allgemein & Unterhaltung",
       "movies": "Filme & Serien",
@@ -70,7 +115,8 @@
       "sports": "Sport",
       "music": "Musik & Kultur",
       "kids": "Kinder & Familie",
-      "world": "Welt & International"
+      "world": "Welt & International",
+      "shortcuts": "Meine Apps: Web-/TV-Verknüpfungen"
     },
     "pills": {
       "all": "Alle",
@@ -81,11 +127,12 @@
       "sports": "Sport",
       "music": "Musik",
       "kids": "Kinder",
-      "world": "Welt"
+      "world": "Welt",
+      "shortcuts": "Web/TV"
     }
   },
   "regions": {
-    "CA": "Kanada / Quebec",
+    "CA": "Kanada",
     "US": "USA",
     "MX": "Mexiko",
     "FR": "Frankreich",
@@ -95,5 +142,110 @@
     "DE": "Deutschland",
     "AT": "Österreich",
     "ES": "Spanien"
+  },
+  "android": {
+    "wifi": "WLAN / Netzwerk",
+    "display": "Anzeige / Auflösung",
+    "audio": "Audio",
+    "bluetooth": "Bluetooth / Fernbedienung",
+    "apps": "Anwendungen",
+    "storage": "Speicher",
+    "about": "Über",
+    "nativeHint": "Dieser Bereich wird von Android TV gesteuert. Öffne die nativen Einstellungen, wenn der Launcher die Brücke bereitstellt.",
+    "nativeOpened": "Native Einstellungen angefordert.",
+    "nativeUnavailable": "Keine native Brücke im Browser verfügbar. Nutze die TV-Fernbedienung oder die App-Panels.",
+    "storageUsed": "Belegter Speicher",
+    "fallbackHint": "Browser-Fallback: nutze diese App-Steuerelemente und Statuspanels. Hardwareänderungen erfordern die native Launcher-Brücke.",
+    "hardwareHint": "Diese Hardwareeinstellung benötigt die native Android-TV-Brücke. Das App-Panel bleibt auch ohne sie verfügbar.",
+    "networkStatus": "Netzwerkstatus",
+    "online": "Online",
+    "offline": "Offline",
+    "refresh": "Status aktualisieren",
+    "previewResolution": "Auflösung der Vorschau",
+    "auto": "Automatisch",
+    "volume": "Lautstärke",
+    "mute": "Stummschalten",
+    "unmute": "Ton einschalten",
+    "launch": "Öffnen",
+    "version": "Version",
+    "noApps": "Für diese Region sind keine Anwendungen verfügbar.",
+    "storageUnavailable": "Speicherinformationen sind in diesem Browser nicht verfügbar."
+  },
+  "remote": {
+    "title": "TV-Fernbedienung",
+    "remoteTab": "Fernbedienung",
+    "channelsTab": "Meine Sender",
+    "status": {
+      "connecting": "Verbinden...",
+      "waiting": "Warten auf den TV...",
+      "connected": "Verbunden",
+      "error": "Verbindungsfehler",
+      "closed": "Getrennt"
+    },
+    "missingPair": "Scanne den QR-Code auf deinem TV, um eine Kopplung zu starten.",
+    "backToTv": "Zurück zum TV",
+    "up": "Oben",
+    "left": "Links",
+    "right": "Rechts",
+    "down": "Unten",
+    "ok": "OK",
+    "swipeHint": "Wische oder tippe auf das Pad",
+    "back": "Zurück",
+    "home": "Start",
+    "volumeUp": "Lauter",
+    "volumeDown": "Leiser",
+    "mute": "Stumm",
+    "search": "Sender suchen",
+    "searchPlaceholder": "Sendername eingeben",
+    "searchAction": "Suchen",
+    "country": "Land",
+    "language": "Sprache",
+    "category": "Kategorie",
+    "all": "Alle",
+    "selected": "ausgewählt",
+    "send": "An TV senden",
+    "sent": "An TV gesendet",
+    "noChannels": "Keine Sender entsprechen diesen Filtern.",
+    "loadingChannels": "Öffentliche Sender werden geladen...",
+    "moveUp": "Nach oben",
+    "moveDown": "Nach unten",
+    "p2pNote": "Ende-zu-Ende-verschlüsselt mit Nostr NIP-44 über öffentliche Relays. Kein Konto oder Passwort.",
+    "watch": "Ansehen",
+    "settingsTab": "TV-Einstellungen",
+    "settingsTitle": "TV-Voreinstellungen",
+    "settingsHint": "Änderungen werden nur über Ihre autorisierte Kopplungsverbindung gesendet.",
+    "nextWallpaper": "Nächster Hintergrund",
+    "applySettings": "Auf TV anwenden",
+    "settingsSaved": "TV-Voreinstellungen synchronisiert"
+  },
+  "profile": {
+    "label": "Pseudonym",
+    "placeholder": "Salon",
+    "save": "Pseudonym speichern",
+    "saved": "Pseudonym synchronisiert",
+    "required": "Gib ein Pseudonym ein",
+    "notSet": "Nicht gesetzt"
+  },
+  "shield": {
+    "status": {
+      "syncing": "Der Schutz synchronisiert die öffentliche Blocklist...",
+      "ready": "Schutz aktiv: DRM, verschlüsseltes HLS und blockierte Kanäle werden abgelehnt.",
+      "error": "Der Schutz verwendet die letzte Blocklist im Cache. Verbinden Sie sich zur Synchronisation."
+    },
+    "lastSynced": "Letzte Synchronisation",
+    "neverSynced": "Noch nicht synchronisiert"
+  },
+  "epg": {
+    "title": "TV-Programm",
+    "current": "Jetzt",
+    "upcoming": "Als Nächstes",
+    "noData": "Keine Programminformationen für diesen Kanal verfügbar.",
+    "loading": "Programme werden geladen...",
+    "open": "Programm öffnen"
+  },
+  "location": {
+    "label": "Lokale Region",
+    "vpn": "VPN oder Proxy erkannt: Die gewählte Region wird verwendet.",
+    "detected": "Kanäle für {city}, {region}"
   }
 }
