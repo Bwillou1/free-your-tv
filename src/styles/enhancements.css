@@ -795,8 +795,73 @@ html[data-text-scale='xlarge'] .remote-shell {
   pointer-events: none;
 }
 
+.settings-select:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 2px;
+  border-color: rgba(255, 255, 255, 0.85);
+}
+
+.wallpaper-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 10px;
+}
+
+.wallpaper-thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.wallpaper-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.wallpaper-thumb-caption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 16px 6px 5px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.78), transparent);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.wallpaper-thumb:hover .wallpaper-thumb-caption,
+.wallpaper-thumb:focus-visible .wallpaper-thumb-caption,
+.wallpaper-thumb.active .wallpaper-thumb-caption {
+  opacity: 1;
+}
+
+.wallpaper-thumb:hover,
+.wallpaper-thumb:focus-visible {
+  transform: scale(1.04);
+  border-color: rgba(255, 255, 255, 0.75);
+  outline: none;
+}
+
+.wallpaper-thumb.active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
+}
+
 .player-overlay[data-hardware-enhancement='true'] .player-video {
-  filter: contrast(1.03) saturate(1.04);
+  filter: contrast(1.04) saturate(1.05) brightness(1.01);
 }
 
 .player-overlay:fullscreen,

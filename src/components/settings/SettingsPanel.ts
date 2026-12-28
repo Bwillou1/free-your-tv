@@ -132,13 +132,21 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
 
           <div class="settings-subsection">
             <span class="settings-section-title">${t('settings.wallpaperSection')}</span>
-            <div class="settings-row">
-              <label for="settings-wallpaper">${t('settings.wallpaperChoice')}</label>
-              <select id="settings-wallpaper" class="settings-select" data-role="wallpaper-index">
-                ${WALLPAPERS.map(
-                  (wallpaper, index) => `<option value="${index}" ${index === preferences.wallpaperIndex ? 'selected' : ''}>${escapeHtml(wallpaper.caption)}</option>`
-                ).join('')}
-              </select>
+            <div class="wallpaper-grid" role="listbox" aria-label="${t('settings.wallpaperChoice')}">
+              ${WALLPAPERS.map(
+                (wallpaper, index) => `
+                  <button
+                    type="button"
+                    class="wallpaper-thumb ${index === preferences.wallpaperIndex ? 'active' : ''}"
+                    data-wallpaper-index="${index}"
+                    role="option"
+                    aria-selected="${index === preferences.wallpaperIndex}"
+                    title="${escapeHtml(wallpaper.caption)}"
+                  >
+                    <img src="${escapeHtml(wallpaper.url)}" alt="${escapeHtml(wallpaper.caption)}" loading="lazy" />
+                    <span class="wallpaper-thumb-caption">${escapeHtml(wallpaper.caption)}</span>
+                  </button>`
+              ).join('')}
             </div>
             <div class="settings-row">
               <label for="settings-wallpaper-interval">${t('settings.wallpaperInterval')}</label>
@@ -216,10 +224,14 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
       props.onPreferencesChange({ textScale: select.value as TvPreferencesPatch['textScale'] });
       render();
     });
-    overlay.querySelector<HTMLSelectElement>('[data-role="wallpaper-index"]')?.addEventListener('change', (event) => {
-      const select = event.currentTarget as HTMLSelectElement;
-      props.onPreferencesChange({ wallpaperIndex: Number(select.value) });
-      render();
+    overlay.querySelectorAll<HTMLButtonElement>('[data-wallpaper-index]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const idx = Number(button.dataset.wallpaperIndex);
+        if (Number.isInteger(idx)) {
+          props.onPreferencesChange({ wallpaperIndex: idx });
+          render();
+        }
+      });
     });
     overlay.querySelector<HTMLSelectElement>('[data-role="wallpaper-interval"]')?.addEventListener('change', (event) => {
       const select = event.currentTarget as HTMLSelectElement;

@@ -204,7 +204,12 @@ export function openPlayerOverlay(
     ccBtn.title = hasTracks ? t('player.subtitles') : t('player.subtitlesUnavailable');
 
     const bounds = getSeekBounds();
-    if (bounds) {
+    const progressRow = controlsBar.querySelector<HTMLElement>('.player-progress-row');
+    const canSeek = Boolean(bounds && bounds.end - bounds.start > 2);
+    if (progressRow) progressRow.hidden = !canSeek;
+    rewindBtn.hidden = !canSeek;
+    forwardBtn.hidden = !canSeek;
+    if (bounds && canSeek) {
       const clamped = Math.max(bounds.start, Math.min(bounds.end, video.currentTime));
       const span = Math.max(0.1, bounds.end - bounds.start);
       seekInput.min = '0';
@@ -226,12 +231,7 @@ export function openPlayerOverlay(
         liveBadgeEl.classList.remove('is-behind');
       }
     } else {
-      timeCurrentEl.textContent = formatSeconds(video.currentTime);
-      seekInput.min = '0';
-      seekInput.max = '100';
-      seekInput.value = '100';
-      timeTotalBtn.textContent = t('player.goLive');
-      timeTotalBtn.classList.remove('is-duration');
+      liveBadgeEl.classList.toggle('is-behind', video.paused);
     }
   };
 

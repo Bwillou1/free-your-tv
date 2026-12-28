@@ -98,9 +98,12 @@ export function playHlsStream(
 
   const setupHls = (): void => {
     listenForEncryption();
+    const highPerfDevice =
+      typeof navigator !== 'undefined' && (navigator.hardwareConcurrency ?? 0) >= 6;
     hls = new Hls({
       enableWorker: true,
       lowLatencyMode: true,
+      capLevelToPlayerSize: !highPerfDevice,
       // The shield never decrypts content or configures a DRM license service.
       enableSoftwareAES: false,
       emeEnabled: false
@@ -129,8 +132,20 @@ export function playHlsStream(
     hls.on(Hls.Events.FRAG_DECRYPTED, (_event, data) => {
       inspectMetadata(data);
     });
-    hls.on(Hls.Events.MANIFEST_PARSED, () => {
+    hls.on(Hls.Events.MANIFEST_PARSED, (_event, data) => {
       if (destroyed || rejected) return;
+      if (highPerfDevice && hls && data.levels.length > 1) {
+        let bestIdx = 0;
+        let bestScore = -1;
+        data.levels.forEach((level, idx) => {
+          const score = (level.height || 0) * 100_000 + (level.bitrate || 0);
+          if (score > bestScore) {
+            bestScore = score;
+            bestIdx = idx;
+          }
+        });
+        hls.nextLevel = bestIdx;
+      }
       callbacks.onReady?.();
       tryPlay();
     });
