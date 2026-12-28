@@ -300,6 +300,7 @@ export class StreamGuard {
   private status: StreamGuardStatus = { status: 'syncing', lastSyncedAt: null, entries: 0, error: false };
   private syncPromise: Promise<void> | null = null;
   private timer: number | null = null;
+  private onlineHandler: (() => void) | null = null;
   private started = false;
   private readonly fetcher: typeof fetch;
   private readonly useCustomFetcher: boolean;
@@ -346,6 +347,8 @@ export class StreamGuard {
     void this.synchronize();
     if (typeof window !== 'undefined') {
       this.timer = window.setInterval(() => void this.synchronize(), BLOCKLIST_SYNC_INTERVAL_MS);
+      this.onlineHandler = () => void this.synchronize();
+      window.addEventListener('online', this.onlineHandler);
     }
   }
 
@@ -354,6 +357,10 @@ export class StreamGuard {
     if (this.timer !== null && typeof window !== 'undefined') {
       window.clearInterval(this.timer);
       this.timer = null;
+    }
+    if (this.onlineHandler && typeof window !== 'undefined') {
+      window.removeEventListener('online', this.onlineHandler);
+      this.onlineHandler = null;
     }
   }
 

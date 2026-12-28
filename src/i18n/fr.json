@@ -229,7 +229,7 @@
   "shield": {
     "status": {
       "syncing": "Le bouclier synchronise la blocklist publique...",
-      "ready": "Bouclier actif: les DRM, les HLS chiffrés et les chaînes bloquées sont refusés.",
+      "ready": "Bouclier actif : les DRM, les HLS chiffrés et les chaînes bloquées sont refusés.",
       "error": "Le bouclier utilise la dernière blocklist en cache. Reconnectez-vous pour la synchroniser."
     },
     "lastSynced": "Dernière synchronisation",

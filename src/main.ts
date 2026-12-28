@@ -35,7 +35,7 @@ import { openPlayerOverlay, type PlayerOverlayHandle } from './ui/PlayerOverlay'
 import { openScreensaver, type ScreensaverHandle } from './ui/Screensaver';
 import { focusEpgStrip, renderEpgStrip } from './ui/EpgStrip';
 import { openStreamLockScreen, type StreamLockHandle } from './ui/StreamLockScreen';
-import { playHlsStream, type PlayerController } from './player/hlsPlayer';
+import { type PlayerController } from './player/hlsPlayer';
 import { WALLPAPERS } from './config/wallpapers';
 import { registerServiceWorker } from './pwa/registerServiceWorker';
 import { handleTvSyncMessage } from './sync/TvCommandHandler';
@@ -92,7 +92,6 @@ let settingsHandle: SettingsPanelHandle | null = null;
 let screensaverHandle: ScreensaverHandle | null = null;
 let tvPairing: TvPairingController | null = null;
 let previewController: PlayerController | null = null;
-let previewChannelId: string | null = null;
 let previewTimer: number | null = null;
 let previewLockHandle: StreamLockHandle | null = null;
 let wallpaperTimer: number | null = null;
@@ -115,7 +114,6 @@ function clearLiveBackdrop(): void {
   }
   previewController?.destroy();
   previewController = null;
-  previewChannelId = null;
   liveBackdropVideo.classList.remove('visible');
 }
 
@@ -130,36 +128,10 @@ function showPreviewLock(rejection: StreamRejection): void {
   });
 }
 
-function updateLiveBackdrop(item: DockItem | undefined): void {
-  if (
-    playerHandle ||
-    libraryHandle ||
-    settingsHandle ||
-    screensaverHandle ||
-    previewLockHandle ||
-    homeFocus === 'epg' ||
-    !item ||
-    item.kind !== 'channel'
-  ) {
-    clearLiveBackdrop();
-    return;
-  }
-  if (previewChannelId === item.data.id) return;
-
+function updateLiveBackdrop(_item: DockItem | undefined): void {
+  // Keep the home screen calm with the full-bleed landscape wallpaper.
+  // Video streams only load when the user actively opens a channel.
   clearLiveBackdrop();
-  previewChannelId = item.data.id;
-  previewTimer = window.setTimeout(() => {
-    previewController = playHlsStream(
-      liveBackdropVideo,
-      item.data.streamUrl,
-      {
-        onReady: () => liveBackdropVideo.classList.add('visible'),
-        onError: () => liveBackdropVideo.classList.remove('visible'),
-        onReject: showPreviewLock
-      },
-      item.data
-    );
-  }, 650);
 }
 
 /**

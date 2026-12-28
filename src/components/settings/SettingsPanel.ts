@@ -146,14 +146,6 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
         </div>
 
         <div class="settings-section">
-          <span class="settings-section-title">${t('settings.shieldSection')}</span>
-          <p class="glass-modal-text" data-role="shield-status"></p>
-          <p class="glass-modal-meta" data-role="shield-synced"></p>
-          <button type="button" class="settings-action" data-role="sync-shield">${t('settings.syncShield')}</button>
-          <p class="glass-modal-text settings-disclaimer">${t('settings.disclaimer')}</p>
-        </div>
-
-        <div class="settings-section">
           <span class="settings-section-title">${t('settings.legalSection')}</span>
           <p class="glass-modal-text">${t('settings.licenseText')}</p>
           <p class="glass-modal-text">${t('settings.creditsText')}</p>
