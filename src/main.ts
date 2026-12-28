@@ -109,6 +109,7 @@ let focusedIndex = 0;
 let status: FeedStatus = 'loading';
 let activeAbort: AbortController | null = null;
 let playerHandle: PlayerOverlayHandle | null = null;
+let playerReturnTo: 'home' | 'guide' | 'library' = 'home';
 let libraryHandle: LibraryModalHandle | null = null;
 let guideHandle: TvGuideModalHandle | null = null;
 let settingsHandle: SettingsPanelHandle | null = null;
@@ -220,7 +221,7 @@ function openTvGuide(): void {
     channels: sortChannelsWithPins(channels),
     allChannelsPromise: getCandidateChannelsByRegion(catalogRegion, getLocale(), 350, regionHint),
     pinnedIds,
-    onSelectChannel: (channel) => activateItem({ kind: 'channel', data: channel }),
+    onSelectChannel: (channel) => activateItem({ kind: 'channel', data: channel }, 'guide'),
     onOpenCatalog: () => openLibrary(),
     onClose: () => {
       guideHandle?.destroy();
@@ -379,7 +380,7 @@ function render(): void {
   void updateHomeEpg(items[focusedIndex]);
 }
 
-function activateItem(item: DockItem): void {
+function activateItem(item: DockItem, returnTo: 'home' | 'guide' | 'library' = 'home'): void {
   if (hasPlaybackLock()) return;
   homeFocus = 'ribbon';
   if (item.kind === 'app') {
@@ -392,6 +393,7 @@ function activateItem(item: DockItem): void {
   }
   if (playerHandle) return;
   clearLiveBackdrop();
+  playerReturnTo = returnTo;
   const dockIdx = channels.findIndex((channel) => channel.id === item.data.id);
   if (dockIdx >= 0) focusedIndex = dockIdx;
   const playbackList = dockIdx >= 0 ? channels : [item.data, ...channels];
@@ -400,9 +402,13 @@ function activateItem(item: DockItem): void {
 
 function closePlayer(): void {
   if (!playerHandle || playerHandle.isLocked()) return;
+  const target = playerReturnTo;
+  playerReturnTo = 'home';
   playerHandle.destroy();
   playerHandle = null;
   render();
+  if (target === 'guide') openTvGuide();
+  else if (target === 'library') openLibrary();
 }
 
 function openLibrary(
@@ -452,7 +458,7 @@ function openLibrary(
   libraryHandle = openLibraryModal(
     rowsPromise,
     fallbackRows,
-    activateItem,
+    (item) => activateItem(item, 'library'),
     closeLibrary,
     initialQuery,
     initialFilter
