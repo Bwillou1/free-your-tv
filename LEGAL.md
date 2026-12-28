@@ -83,16 +83,17 @@ If you are a copyright holder or authorized agent and believe that:
 - This repository contains infringing code, imagery, or text, or
 - A specific channel name or official shortcut metadata entry should be removed,
 
-please contact us using **either** method:
+please submit your request on GitHub using **one** of these methods (no personal email address required):
 
-- **Private email (recommended for confidentiality):** send your notice to a dedicated project takedown address (configure via Cloudflare Email Routing and replace this placeholder, for example `legal@your-domain.example`). Do not publish personal or corporate email addresses in public issues if you prefer privacy.
-- **GitHub Issue (public option):** open an issue at `https://github.com/Bwillou1/free-your-tv/issues` without posting sensitive personal contact details publicly.
+- **GitHub Issue (public):** open an issue at `https://github.com/Bwillou1/free-your-tv/issues` describing the item to remove (do not post sensitive personal contact details publicly).
+- **Pull Request (direct removal):** submit a pull request against the repository removing or correcting the relevant metadata entry.
+- **Private GitHub report:** use GitHub's private reporting option in the repository's **Security** tab (`Report a vulnerability` / private advisory) if you prefer not to post details publicly.
 
 Please include:
 1. Identification of the copyrighted work or trademark.
 2. Exact file path or metadata entry in question.
 3. Proof or statement of authority to act on behalf of the rights holder.
-4. Preferred private contact channel for follow-up.
+4. Your preferred GitHub reference for follow-up.
 
 For issues concerning a **live stream URL** appearing dynamically from an upstream community directory, please also submit a removal request directly to the upstream maintainer (`iptv-org/database` or the relevant public playlist repository), as **free-your-tv** synchronizes dynamically from those upstream lists and its blocklist.
 
