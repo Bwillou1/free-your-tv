@@ -10,17 +10,39 @@ const PRIORITY_BY_COUNTRY: Record<string, readonly string[]> = {
     'lcn',
     'tva',
     'savoir media',
+    'tv5 quebec canada',
+    'tv5 unis',
+    'planete+ canada',
     'tele-quebec',
     'noovo',
-    'tv5',
-    'matv',
     'cbc news network',
-    'cbc',
+    'cbc television',
     'ctv',
-    'global',
+    'ctv 2',
+    'the weather network',
     'cp24',
-    'tvo',
-    'citynews'
+    'bnn bloomberg',
+    'love nature',
+    'naturetime',
+    'gusto tv',
+    'tvokids',
+    'kidoodle.tv',
+    'knowledge network',
+    'homeful',
+    'tsn the ocho',
+    'fight network',
+    'wild tv',
+    'haunttv',
+    'qello concerts by stingray',
+    'stingray classica',
+    'stingray iconcerts',
+    'stingray hit list',
+    'citynews toronto',
+    'citynews vancouver',
+    'citynews calgary',
+    'citynews edmonton',
+    'cpac english',
+    'global'
   ],
   US: [
     'pbs',
@@ -162,7 +184,7 @@ export function getPriorityChannelBoost(countryCode: string, channelName: string
   for (let i = 0; i < list.length; i += 1) {
     const keyword = list[i];
     if (normalized === keyword || normalized.startsWith(`${keyword} `) || normalized.includes(keyword)) {
-      return Math.max(120, 420 - i * 16);
+      return Math.max(100, 500 - i * 10);
     }
   }
   return 0;

@@ -863,7 +863,7 @@ async function loadRegionContent(regionCode: string, restoreSavedState = false):
     const candidateOrder = new Map(candidates.map((channel, index) => [channel.id, index] as const));
     await verifyActiveChannels(candidates, {
       concurrency: 6,
-      maxActive: 18,
+      maxActive: 24,
       signal: abort.signal,
       onActive: (live) => {
         if (abort.signal.aborted || getStreamRejection(live.streamUrl, live)) return;
