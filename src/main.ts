@@ -35,7 +35,7 @@ import { openLibraryModal, type DockItem, type LibraryModalHandle } from './ui/L
 import { openTvGuideModal, type TvGuideModalHandle } from './ui/TvGuideModal';
 import { openPlayerOverlay, type PlayerOverlayHandle } from './ui/PlayerOverlay';
 import { openScreensaver, type ScreensaverHandle } from './ui/Screensaver';
-import { focusEpgStrip, renderEpgStrip } from './ui/EpgStrip';
+import { renderEpgStrip } from './ui/EpgStrip';
 import { openStreamLockScreen, type StreamLockHandle } from './ui/StreamLockScreen';
 import { type PlayerController } from './player/hlsPlayer';
 import { WALLPAPERS } from './config/wallpapers';
@@ -638,16 +638,7 @@ function navigateFromRemote(direction: 'left' | 'right' | 'up' | 'down'): void {
   }
   const count = getDockItems().length;
   if (direction === 'down') {
-    const selected = getDockItems()[focusedIndex];
-    if (selected?.kind === 'channel') {
-      homeFocus = 'epg';
-      ribbonSlot.querySelectorAll('.ag-tile.focused').forEach((el) => el.classList.remove('focused'));
-      renderEpgStrip(epgSlot, selected.data, epgProgrammes, true, !epgLoaded);
-      focusEpgStrip(epgSlot);
-      clearLiveBackdrop();
-      return;
-    }
-    openLibrary('', applicationFilter());
+    openTvGuide();
     return;
   }
   if (direction === 'up') {

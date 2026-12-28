@@ -175,7 +175,9 @@ function scoreChannel(
   const matchesCountry =
     channel.country === regionCode || Boolean(region?.country && channel.country === region.country);
 
-  score += getPriorityChannelBoost(channel.country, channel.name);
+  if (matchesCountry) {
+    score += getPriorityChannelBoost(channel.country, channel.name);
+  }
   if (matchesLanguage) score += 140;
   if (channel.country === regionCode) score += 90;
   if (region?.country && channel.country === region.country) score += 60;
