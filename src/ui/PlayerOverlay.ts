@@ -112,7 +112,9 @@ export function openPlayerOverlay(
         <div class="player-buttons-right">
           <button type="button" class="player-ctrl-btn" data-role="cc-btn" aria-label="${t('player.subtitles')}" title="${t('player.subtitles')}">CC</button>
           <button type="button" class="player-ctrl-btn player-ctrl-icon" data-role="mute-btn" aria-label="${t('player.mute')}" title="${t('player.mute')}">${ICON_VOLUME_ON}</button>
+          <button type="button" class="player-ctrl-btn player-volume-btn" data-role="vol-down-btn" aria-label="${t('remote.volumeDown')}" title="${t('remote.volumeDown')}">-</button>
           <input type="range" class="player-volume-slider" data-role="volume-slider" min="0" max="1" step="0.05" value="1" aria-label="${t('android.volume')}" />
+          <button type="button" class="player-ctrl-btn player-volume-btn" data-role="vol-up-btn" aria-label="${t('remote.volumeUp')}" title="${t('remote.volumeUp')}">+</button>
         </div>
       </div>
     </div>
@@ -142,10 +144,31 @@ export function openPlayerOverlay(
   const forwardBtn = overlay.querySelector<HTMLButtonElement>('[data-role="forward-btn"]')!;
   const ccBtn = overlay.querySelector<HTMLButtonElement>('[data-role="cc-btn"]')!;
   const muteBtn = overlay.querySelector<HTMLButtonElement>('[data-role="mute-btn"]')!;
+  const volDownBtn = overlay.querySelector<HTMLButtonElement>('[data-role="vol-down-btn"]')!;
+  const volUpBtn = overlay.querySelector<HTMLButtonElement>('[data-role="vol-up-btn"]')!;
   const volumeSlider = overlay.querySelector<HTMLInputElement>('[data-role="volume-slider"]')!;
   const liveBadgeEl = overlay.querySelector<HTMLElement>('[data-role="live-badge"]')!;
   const toastEl = overlay.querySelector<HTMLElement>('[data-role="toast"]')!;
   let subtitlesEnabled = false;
+
+  const VOLUME_KEY = 'fytv_volume_v1';
+  const loadSavedVolume = (): number => {
+    try {
+      const raw = localStorage.getItem(VOLUME_KEY);
+      const parsed = raw === null ? 1 : Number(raw);
+      return Number.isFinite(parsed) ? Math.max(0, Math.min(1, parsed)) : 1;
+    } catch {
+      return 1;
+    }
+  };
+  const saveVolume = (value: number): void => {
+    try {
+      localStorage.setItem(VOLUME_KEY, String(Math.max(0, Math.min(1, value))));
+    } catch {
+      // Ignore storage restrictions.
+    }
+  };
+  video.volume = loadSavedVolume();
 
   const showToast = (message: string): void => {
     if (toastTimer !== null) window.clearTimeout(toastTimer);
@@ -165,6 +188,7 @@ export function openPlayerOverlay(
     topBar.setAttribute('aria-hidden', String(!visible));
     controlsBar.setAttribute('aria-hidden', String(!visible || miniGuideOpen));
     controlsBar.style.display = miniGuideOpen ? 'none' : '';
+    video.style.paddingBottom = subtitlesEnabled && visible && !miniGuideOpen ? '104px' : '0px';
     if (!visible && (topBar.contains(document.activeElement) || controlsBar.contains(document.activeElement))) {
       focusElement(video);
     }
@@ -266,6 +290,8 @@ export function openPlayerOverlay(
     for (let i = 0; i < video.textTracks.length; i += 1) {
       video.textTracks[i].mode = subtitlesEnabled && i === 0 ? 'showing' : 'hidden';
     }
+    video.style.paddingBottom = subtitlesEnabled && !miniGuideOpen ? '104px' : '0px';
+    showToast(subtitlesEnabled ? `${t('player.subtitles')}: ON` : `${t('player.subtitles')}: OFF`);
     updateControlsState();
     revealHud();
   };
@@ -549,11 +575,29 @@ export function openPlayerOverlay(
   forwardBtn.addEventListener('click', () => seekBy(10));
   ccBtn.addEventListener('click', toggleSubtitles);
   muteBtn.addEventListener('click', toggleMute);
+  volDownBtn.addEventListener('click', () => {
+    const nextVol = Math.max(0, Math.round((video.volume - 0.1) * 100) / 100);
+    video.volume = nextVol;
+    video.muted = nextVol === 0;
+    saveVolume(nextVol);
+    updateControlsState();
+    revealHud();
+  });
+  volUpBtn.addEventListener('click', () => {
+    const nextVol = Math.min(1, Math.round((video.volume + 0.1) * 100) / 100);
+    video.volume = nextVol;
+    video.muted = false;
+    saveVolume(nextVol);
+    updateControlsState();
+    revealHud();
+  });
   volumeSlider.addEventListener('input', () => {
     const nextVol = Number(volumeSlider.value);
     if (Number.isFinite(nextVol)) {
-      video.volume = Math.max(0, Math.min(1, nextVol));
-      video.muted = nextVol === 0;
+      const clamped = Math.max(0, Math.min(1, nextVol));
+      video.volume = clamped;
+      video.muted = clamped === 0;
+      saveVolume(clamped);
       updateControlsState();
       revealHud();
     }

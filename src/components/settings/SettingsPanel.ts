@@ -111,7 +111,7 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
             </select>
           </div>
 
-          <button type="button" class="settings-action" data-role="toggle-pairing">${t('nav.pair')}</button>
+          <button type="button" class="settings-action" data-role="toggle-pairing">${pairingOpen ? t('settings.close') : t('nav.pair')}</button>
           <div class="settings-pairing" data-role="pairing" ${pairingOpen ? '' : 'hidden'}>
             <div class="settings-pairing-heading">
               <span class="settings-section-title">${t('pairing.title')}</span>

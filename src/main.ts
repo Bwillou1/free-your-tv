@@ -323,9 +323,9 @@ function activateItem(item: DockItem): void {
   }
   if (playerHandle) return;
   clearLiveBackdrop();
-  const playbackList = channels.some((channel) => channel.id === item.data.id)
-    ? channels
-    : [item.data, ...channels];
+  const dockIdx = channels.findIndex((channel) => channel.id === item.data.id);
+  if (dockIdx >= 0) focusedIndex = dockIdx;
+  const playbackList = dockIdx >= 0 ? channels : [item.data, ...channels];
   playerHandle = openPlayerOverlay(item.data, playbackList, closePlayer);
 }
 
@@ -355,7 +355,31 @@ function openLibrary(
         : [];
     })()
   ];
-  const rowsPromise = buildMegaCatalog(apps, catalogRegion, getLocale(), 30, getWebTvShortcuts(catalogRegion));
+  const rowsPromise = buildMegaCatalog(
+    apps,
+    catalogRegion,
+    getLocale(),
+    30,
+    getWebTvShortcuts(catalogRegion)
+  ).then((built) => {
+    if (channels.length === 0) return built;
+    const presentIds = new Set<string>();
+    for (const row of built) {
+      for (const item of row.items) {
+        if (item.kind === 'channel') presentIds.add(item.data.id);
+      }
+    }
+    const missing = channels
+      .filter((ch) => !presentIds.has(ch.id))
+      .map((data) => ({ kind: 'channel' as const, data }));
+    if (missing.length === 0) return built;
+    const generalRow = built.find((row) => row.id === 'general');
+    if (generalRow) {
+      generalRow.items = [...missing, ...generalRow.items];
+      return built;
+    }
+    return [{ id: 'general' as const, titleKey: 'library.categories.general', items: missing }, ...built];
+  });
   libraryHandle = openLibraryModal(
     rowsPromise,
     fallbackRows,
@@ -754,13 +778,17 @@ async function loadRegionContent(regionCode: string, restoreSavedState = false):
 
     status = 'verifying';
     render();
+    const candidateOrder = new Map(candidates.map((channel, index) => [channel.id, index] as const));
     await verifyActiveChannels(candidates, {
       concurrency: 6,
       maxActive: 18,
       signal: abort.signal,
       onActive: (live) => {
         if (abort.signal.aborted || getStreamRejection(live.streamUrl, live)) return;
-        channels = [...channels, live];
+        if (channels.some((c) => c.id === live.id)) return;
+        channels = [...channels, live].sort(
+          (a, b) => (candidateOrder.get(a.id) ?? 999) - (candidateOrder.get(b.id) ?? 999)
+        );
         render();
       }
     });

@@ -948,6 +948,15 @@ html[data-text-scale='xlarge'] .remote-shell {
   background: rgba(255, 255, 255, 0.22);
 }
 
+.player-volume-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 16px;
+  line-height: 1;
+}
+
 .player-volume-slider {
   width: 84px;
   height: 4px;
@@ -1000,6 +1009,31 @@ html[data-text-scale='xlarge'] .remote-shell {
     grid-column: 1 / -1;
     grid-row: 2;
   }
+}
+
+html[data-text-scale='large'] .tile-sub-label,
+html[data-text-scale='large'] .home-epg-heading > span,
+html[data-text-scale='large'] .home-epg-programme > span,
+html[data-text-scale='large'] .epg-open {
+  font-size: 14px;
+}
+
+html[data-text-scale='xlarge'] .tile-sub-label {
+  font-size: 15px;
+}
+
+html[data-text-scale='xlarge'] .home-epg-heading > span,
+html[data-text-scale='xlarge'] .home-epg-programme > span,
+html[data-text-scale='xlarge'] .epg-open {
+  font-size: 16px;
+}
+
+html[data-text-scale='xlarge'] .home-epg-programme strong {
+  font-size: 20px;
+}
+
+html[data-text-scale='large'] .home-epg-programme strong {
+  font-size: 17px;
 }
 
 /* Primary controls remain readable from a typical three-metre TV distance. */

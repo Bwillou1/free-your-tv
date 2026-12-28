@@ -7,6 +7,8 @@
   padding: 36px 48px 40px;
   overflow: hidden;
   background-color: var(--bg-canvas);
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 /* Bright, crisp full-bleed landscape backdrop without heavy darkening */
@@ -546,13 +548,15 @@
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: rgba(5, 7, 12, 0.72);
+  background: rgba(5, 7, 12, 0.78);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   display: flex;
   justify-content: center;
-  padding: 40px 48px;
+  padding: 0 48px 40px;
   overflow-y: auto;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .library-panel {
@@ -560,16 +564,25 @@
   max-width: 1320px;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 20px;
 }
 
 .library-header {
+  position: sticky;
+  top: 0;
+  z-index: 4;
   flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
   flex-wrap: wrap;
+  margin: 0 -48px;
+  padding: 28px 48px 14px;
+  background: rgba(5, 7, 12, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .library-title {
@@ -580,11 +593,16 @@
 }
 
 .library-tabs {
+  position: sticky;
+  top: 84px;
+  z-index: 3;
   flex: 0 0 auto;
   display: flex;
   align-items: center;
   gap: 6px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(12, 16, 24, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   padding: 6px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -749,6 +767,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .player-video {
