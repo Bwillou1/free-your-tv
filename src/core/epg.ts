@@ -1,10 +1,4 @@
 import type { LiveChannel } from './iptvApi';
-import {
-  fetchIptvJson,
-  fetchIptvText,
-  IPTV_ENDPOINTS,
-  type GuideSource
-} from './iptvClient';
 
 export interface Programme {
   channelId: string;
@@ -15,13 +9,25 @@ export interface Programme {
   stop: number;
 }
 
-interface ProgrammeCacheEntry {
+interface CountryGuideIndex {
   at: number;
-  programmes: Programme[];
+  byName: Map<string, string[]>;
+  byId: Map<string, Programme[]>;
 }
 
-const PROGRAMME_CACHE_MS = 5 * 60 * 1000;
-const programmeCache = new Map<string, ProgrammeCacheEntry>();
+const SUPPORTED_EPG_PW_COUNTRIES = new Set(['CA', 'US', 'FR', 'GB', 'DE']);
+const COUNTRY_CACHE_MS = 30 * 60 * 1000;
+const FETCH_TIMEOUT_MS = 12_000;
+
+const countryCache = new Map<string, CountryGuideIndex>();
+const countryRequests = new Map<string, Promise<CountryGuideIndex | null>>();
+
+const CHANNEL_ALIASES: Record<string, string[]> = {
+  lcn: ['le canal nouvelles tva', 'lcn'],
+  'ici rdi': ['ici rdi', 'rdi'],
+  'ici radio canada tele': ['ici radio canada', 'radio canada', 'cbft'],
+  'cbc news network': ['cbc news network', 'cbc news']
+};
 
 function decodeXml(value: string): string {
   return value
@@ -42,6 +48,17 @@ function attributes(source: string): Record<string, string> {
   const pattern = /([\w:-]+)\s*=\s*(["'])(.*?)\2/g;
   for (const match of source.matchAll(pattern)) result[match[1]] = decodeXml(match[3]);
   return result;
+}
+
+function normalizeMatchName(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/\b(hd|sd|uhd|fhd|4k|hdtv|dt|tv|canadian|feed|east|west|pacific|atlantic|plus|\+1)\b/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
 }
 
 /** Parse XMLTV's YYYYMMDDHHMMSS ±HHMM and ISO date forms. */
@@ -110,12 +127,122 @@ export function parseXmltvGuide(xml: string, channelId: string): Programme[] {
   return programmes.sort((a, b) => a.start - b.start);
 }
 
-function inlineProgrammes(guide: GuideSource, channelId: string): Programme[] {
-  if (!Array.isArray(guide.programmes)) return [];
-  return guide.programmes
-    .map((fields) => programmeFromFields(channelId, fields))
-    .filter((programme): programme is Programme => Boolean(programme))
-    .sort((a, b) => a.start - b.start);
+function indexXmltv(xml: string, now: number): CountryGuideIndex {
+  const byName = new Map<string, string[]>();
+  const byId = new Map<string, Programme[]>();
+
+  const channelPattern = /<channel\b([^>]*)>([\s\S]*?)<\/channel\s*>/gi;
+  for (const match of xml.matchAll(channelPattern)) {
+    const attrs = attributes(match[1]);
+    const id = attrs.id;
+    if (!id) continue;
+    const displayMatches = match[2].matchAll(/<display-name\b[^>]*>([\s\S]*?)<\/display-name\s*>/gi);
+    for (const dm of displayMatches) {
+      const normalized = normalizeMatchName(decodeXml(dm[1]));
+      if (!normalized) continue;
+      const list = byName.get(normalized);
+      if (!list) byName.set(normalized, [id]);
+      else if (!list.includes(id)) list.push(id);
+    }
+  }
+
+  // Only keep programmes relevant to the next 24h to stay light in memory.
+  const minStop = now - 60_000;
+  const maxStart = now + 24 * 60 * 60 * 1000;
+  const progPattern = /<programme\b([^>]*)>([\s\S]*?)<\/programme\s*>/gi;
+  for (const match of xml.matchAll(progPattern)) {
+    const attrs = attributes(match[1]);
+    const id = attrs.channel;
+    if (!id) continue;
+    const start = parseXmlDate(attrs.start ?? '');
+    const stop = parseXmlDate(attrs.stop ?? '');
+    if (start === null || stop === null || stop <= minStop || start >= maxStart || stop <= start) {
+      continue;
+    }
+    const body = match[2];
+    const titleMatch = body.match(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i);
+    const title = titleMatch?.[1] ? decodeXml(titleMatch[1]) : '';
+    if (!title) continue;
+    const descMatch = body.match(/<desc\b[^>]*>([\s\S]*?)<\/desc\s*>/i);
+    const catMatch = body.match(/<category\b[^>]*>([\s\S]*?)<\/category\s*>/i);
+    const entry: Programme = {
+      channelId: id,
+      title,
+      description: descMatch?.[1] ? decodeXml(descMatch[1]) : undefined,
+      category: catMatch?.[1] ? decodeXml(catMatch[1]) : undefined,
+      start,
+      stop
+    };
+    const bucket = byId.get(id);
+    if (!bucket) byId.set(id, [entry]);
+    else bucket.push(entry);
+  }
+
+  for (const bucket of byId.values()) bucket.sort((a, b) => a.start - b.start);
+  return { at: now, byName, byId };
+}
+
+async function loadCountryIndex(countryCode: string): Promise<CountryGuideIndex | null> {
+  const code = countryCode.toUpperCase();
+  if (!SUPPORTED_EPG_PW_COUNTRIES.has(code)) return null;
+
+  const cached = countryCache.get(code);
+  if (cached && Date.now() - cached.at <= COUNTRY_CACHE_MS) return cached;
+
+  const existing = countryRequests.get(code);
+  if (existing) return existing;
+
+  const promise = (async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+    try {
+      const response = await fetch(`https://epg.pw/xmltv/epg_${code}.xml`, {
+        signal: controller.signal,
+        mode: 'cors'
+      });
+      if (!response.ok) return null;
+      const xml = await response.text();
+      if (!xml.includes('<programme')) return null;
+      const index = indexXmltv(xml, Date.now());
+      countryCache.set(code, index);
+      return index;
+    } catch {
+      return cached ?? null;
+    } finally {
+      clearTimeout(timer);
+      countryRequests.delete(code);
+    }
+  })();
+
+  countryRequests.set(code, promise);
+  return promise;
+}
+
+function findMatchingIds(index: CountryGuideIndex, channel: LiveChannel | string): string[] {
+  const rawName = typeof channel === 'string' ? channel : channel.name;
+  const rawId = typeof channel === 'string' ? channel : channel.id;
+  const normalized = normalizeMatchName(rawName);
+  const candidates = new Set<string>([normalized]);
+  if (CHANNEL_ALIASES[normalized]) {
+    for (const alias of CHANNEL_ALIASES[normalized]) candidates.add(alias);
+  }
+  const idBase = normalizeMatchName(rawId.split('.')[0] ?? '');
+  if (idBase) candidates.add(idBase);
+
+  for (const key of candidates) {
+    const exact = index.byName.get(key);
+    if (exact && exact.length > 0) return exact;
+  }
+
+  for (const key of candidates) {
+    if (key.length < 3) continue;
+    for (const [name, ids] of index.byName.entries()) {
+      if (name === key || name.startsWith(`${key} `) || name.includes(` ${key} `) || name.endsWith(` ${key}`)) {
+        return ids;
+      }
+    }
+  }
+  return [];
 }
 
 function relevantProgrammes(programmes: Programme[], now: number, limit: number): Programme[] {
@@ -128,61 +255,35 @@ function relevantProgrammes(programmes: Programme[], now: number, limit: number)
 }
 
 /**
- * Load guide source metadata and its XMLTV documents on demand. guides.json
- * contains source URLs, not a committed programme schedule.
+ * Load live TV schedules directly from the public CORS-enabled epg.pw XMLTV feeds.
+ * Each country file is fetched once, indexed in memory, and queried instantaneously.
  */
 export async function getProgrammeSchedule(
   channel: LiveChannel | string,
   now = Date.now(),
   limit = 6
 ): Promise<Programme[]> {
-  const channelId = typeof channel === 'string' ? channel : channel.id;
-  const feedId = typeof channel === 'string' ? undefined : channel.feed;
-  const cached = programmeCache.get(channelId);
-  if (cached && now - cached.at <= PROGRAMME_CACHE_MS) {
-    return relevantProgrammes(cached.programmes, now, limit);
-  }
+  const country = typeof channel === 'string' ? 'CA' : (channel.country || 'CA').toUpperCase();
+  const index = await loadCountryIndex(country);
+  if (!index) return [];
 
-  let guides: GuideSource[] = [];
-  try {
-    guides = await fetchIptvJson<GuideSource[]>(IPTV_ENDPOINTS.guides, {
-      ttlMs: 12 * 60 * 60 * 1000
-    });
-  } catch {
-    if (cached) return relevantProgrammes(cached.programmes, now, limit);
-    return [];
-  }
+  const ids = findMatchingIds(index, channel);
+  if (ids.length === 0) return [];
 
-  const candidates = guides.filter(
-    (guide) => guide.channel === channelId || (feedId && guide.feed === feedId)
-  );
-  const programmes: Programme[] = [];
-  for (const guide of candidates) {
-    programmes.push(...inlineProgrammes(guide, channelId));
-    const sources = (guide.sources ?? [])
-      .filter((source) => /^https:\/\//i.test(source.url) && !/\.gz(?:\?|$)/i.test(source.url))
-      .slice(0, 1);
-    for (const source of sources) {
-      try {
-        const xml = await fetchIptvText(source.url, {
-          ttlMs: 30 * 60 * 1000,
-          timeoutMs: 3_500
-        });
-        programmes.push(...parseXmltvGuide(xml, channelId));
-      } catch {
-        // Ignore CORS-blocked or slow external EPG sources cleanly.
-      }
+  const merged: Programme[] = [];
+  const seen = new Set<string>();
+  for (const id of ids.slice(0, 2)) {
+    const list = index.byId.get(id);
+    if (!list) continue;
+    for (const p of list) {
+      const key = `${p.start}:${p.title}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push(p);
     }
   }
-
-  const unique = new Map<string, Programme>();
-  for (const programme of programmes) {
-    const key = `${programme.start}:${programme.title}`;
-    if (!unique.has(key)) unique.set(key, programme);
-  }
-  const all = [...unique.values()].sort((a, b) => a.start - b.start);
-  programmeCache.set(channelId, { at: now, programmes: all });
-  return relevantProgrammes(all, now, limit);
+  merged.sort((a, b) => a.start - b.start);
+  return relevantProgrammes(merged, now, limit);
 }
 
 export function formatProgrammeTime(programme: Programme, locale: string): string {
