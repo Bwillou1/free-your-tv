@@ -229,33 +229,28 @@ export function openPlayerOverlay(
 
     const bounds = getSeekBounds();
     const progressRow = controlsBar.querySelector<HTMLElement>('.player-progress-row');
+    // Live TV streams expose a small rolling HLS window (often 30s) as duration,
+    // which creates a misleading "0:09 / 0:30" VOD progress bar. Keep the live
+    // player bar clean by hiding the timeline on rolling windows under 15 minutes.
+    const isRealVod = Boolean(bounds && !bounds.isLive && bounds.end >= 900);
+    if (progressRow) progressRow.hidden = !isRealVod;
     const canSeek = Boolean(bounds && bounds.end - bounds.start > 2);
-    if (progressRow) progressRow.hidden = !canSeek;
     rewindBtn.hidden = !canSeek;
     forwardBtn.hidden = !canSeek;
-    if (bounds && canSeek) {
+    if (bounds && isRealVod) {
       const clamped = Math.max(bounds.start, Math.min(bounds.end, video.currentTime));
       const span = Math.max(0.1, bounds.end - bounds.start);
       seekInput.min = '0';
       seekInput.max = String(span);
       seekInput.value = String(clamped - bounds.start);
-      if (bounds.isLive) {
-        const behind = Math.max(0, bounds.end - clamped);
-        const isBehind = behind > 3 || video.paused;
-        timeCurrentEl.textContent = behind > 3 ? `-${formatSeconds(behind)}` : t('player.goLive');
-        timeTotalBtn.textContent = isBehind ? t('player.behindLive') : t('player.goLive');
-        timeTotalBtn.classList.remove('is-duration');
-        timeTotalBtn.classList.toggle('is-behind', isBehind);
-        liveBadgeEl.classList.toggle('is-behind', isBehind);
-      } else {
-        timeCurrentEl.textContent = formatSeconds(clamped);
-        timeTotalBtn.textContent = formatSeconds(bounds.end);
-        timeTotalBtn.classList.add('is-duration');
-        timeTotalBtn.classList.remove('is-behind');
-        liveBadgeEl.classList.remove('is-behind');
-      }
+      timeCurrentEl.textContent = formatSeconds(clamped);
+      timeTotalBtn.textContent = formatSeconds(bounds.end);
+      timeTotalBtn.classList.add('is-duration');
+      timeTotalBtn.classList.remove('is-behind');
+      liveBadgeEl.classList.remove('is-behind');
     } else {
-      liveBadgeEl.classList.toggle('is-behind', video.paused);
+      const behind = bounds ? Math.max(0, bounds.end - video.currentTime) : 0;
+      liveBadgeEl.classList.toggle('is-behind', video.paused || behind > 5);
     }
   };
 

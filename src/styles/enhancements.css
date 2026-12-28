@@ -684,6 +684,10 @@ html[data-text-scale='xlarge'] .remote-shell {
   gap: 12px;
 }
 
+.player-progress-row[hidden] {
+  display: none;
+}
+
 .player-time {
   min-width: 44px;
   font-size: 13px;
