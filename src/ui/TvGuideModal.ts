@@ -19,7 +19,7 @@ export interface TvGuideModalProps {
   onClose: () => void;
 }
 
-type GuideFilter = 'all' | 'favorites' | 'news' | 'general' | 'movies' | 'docs' | 'sports' | 'kids';
+type GuideFilter = 'all' | 'favorites' | 'news' | 'general' | 'movies' | 'docs' | 'sports' | 'music' | 'kids';
 
 const SIDEBAR_FILTERS: readonly { id: GuideFilter; labelKey: string }[] = [
   { id: 'all', labelKey: 'library.pills.all' },
@@ -29,6 +29,7 @@ const SIDEBAR_FILTERS: readonly { id: GuideFilter; labelKey: string }[] = [
   { id: 'movies', labelKey: 'library.pills.movies' },
   { id: 'docs', labelKey: 'library.pills.docs' },
   { id: 'sports', labelKey: 'library.pills.sports' },
+  { id: 'music', labelKey: 'library.pills.music' },
   { id: 'kids', labelKey: 'library.pills.kids' }
 ];
 
@@ -89,6 +90,9 @@ function matchesFilter(
   if (filter === 'movies') return cats.some((c) => ['movies', 'series'].includes(c));
   if (filter === 'docs') return cats.some((c) => ['documentary', 'science', 'education', 'culture'].includes(c));
   if (filter === 'sports') return cats.some((c) => ['sports', 'outdoor'].includes(c));
+  if (filter === 'music') {
+    return cats.some((c) => ['music', 'classic'].includes(c)) || /\b(stingray|qello|radio|jazz|rock|hits|karaoke|pop)\b/i.test(channel.name);
+  }
   if (filter === 'kids') return cats.some((c) => ['kids', 'family', 'animation'].includes(c));
   return true;
 }

@@ -848,7 +848,7 @@ async function loadRegionContent(regionCode: string, restoreSavedState = false):
   if (abort.signal.aborted) return;
 
   try {
-    const fetched = await getCandidateChannelsByRegion(regionCode, getLocale(), 45, regionHint);
+    const fetched = await getCandidateChannelsByRegion(regionCode, getLocale(), 120, regionHint);
     if (abort.signal.aborted) return;
     const candidates = fetched.filter((channel) => !getStreamRejection(channel.streamUrl, channel));
     if (candidates.length === 0) {
@@ -862,8 +862,8 @@ async function loadRegionContent(regionCode: string, restoreSavedState = false):
     render();
     const candidateOrder = new Map(candidates.map((channel, index) => [channel.id, index] as const));
     await verifyActiveChannels(candidates, {
-      concurrency: 6,
-      maxActive: 24,
+      concurrency: 8,
+      maxActive: 60,
       signal: abort.signal,
       onActive: (live) => {
         if (abort.signal.aborted || getStreamRejection(live.streamUrl, live)) return;
