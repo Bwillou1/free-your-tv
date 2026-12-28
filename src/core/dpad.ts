@@ -12,6 +12,9 @@ export interface DpadHandlers {
  * Returns a cleanup function.
  */
 export function attachDpad(handlers: DpadHandlers): () => void {
+  const REPEAT_THROTTLE_MS = 220;
+  let lastRepeatAt = 0;
+
   const listener = (event: KeyboardEvent) => {
     const target = event.target as HTMLElement | null;
     // The player owns arrows and Back while its video or zapping guide has focus.
@@ -24,21 +27,33 @@ export function attachDpad(handlers: DpadHandlers): () => void {
       return;
     }
 
+    if (
+      event.key === 'ArrowLeft' ||
+      event.key === 'ArrowRight' ||
+      event.key === 'ArrowUp' ||
+      event.key === 'ArrowDown'
+    ) {
+      event.preventDefault();
+      if (event.repeat) {
+        const now = Date.now();
+        if (now - lastRepeatAt < REPEAT_THROTTLE_MS) return;
+        lastRepeatAt = now;
+      } else {
+        lastRepeatAt = Date.now();
+      }
+    }
+
     switch (event.key) {
       case 'ArrowLeft':
-        event.preventDefault();
         handlers.onLeft?.();
         break;
       case 'ArrowRight':
-        event.preventDefault();
         handlers.onRight?.();
         break;
       case 'ArrowUp':
-        event.preventDefault();
         handlers.onUp?.();
         break;
       case 'ArrowDown':
-        event.preventDefault();
         handlers.onDown?.();
         break;
       case 'Enter':

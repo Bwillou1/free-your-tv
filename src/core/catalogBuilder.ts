@@ -95,9 +95,10 @@ export async function buildMegaCatalog(
     const isRegion = channel.country === activeRegion;
     const isLang = channel.languages?.includes(preferredLang) ?? false;
     let score = 0;
-    if (channel.logo) score += 20;
-    if (isRegion) score += 16;
-    if (isLang) score += 12;
+    if (isLang) score += 40;
+    if (isRegion) score += 30;
+    if (isLang && isRegion) score += 35;
+    if (channel.logo) score += 10;
     if (isRegion || isLang) {
       buckets[resolveCategory(channel.categories ?? [])].push({ score, item: channel });
     } else if (channel.logo) {

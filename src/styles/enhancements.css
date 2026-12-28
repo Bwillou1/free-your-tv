@@ -352,18 +352,21 @@
 .tv-shell > #ribbon-slot {
   position: relative;
   z-index: 3;
-  margin-top: auto;
+  margin-top: 0;
 }
 
 .ag-header {
   align-items: center;
   min-height: 64px;
+  gap: 16px;
 }
 
 .ag-right-col {
-  flex-direction: row;
+  flex-direction: row-reverse;
   align-items: center;
   gap: 14px;
+  min-width: 0;
+  max-width: 45%;
 }
 
 .ag-circle-btn {
@@ -376,7 +379,8 @@
 }
 
 .ag-wallpaper-caption {
-  max-width: 320px;
+  min-width: 0;
+  max-width: 240px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -552,13 +556,13 @@ html[data-text-scale='xlarge'] .remote-shell {
   font-size: 1.25rem;
 }
 
-/* Compact live EPG on the home screen. */
+/* Compact live EPG on the home screen, docked calmly above the channel ribbon. */
 .home-epg-slot {
   position: relative;
   z-index: 3;
   width: 86%;
   max-width: 1400px;
-  margin: 18px auto 0;
+  margin: auto auto 12px;
 }
 
 .home-epg-slot[hidden] {

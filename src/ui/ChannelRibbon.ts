@@ -52,7 +52,7 @@ function buildTileStyleAndHtml(item: DockItem): { style: string; html: string; h
   if (ch.logo) {
     return {
       style: `background: ${bg}; color: ${textColor};`,
-      html: `<img class="tile-logo-img" src="${escapeHtml(ch.logo)}" alt="${escapeHtml(ch.name)}" loading="lazy" />`,
+      html: `<img class="tile-logo-img" src="${escapeHtml(ch.logo)}" alt="${escapeHtml(ch.name)}" loading="lazy" /><span class="tile-sub-label">${escapeHtml(ch.name)}</span>`,
       hasBanner: false
     };
   }
@@ -163,6 +163,7 @@ export function renderChannelRibbon(container: HTMLElement, props: RibbonProps):
       const idx = Number(card?.dataset.index ?? -1);
       const item = items[idx];
       if (item) {
+        card?.querySelector('.tile-sub-label')?.remove();
         const fallback = document.createElement('span');
         fallback.className = 'ag-tile-wordmark';
         fallback.textContent = item.data.name;
@@ -171,11 +172,30 @@ export function renderChannelRibbon(container: HTMLElement, props: RibbonProps):
     });
   });
 
+  let hoverTimer: number | null = null;
   container.querySelectorAll<HTMLButtonElement>('.ag-tile').forEach((card) => {
     const idx = Number(card.dataset.index);
-    card.addEventListener('mouseenter', () => onFocusIndex(idx));
+    card.addEventListener('mouseenter', () => {
+      if (hoverTimer !== null) window.clearTimeout(hoverTimer);
+      hoverTimer = window.setTimeout(() => {
+        hoverTimer = null;
+        onFocusIndex(idx);
+      }, 150);
+    });
+    card.addEventListener('mouseleave', () => {
+      if (hoverTimer !== null) {
+        window.clearTimeout(hoverTimer);
+        hoverTimer = null;
+      }
+    });
     card.addEventListener('focus', () => onFocusIndex(idx));
-    card.addEventListener('click', () => onSelect(items[idx]));
+    card.addEventListener('click', () => {
+      if (hoverTimer !== null) {
+        window.clearTimeout(hoverTimer);
+        hoverTimer = null;
+      }
+      onSelect(items[idx]);
+    });
   });
 
   const activeCard = container.querySelector<HTMLButtonElement>('.ag-tile.focused');

@@ -216,12 +216,25 @@
   color: #14161b;
   padding: 18px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   cursor: pointer;
   outline: none;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease;
+}
+
+.tile-sub-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.1;
+  opacity: 0.78;
 }
 
 .ag-tile.focused {
@@ -244,7 +257,7 @@
 
 .tile-logo-img {
   max-width: 82%;
-  max-height: 65%;
+  max-height: 54%;
   object-fit: contain;
 }
 

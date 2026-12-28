@@ -19,6 +19,19 @@ export interface TvPreferences {
 
 export type TvPreferencesPatch = Partial<TvPreferences>;
 
+function detectBrowserLocale(): Locale {
+  try {
+    if (typeof navigator === 'undefined') return 'en';
+    const lang = (navigator.language || '').toLowerCase();
+    if (lang.startsWith('fr')) return 'fr';
+    if (lang.startsWith('es')) return 'es';
+    if (lang.startsWith('de')) return 'de';
+  } catch {
+    // Fallback to English when navigator is unavailable.
+  }
+  return 'en';
+}
+
 export const DEFAULT_PREFERENCES: TvPreferences = {
   wallpaperIndex: 0,
   wallpaperIntervalMinutes: 5,
@@ -146,7 +159,7 @@ export function loadPreferences(): TvPreferences {
     const region = localStorage.getItem('fytv_region');
     return {
       ...stored,
-      locale: isLocale(locale) ? locale : stored.locale,
+      locale: isLocale(locale) ? locale : detectBrowserLocale(),
       region: isRegion(region) ? region : stored.region
     };
   } catch {

@@ -39,8 +39,13 @@ export function openPlayerOverlay(
   allChannels: LiveChannel[],
   onClose: () => void
 ): PlayerOverlayHandle {
-  const channelList = allChannels.length > 0 ? [...allChannels] : [initialChannel];
-  let currentIndex = Math.max(0, channelList.findIndex((channel) => channel.id === initialChannel.id));
+  const foundIndex = allChannels.findIndex((channel) => channel.id === initialChannel.id);
+  const channelList =
+    foundIndex >= 0
+      ? [...allChannels]
+      : [initialChannel, ...allChannels.filter((channel) => channel.id !== initialChannel.id)];
+  let currentIndex = foundIndex >= 0 ? foundIndex : 0;
+  let lastArrowRepeatAt = 0;
   let miniGuideOpen = false;
   let zapBuffer = '';
   let zapTimer: number | null = null;
@@ -326,16 +331,24 @@ export function openPlayerOverlay(
       return;
     }
 
-    if (event.key === 'ArrowDown') {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
+      if (event.repeat) {
+        const now = Date.now();
+        if (now - lastArrowRepeatAt < 260) return;
+        lastArrowRepeatAt = now;
+      } else {
+        lastArrowRepeatAt = Date.now();
+      }
+    }
+
+    if (event.key === 'ArrowDown') {
       if (!miniGuideOpen) openMiniGuide();
       else moveMiniGuideFocus(1);
     } else if (event.key === 'ArrowUp') {
-      event.preventDefault();
       if (miniGuideOpen) closeMiniGuide();
       else tuneTo(currentIndex - 1);
     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      event.preventDefault();
       if (miniGuideOpen) moveMiniGuideFocus(event.key === 'ArrowRight' ? 1 : -1);
       else tuneTo(currentIndex + (event.key === 'ArrowRight' ? 1 : -1));
     } else if (event.key === 'Escape' || event.key === 'Backspace') {

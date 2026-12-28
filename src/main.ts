@@ -159,7 +159,7 @@ function updateLiveBackdrop(item: DockItem | undefined): void {
       },
       item.data
     );
-  }, 450);
+  }, 650);
 }
 
 /**
@@ -346,7 +346,10 @@ function activateItem(item: DockItem): void {
   }
   if (playerHandle) return;
   clearLiveBackdrop();
-  playerHandle = openPlayerOverlay(item.data, channels, closePlayer);
+  const playbackList = channels.some((channel) => channel.id === item.data.id)
+    ? channels
+    : [item.data, ...channels];
+  playerHandle = openPlayerOverlay(item.data, playbackList, closePlayer);
 }
 
 function closePlayer(): void {

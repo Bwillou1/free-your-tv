@@ -170,15 +170,20 @@ function scoreChannel(
   region?: RegionHint
 ): number {
   let score = 0;
-  if (channel.country === regionCode) score += 100;
-  if (region?.country && channel.country === region.country) score += 90;
-  if (language && channel.languages?.includes(language)) score += 50;
-  if (localeCountry && channel.country === localeCountry) score += 35;
+  const matchesLanguage = Boolean(language && channel.languages?.includes(language));
+  const matchesCountry =
+    channel.country === regionCode || Boolean(region?.country && channel.country === region.country);
+
+  if (matchesLanguage) score += 120;
+  if (channel.country === regionCode) score += 90;
+  if (region?.country && channel.country === region.country) score += 60;
+  if (matchesLanguage && matchesCountry) score += 60;
+  if (localeCountry && channel.country === localeCountry) score += 25;
   if (areaMatches(channel.broadcastArea, 's', region?.subdivision)) score += 45;
-  if (areaMatches(channel.broadcastArea, 'c', region?.country)) score += 20;
+  if (areaMatches(channel.broadcastArea, 'c', region?.country)) score += 15;
   if (areaMatches(channel.broadcastArea, 'ct', region?.city)) score += 35;
   if (region?.timezone && channel.timezones?.includes(region.timezone)) score += 15;
-  if (channel.logo) score += 20;
+  if (channel.logo) score += 15;
   if (['news', 'general', 'public'].includes(channel.category)) score += 8;
   return score;
 }
