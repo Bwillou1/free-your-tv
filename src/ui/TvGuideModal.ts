@@ -1,4 +1,4 @@
-import type { LiveChannel } from '../core/iptvApi';
+import { getAllLiveChannels, type LiveChannel } from '../core/iptvApi';
 import { formatProgrammeTime, getProgrammeSchedule, type Programme } from '../core/epg';
 import { playHlsStream, type PlayerController } from '../player/hlsPlayer';
 import { getLocale, t } from '../i18n';
@@ -20,7 +20,7 @@ export interface TvGuideModalProps {
   onClose: () => void;
 }
 
-type GuideFilter = 'all' | 'favorites' | 'news' | 'general' | 'movies' | 'docs' | 'sports' | 'music' | 'kids';
+type GuideFilter = 'all' | 'favorites' | 'news' | 'general' | 'movies' | 'docs' | 'sports' | 'music' | 'kids' | 'world';
 
 const SIDEBAR_FILTERS: readonly { id: GuideFilter; labelKey: string }[] = [
   { id: 'all', labelKey: 'library.pills.all' },
@@ -31,7 +31,8 @@ const SIDEBAR_FILTERS: readonly { id: GuideFilter; labelKey: string }[] = [
   { id: 'docs', labelKey: 'library.pills.docs' },
   { id: 'sports', labelKey: 'library.pills.sports' },
   { id: 'music', labelKey: 'library.pills.music' },
-  { id: 'kids', labelKey: 'library.pills.kids' }
+  { id: 'kids', labelKey: 'library.pills.kids' },
+  { id: 'world', labelKey: 'library.pills.world' }
 ];
 
 const WINDOW_MINUTES = 120;
@@ -83,7 +84,7 @@ function matchesFilter(
   filter: GuideFilter,
   pinnedIds: ReadonlySet<string>
 ): boolean {
-  if (filter === 'all') return true;
+  if (filter === 'all' || filter === 'world') return true;
   if (filter === 'favorites') return pinnedIds.has(channel.id);
   const cats = (channel.categories ?? []).map((c) => c.toLowerCase());
   if (filter === 'news') return cats.some((c) => ['news', 'weather', 'business'].includes(c));
@@ -109,6 +110,8 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
   let activeFilter: GuideFilter = 'all';
   let focusedChannelIdx = 0;
   let destroyed = false;
+  let worldLoaded = false;
+  let worldChannels: LiveChannel[] = [];
   let previewPlayer: PlayerController | null = null;
   let previewTimer: number | null = null;
   let previewChannelId: string | null = null;
@@ -131,8 +134,12 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
   overlay.setAttribute('aria-label', t('epg.title'));
   document.body.appendChild(overlay);
 
-  const visibleChannels = (): LiveChannel[] =>
-    channels.filter((ch) => matchesFilter(ch, activeFilter, pinnedIds));
+  const visibleChannels = (): LiveChannel[] => {
+    if (activeFilter === 'world') {
+      return worldChannels.length > 0 ? worldChannels : channels;
+    }
+    return channels.filter((ch) => matchesFilter(ch, activeFilter, pinnedIds));
+  };
 
   const renderPreview = (channel: LiveChannel | undefined): void => {
     const preview = overlay.querySelector<HTMLElement>('[data-role="guide-preview"]');
@@ -309,6 +316,20 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
         focusedChannelIdx = 0;
         renderSidebar();
         renderGrid();
+        if (activeFilter === 'world' && !worldLoaded) {
+          worldLoaded = true;
+          void getAllLiveChannels()
+            .then((all) => {
+              if (destroyed) return;
+              worldChannels = all
+                .filter((c) => Boolean(c.logo))
+                .slice(0, 400);
+              if (activeFilter === 'world') renderGrid();
+            })
+            .catch(() => {
+              worldLoaded = false;
+            });
+        }
       });
     });
   };
