@@ -1,6 +1,7 @@
 import './styles/tokens.css';
 import './styles/tv.css';
 import './styles/enhancements.css';
+import './styles/guide.css';
 import { openSettingsPanel, type SettingsPanelHandle } from './components/settings/SettingsPanel';
 import { getLocale, setLocale } from './i18n';
 import {
@@ -31,6 +32,7 @@ import { attachDpad } from './core/dpad';
 import { renderHeader } from './ui/Header';
 import { focusChannelRibbon, renderChannelRibbon, type FeedStatus } from './ui/ChannelRibbon';
 import { openLibraryModal, type DockItem, type LibraryModalHandle } from './ui/LibraryModal';
+import { openTvGuideModal, type TvGuideModalHandle } from './ui/TvGuideModal';
 import { openPlayerOverlay, type PlayerOverlayHandle } from './ui/PlayerOverlay';
 import { openScreensaver, type ScreensaverHandle } from './ui/Screensaver';
 import { focusEpgStrip, renderEpgStrip } from './ui/EpgStrip';
@@ -108,6 +110,7 @@ let status: FeedStatus = 'loading';
 let activeAbort: AbortController | null = null;
 let playerHandle: PlayerOverlayHandle | null = null;
 let libraryHandle: LibraryModalHandle | null = null;
+let guideHandle: TvGuideModalHandle | null = null;
 let settingsHandle: SettingsPanelHandle | null = null;
 let screensaverHandle: ScreensaverHandle | null = null;
 let tvPairing: TvPairingController | null = null;
@@ -210,10 +213,27 @@ function updateRibbonFocus(index: number): void {
   void updateHomeEpg(items[index]);
 }
 
+function openTvGuide(): void {
+  if (hasPlaybackLock() || guideHandle || libraryHandle || playerHandle || settingsHandle || screensaverHandle) return;
+  clearLiveBackdrop();
+  guideHandle = openTvGuideModal({
+    channels: sortChannelsWithPins(channels),
+    pinnedIds,
+    onSelectChannel: (channel) => activateItem({ kind: 'channel', data: channel }),
+    onOpenCatalog: () => openLibrary(),
+    onClose: () => {
+      guideHandle?.destroy();
+      guideHandle = null;
+      homeFocus = 'ribbon';
+      render();
+    }
+  });
+}
+
 function bindEpgHandlers(): void {
   epgSlot.querySelector('[data-role="epg-open"]')?.addEventListener('click', () => {
     homeFocus = 'ribbon';
-    openLibrary();
+    openTvGuide();
   });
   epgSlot.querySelector('[data-role="epg-card"]')?.addEventListener('focus', () => {
     homeFocus = 'epg';
@@ -449,6 +469,10 @@ function closeLibrary(): void {
 function searchFromRemote(query: string): void {
   if (hasPlaybackLock()) return;
   closePlayer();
+  if (guideHandle) {
+    guideHandle.destroy();
+    guideHandle = null;
+  }
   closeLibrary();
   if (settingsHandle) {
     settingsHandle.destroy();
@@ -563,6 +587,10 @@ function handleRemoteMessage(message: SyncMessage): void {
 function playChannelFromRemote(channel: LiveChannel): void {
   if (hasPlaybackLock()) return;
   closePlayer();
+  if (guideHandle) {
+    guideHandle.destroy();
+    guideHandle = null;
+  }
   closeLibrary();
   if (settingsHandle) {
     settingsHandle.destroy();
@@ -588,6 +616,10 @@ function playChannelFromRemote(channel: LiveChannel): void {
 
 function navigateFromRemote(direction: 'left' | 'right' | 'up' | 'down'): void {
   if (hasPlaybackLock() || playerHandle || settingsHandle || screensaverHandle) return;
+  if (guideHandle) {
+    guideHandle.navigate(direction);
+    return;
+  }
   if (libraryHandle) {
     libraryHandle.navigate(direction);
     return;
@@ -631,8 +663,12 @@ function navigateFromRemote(direction: 'left' | 'right' | 'up' | 'down'): void {
 
 function selectFocusedItem(): void {
   if (hasPlaybackLock()) return;
+  if (guideHandle) {
+    guideHandle.select();
+    return;
+  }
   if (homeFocus === 'epg' && !libraryHandle) {
-    openLibrary();
+    openTvGuide();
     return;
   }
   if (libraryHandle) {
@@ -651,6 +687,9 @@ function closeTopOverlay(): void {
     screensaverHandle = null;
   } else if (playerHandle) {
     closePlayer();
+  } else if (guideHandle) {
+    guideHandle.destroy();
+    guideHandle = null;
   } else if (libraryHandle) {
     closeLibrary();
   } else if (settingsHandle) {
@@ -667,6 +706,10 @@ function goHome(): void {
     screensaverHandle = null;
   }
   closePlayer();
+  if (guideHandle) {
+    guideHandle.destroy();
+    guideHandle = null;
+  }
   closeLibrary();
   if (settingsHandle) {
     settingsHandle.destroy();

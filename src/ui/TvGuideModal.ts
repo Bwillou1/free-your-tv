@@ -1,0 +1,337 @@
+import type { LiveChannel } from '../core/iptvApi';
+import { formatProgrammeTime, getProgrammeSchedule, type Programme } from '../core/epg';
+import { getLocale, t } from '../i18n';
+import { escapeHtml } from './html';
+import { focusElement } from './focus';
+
+export interface TvGuideModalHandle {
+  destroy: () => void;
+  navigate: (direction: 'left' | 'right' | 'up' | 'down') => void;
+  select: () => void;
+}
+
+export interface TvGuideModalProps {
+  channels: LiveChannel[];
+  pinnedIds: ReadonlySet<string>;
+  onSelectChannel: (channel: LiveChannel) => void;
+  onOpenCatalog: () => void;
+  onClose: () => void;
+}
+
+type GuideFilter = 'all' | 'favorites' | 'news' | 'general' | 'movies' | 'docs' | 'sports' | 'kids';
+
+const SIDEBAR_FILTERS: readonly { id: GuideFilter; labelKey: string }[] = [
+  { id: 'all', labelKey: 'library.pills.all' },
+  { id: 'favorites', labelKey: 'epg.current' },
+  { id: 'news', labelKey: 'library.pills.news' },
+  { id: 'general', labelKey: 'library.pills.all' },
+  { id: 'movies', labelKey: 'library.pills.movies' },
+  { id: 'docs', labelKey: 'library.pills.docs' },
+  { id: 'sports', labelKey: 'library.pills.sports' },
+  { id: 'kids', labelKey: 'library.pills.kids' }
+];
+
+const WINDOW_MINUTES = 120;
+const SLOT_COUNT = 4;
+
+function getWindowStartMs(now = Date.now()): number {
+  const date = new Date(now);
+  date.setSeconds(0, 0);
+  date.setMinutes(date.getMinutes() < 30 ? 0 : 30);
+  return date.getTime();
+}
+
+function formatClockTime(ms: number, locale: string): string {
+  try {
+    return new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(ms);
+  } catch {
+    return '';
+  }
+}
+
+function filterLabel(filter: GuideFilter): string {
+  if (filter === 'favorites') {
+    const loc = getLocale();
+    if (loc === 'fr') return 'Favoris';
+    if (loc === 'es') return 'Favoritos';
+    if (loc === 'de') return 'Favoriten';
+    return 'Favorites';
+  }
+  if (filter === 'general') {
+    const loc = getLocale();
+    if (loc === 'fr') return 'Généraliste';
+    if (loc === 'es') return 'General';
+    if (loc === 'de') return 'Allgemein';
+    return 'General';
+  }
+  if (filter === 'all') {
+    const loc = getLocale();
+    if (loc === 'fr') return 'Toutes les chaînes';
+    if (loc === 'es') return 'Todos los canales';
+    if (loc === 'de') return 'Alle Sender';
+    return 'All Channels';
+  }
+  const entry = SIDEBAR_FILTERS.find((item) => item.id === filter);
+  return entry ? t(entry.labelKey) : filter;
+}
+
+function matchesFilter(
+  channel: LiveChannel,
+  filter: GuideFilter,
+  pinnedIds: ReadonlySet<string>
+): boolean {
+  if (filter === 'all') return true;
+  if (filter === 'favorites') return pinnedIds.has(channel.id);
+  const cats = (channel.categories ?? []).map((c) => c.toLowerCase());
+  if (filter === 'news') return cats.some((c) => ['news', 'weather', 'business'].includes(c));
+  if (filter === 'general') return cats.some((c) => ['general', 'entertainment', 'public'].includes(c));
+  if (filter === 'movies') return cats.some((c) => ['movies', 'series'].includes(c));
+  if (filter === 'docs') return cats.some((c) => ['documentary', 'science', 'education', 'culture'].includes(c));
+  if (filter === 'sports') return cats.some((c) => ['sports', 'outdoor'].includes(c));
+  if (filter === 'kids') return cats.some((c) => ['kids', 'family', 'animation'].includes(c));
+  return true;
+}
+
+export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
+  const { channels, pinnedIds, onSelectChannel, onOpenCatalog, onClose } = props;
+  const locale = getLocale();
+  const windowStart = getWindowStartMs();
+  const windowEnd = windowStart + WINDOW_MINUTES * 60_000;
+  const nowPct = Math.max(0, Math.min(100, ((Date.now() - windowStart) / (windowEnd - windowStart)) * 100));
+
+  let activeFilter: GuideFilter = 'all';
+  let focusedChannelIdx = 0;
+  let destroyed = false;
+  const scheduleMap = new Map<string, Programme[]>();
+
+  const overlay = document.createElement('div');
+  overlay.className = 'tvguide-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', t('epg.title'));
+  document.body.appendChild(overlay);
+
+  const visibleChannels = (): LiveChannel[] =>
+    channels.filter((ch) => matchesFilter(ch, activeFilter, pinnedIds));
+
+  const renderPreview = (channel: LiveChannel | undefined): void => {
+    const preview = overlay.querySelector<HTMLElement>('[data-role="guide-preview"]');
+    if (!preview) return;
+    if (!channel) {
+      preview.innerHTML = `<div class="tvguide-preview-empty">${t('epg.noData')}</div>`;
+      return;
+    }
+    const progs = scheduleMap.get(channel.id) ?? [];
+    const current = progs[0];
+    const timeRange = current
+      ? `${formatProgrammeTime(current, locale)} - ${formatClockTime(current.stop, locale)}`
+      : '';
+    const desc = current?.description?.trim() ?? '';
+    preview.innerHTML = `
+      <div class="tvguide-preview-art">
+        ${channel.logo
+          ? `<img src="${escapeHtml(channel.logo)}" alt="${escapeHtml(channel.name)}" />`
+          : `<span>${escapeHtml(channel.name)}</span>`}
+      </div>
+      <div class="tvguide-preview-info">
+        <div class="tvguide-preview-title">${escapeHtml(current?.title ?? channel.name)}</div>
+        <div class="tvguide-preview-meta">
+          ${timeRange ? `<span>${escapeHtml(timeRange)}</span>` : ''}
+          <span class="tvguide-badge-live">${t('hero.live')}</span>
+          <span class="tvguide-badge-outline">${escapeHtml(channel.name)}</span>
+          ${channel.country ? `<span class="tvguide-badge-outline">${escapeHtml(channel.country)}</span>` : ''}
+        </div>
+        ${desc ? `<p class="tvguide-preview-desc">${escapeHtml(desc)}</p>` : ''}
+      </div>
+      <div class="tvguide-preview-clock">${formatClockTime(Date.now(), locale)}</div>
+    `;
+  };
+
+  const buildRowSlotsHtml = (channel: LiveChannel, isRowFocused: boolean): string => {
+    const progs = scheduleMap.get(channel.id) ?? [];
+    const inWindow = progs.filter((p) => p.stop > windowStart && p.start < windowEnd);
+    if (inWindow.length === 0) {
+      return `
+        <button type="button" class="tvguide-slot ${isRowFocused ? 'is-active' : ''}" style="left:0%;width:100%;" data-channel-id="${escapeHtml(channel.id)}">
+          <span class="tvguide-slot-title">${escapeHtml(channel.name)}</span>
+        </button>
+      `;
+    }
+    return inWindow
+      .map((prog, pIdx) => {
+        const clampedStart = Math.max(windowStart, prog.start);
+        const clampedStop = Math.min(windowEnd, prog.stop);
+        const left = ((clampedStart - windowStart) / (windowEnd - windowStart)) * 100;
+        const width = Math.max(12, ((clampedStop - clampedStart) / (windowEnd - windowStart)) * 100);
+        const active = isRowFocused && pIdx === 0;
+        return `
+          <button
+            type="button"
+            class="tvguide-slot ${active ? 'is-active' : ''}"
+            style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%;"
+            data-channel-id="${escapeHtml(channel.id)}"
+            title="${escapeHtml(prog.title)}"
+          >
+            <span class="tvguide-slot-title">${escapeHtml(prog.title)}</span>
+          </button>
+        `;
+      })
+      .join('');
+  };
+
+  const renderGrid = (): void => {
+    const rowsEl = overlay.querySelector<HTMLElement>('[data-role="guide-rows"]');
+    if (!rowsEl) return;
+    const list = visibleChannels();
+    if (focusedChannelIdx >= list.length) focusedChannelIdx = Math.max(0, list.length - 1);
+
+    if (list.length === 0) {
+      rowsEl.innerHTML = `<div class="tvguide-empty">${t('library.noResults')}</div>`;
+      renderPreview(undefined);
+      return;
+    }
+
+    rowsEl.innerHTML = list
+      .map((channel, idx) => {
+        const isFocused = idx === focusedChannelIdx;
+        return `
+          <div class="tvguide-row ${isFocused ? 'is-focused' : ''}" data-row-idx="${idx}">
+            <div class="tvguide-channel-cell">
+              ${channel.logo
+                ? `<img src="${escapeHtml(channel.logo)}" alt="${escapeHtml(channel.name)}" loading="lazy" />`
+                : `<span>${escapeHtml(channel.name)}</span>`}
+            </div>
+            <div class="tvguide-slots-track">
+              <div class="tvguide-now-line" style="left:${nowPct.toFixed(2)}%;" aria-hidden="true"></div>
+              ${buildRowSlotsHtml(channel, isFocused)}
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    renderPreview(list[focusedChannelIdx]);
+
+    rowsEl.querySelectorAll<HTMLButtonElement>('.tvguide-slot').forEach((btn) => {
+      const chId = btn.dataset.channelId;
+      const chIdx = list.findIndex((c) => c.id === chId);
+      const ch = chIdx >= 0 ? list[chIdx] : undefined;
+      btn.addEventListener('mouseenter', () => {
+        if (chIdx >= 0 && chIdx !== focusedChannelIdx) {
+          focusedChannelIdx = chIdx;
+          rowsEl.querySelectorAll('.tvguide-row.is-focused').forEach((r) => r.classList.remove('is-focused'));
+          rowsEl.querySelectorAll('.tvguide-slot.is-active').forEach((s) => s.classList.remove('is-active'));
+          btn.closest('.tvguide-row')?.classList.add('is-focused');
+          btn.classList.add('is-active');
+          renderPreview(ch);
+        }
+      });
+      btn.addEventListener('click', () => {
+        if (ch) {
+          onClose();
+          onSelectChannel(ch);
+        }
+      });
+    });
+  };
+
+  const renderSidebar = (): void => {
+    const sidebar = overlay.querySelector<HTMLElement>('[data-role="guide-sidebar"]');
+    if (!sidebar) return;
+    sidebar.innerHTML = SIDEBAR_FILTERS.map(
+      (item) => `
+        <button type="button" class="tvguide-filter-btn ${item.id === activeFilter ? 'active' : ''}" data-filter="${item.id}">
+          ${escapeHtml(filterLabel(item.id))}
+        </button>
+      `
+    ).join('');
+    sidebar.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter as GuideFilter;
+        focusedChannelIdx = 0;
+        renderSidebar();
+        renderGrid();
+      });
+    });
+  };
+
+  const timeLabels = Array.from({ length: SLOT_COUNT }, (_, idx) =>
+    formatClockTime(windowStart + idx * 30 * 60_000, locale)
+  );
+  const dateLabel = new Intl.DateTimeFormat(locale, { weekday: 'short', month: 'short', day: 'numeric' }).format(windowStart);
+
+  overlay.innerHTML = `
+    <div class="tvguide-shell">
+      <div class="tvguide-top-actions">
+        <button type="button" class="player-back-btn" data-role="guide-close">${t('library.close')}</button>
+        <button type="button" class="player-back-btn" data-role="guide-catalog">${t('library.title')}</button>
+      </div>
+      <div class="tvguide-preview" data-role="guide-preview"></div>
+      <div class="tvguide-body">
+        <aside class="tvguide-sidebar" data-role="guide-sidebar"></aside>
+        <div class="tvguide-grid-wrap">
+          <div class="tvguide-time-header">
+            <div class="tvguide-date-cell">${escapeHtml(dateLabel)}</div>
+            <div class="tvguide-time-slots">
+              ${timeLabels.map((label) => `<span>${escapeHtml(label)}</span>`).join('')}
+              <div class="tvguide-now-marker" style="left:${nowPct.toFixed(2)}%;" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="tvguide-rows" data-role="guide-rows"></div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  overlay.querySelector('[data-role="guide-close"]')?.addEventListener('click', onClose);
+  overlay.querySelector('[data-role="guide-catalog"]')?.addEventListener('click', () => {
+    onClose();
+    onOpenCatalog();
+  });
+
+  renderSidebar();
+  renderGrid();
+
+  // Load real epg.pw schedules in the background and update rows smoothly.
+  void Promise.all(
+    channels.map(async (channel) => {
+      const progs = await getProgrammeSchedule(channel, Date.now(), 8).catch(() => [] as Programme[]);
+      if (destroyed) return;
+      scheduleMap.set(channel.id, progs);
+    })
+  ).then(() => {
+    if (!destroyed) renderGrid();
+  });
+
+  const navigate = (direction: 'left' | 'right' | 'up' | 'down'): void => {
+    if (destroyed) return;
+    const list = visibleChannels();
+    if (list.length === 0) return;
+    if (direction === 'down' || direction === 'up') {
+      const next = focusedChannelIdx + (direction === 'down' ? 1 : -1);
+      focusedChannelIdx = Math.max(0, Math.min(list.length - 1, next));
+      renderGrid();
+      const activeRow = overlay.querySelector<HTMLElement>(`.tvguide-row[data-row-idx="${focusedChannelIdx}"]`);
+      activeRow?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  };
+
+  const select = (): void => {
+    const ch = visibleChannels()[focusedChannelIdx];
+    if (ch) {
+      onClose();
+      onSelectChannel(ch);
+    }
+  };
+
+  focusElement(overlay.querySelector<HTMLElement>('[data-role="guide-close"]'));
+
+  return {
+    destroy: () => {
+      destroyed = true;
+      overlay.remove();
+    },
+    navigate,
+    select
+  };
+}
