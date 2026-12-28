@@ -25,6 +25,11 @@ type FullscreenDocument = Document & {
   webkitExitFullscreen?: () => Promise<void> | void;
 };
 
+const ICON_PLAY = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
+const ICON_PAUSE = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`;
+const ICON_VOLUME_ON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+const ICON_VOLUME_OFF = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
+
 function padChannelNumber(index: number): string {
   return String(index + 1).padStart(2, '0');
 }
@@ -97,13 +102,13 @@ export function openPlayerOverlay(
       </div>
       <div class="player-buttons-row">
         <div class="player-buttons-left">
-          <button type="button" class="player-ctrl-btn" data-role="rewind-btn" aria-label="${t('player.rewind')}" title="${t('player.rewind')}">↺ 10s</button>
-          <button type="button" class="player-ctrl-btn player-ctrl-primary" data-role="play-pause-btn" aria-label="${t('player.pause')}" title="${t('player.pause')}">❚❚</button>
-          <button type="button" class="player-ctrl-btn" data-role="forward-btn" aria-label="${t('player.forward')}" title="${t('player.forward')}">10s ↻</button>
+          <button type="button" class="player-ctrl-btn" data-role="rewind-btn" aria-label="${t('player.rewind')}" title="${t('player.rewind')}">-10s</button>
+          <button type="button" class="player-ctrl-btn player-ctrl-primary" data-role="play-pause-btn" aria-label="${t('player.pause')}" title="${t('player.pause')}">${ICON_PAUSE}</button>
+          <button type="button" class="player-ctrl-btn" data-role="forward-btn" aria-label="${t('player.forward')}" title="${t('player.forward')}">+10s</button>
         </div>
         <div class="player-buttons-right">
           <button type="button" class="player-ctrl-btn" data-role="cc-btn" aria-label="${t('player.subtitles')}" title="${t('player.subtitles')}">CC</button>
-          <button type="button" class="player-ctrl-btn" data-role="mute-btn" aria-label="${t('player.mute')}" title="${t('player.mute')}">🔊</button>
+          <button type="button" class="player-ctrl-btn" data-role="mute-btn" aria-label="${t('player.mute')}" title="${t('player.mute')}">${ICON_VOLUME_ON}</button>
         </div>
       </div>
     </div>
@@ -165,12 +170,12 @@ export function openPlayerOverlay(
 
   const updateControlsState = (): void => {
     const paused = video.paused;
-    playPauseBtn.textContent = paused ? '▶' : '❚❚';
+    playPauseBtn.innerHTML = paused ? ICON_PLAY : ICON_PAUSE;
     playPauseBtn.setAttribute('aria-label', paused ? t('player.play') : t('player.pause'));
     playPauseBtn.title = paused ? t('player.play') : t('player.pause');
 
     const muted = video.muted || video.volume === 0;
-    muteBtn.textContent = muted ? '🔇' : '🔊';
+    muteBtn.innerHTML = muted ? ICON_VOLUME_OFF : ICON_VOLUME_ON;
     muteBtn.setAttribute('aria-label', muted ? t('player.unmute') : t('player.mute'));
     muteBtn.title = muted ? t('player.unmute') : t('player.mute');
 
