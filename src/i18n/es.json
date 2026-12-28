@@ -97,7 +97,16 @@
     "lockHint": "La reproducción se detuvo por tu seguridad.",
     "backHome": "Volver al inicio",
     "blockedHttp": "Este flujo está restringido o no está disponible (HTTP {status}). No se puede reproducir.",
-    "backChannels": "Volver a los canales"
+    "backChannels": "Volver a los canales",
+    "play": "Reproducir",
+    "pause": "Pausa",
+    "rewind": "Retroceder 10s",
+    "forward": "Avanzar 10s",
+    "subtitles": "Subtítulos",
+    "subtitlesUnavailable": "No hay subtítulos disponibles",
+    "mute": "Silenciar",
+    "unmute": "Activar sonido",
+    "goLive": "En vivo"
   },
   "library": {
     "title": "Catálogo",

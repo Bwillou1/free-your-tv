@@ -97,7 +97,16 @@
     "lockHint": "Die Wiedergabe wurde zu deiner Sicherheit gestoppt.",
     "backHome": "Zur Startseite",
     "blockedHttp": "Dieser Stream ist gesperrt oder nicht verfügbar (HTTP {status}) und kann nicht abgespielt werden.",
-    "backChannels": "Zu den Kanälen zurück"
+    "backChannels": "Zu den Kanälen zurück",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "rewind": "10s zurück",
+    "forward": "10s vor",
+    "subtitles": "Untertitel",
+    "subtitlesUnavailable": "Keine Untertitel verfügbar",
+    "mute": "Stumm",
+    "unmute": "Ton an",
+    "goLive": "Live"
   },
   "library": {
     "title": "Katalog",

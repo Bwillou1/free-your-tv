@@ -29,6 +29,16 @@ function padChannelNumber(index: number): string {
   return String(index + 1).padStart(2, '0');
 }
 
+function formatSeconds(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+  const total = Math.floor(seconds);
+  const hours = Math.floor(total / 3600);
+  const mins = Math.floor((total % 3600) / 60);
+  const secs = total % 60;
+  if (hours > 0) return `${hours}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  return `${mins}:${String(secs).padStart(2, '0')}`;
+}
+
 function fullscreenElement(documentValue: Document): Element | null {
   return documentValue.fullscreenElement ?? (documentValue as FullscreenDocument).webkitFullscreenElement ?? null;
 }
@@ -79,6 +89,24 @@ export function openPlayerOverlay(
       <span class="spinner" aria-hidden="true"></span>
       <span>${t('player.loading')}</span>
     </div>
+    <div class="player-controls-bar player-hud" data-role="controls-bar">
+      <div class="player-progress-row">
+        <span class="player-time" data-role="time-current">0:00</span>
+        <input type="range" class="player-seek" data-role="seek" min="0" max="100" value="100" step="0.1" aria-label="Progress" />
+        <button type="button" class="player-live-pill" data-role="time-total">${t('player.goLive')}</button>
+      </div>
+      <div class="player-buttons-row">
+        <div class="player-buttons-left">
+          <button type="button" class="player-ctrl-btn" data-role="rewind-btn" aria-label="${t('player.rewind')}" title="${t('player.rewind')}">↺ 10s</button>
+          <button type="button" class="player-ctrl-btn player-ctrl-primary" data-role="play-pause-btn" aria-label="${t('player.pause')}" title="${t('player.pause')}">❚❚</button>
+          <button type="button" class="player-ctrl-btn" data-role="forward-btn" aria-label="${t('player.forward')}" title="${t('player.forward')}">10s ↻</button>
+        </div>
+        <div class="player-buttons-right">
+          <button type="button" class="player-ctrl-btn" data-role="cc-btn" aria-label="${t('player.subtitles')}" title="${t('player.subtitles')}">CC</button>
+          <button type="button" class="player-ctrl-btn" data-role="mute-btn" aria-label="${t('player.mute')}" title="${t('player.mute')}">🔊</button>
+        </div>
+      </div>
+    </div>
     <div class="player-mini-guide player-hud" data-role="mini-guide" style="display:none;">
       <div class="mini-guide-track" data-role="mini-guide-track"></div>
       <div class="mini-guide-programme" data-role="mini-guide-programme"></div>
@@ -96,6 +124,16 @@ export function openPlayerOverlay(
   const miniGuideProgramme = overlay.querySelector<HTMLElement>('[data-role="mini-guide-programme"]')!;
   const backBtn = overlay.querySelector<HTMLButtonElement>('[data-role="back-btn"]')!;
   const topBar = overlay.querySelector<HTMLElement>('.player-top-bar')!;
+  const controlsBar = overlay.querySelector<HTMLElement>('[data-role="controls-bar"]')!;
+  const timeCurrentEl = overlay.querySelector<HTMLElement>('[data-role="time-current"]')!;
+  const timeTotalBtn = overlay.querySelector<HTMLButtonElement>('[data-role="time-total"]')!;
+  const seekInput = overlay.querySelector<HTMLInputElement>('[data-role="seek"]')!;
+  const rewindBtn = overlay.querySelector<HTMLButtonElement>('[data-role="rewind-btn"]')!;
+  const playPauseBtn = overlay.querySelector<HTMLButtonElement>('[data-role="play-pause-btn"]')!;
+  const forwardBtn = overlay.querySelector<HTMLButtonElement>('[data-role="forward-btn"]')!;
+  const ccBtn = overlay.querySelector<HTMLButtonElement>('[data-role="cc-btn"]')!;
+  const muteBtn = overlay.querySelector<HTMLButtonElement>('[data-role="mute-btn"]')!;
+  let subtitlesEnabled = false;
 
   const isBusy = (): boolean => destroyed || lockPending || lockHandle !== null;
 
@@ -103,7 +141,106 @@ export function openPlayerOverlay(
     overlay.classList.toggle('hud-hidden', !visible);
     backBtn.tabIndex = visible ? 0 : -1;
     topBar.setAttribute('aria-hidden', String(!visible));
-    if (!visible && topBar.contains(document.activeElement)) focusElement(video);
+    controlsBar.setAttribute('aria-hidden', String(!visible || miniGuideOpen));
+    controlsBar.style.display = miniGuideOpen ? 'none' : '';
+    if (!visible && (topBar.contains(document.activeElement) || controlsBar.contains(document.activeElement))) {
+      focusElement(video);
+    }
+  };
+
+  const getSeekBounds = (): { start: number; end: number; isLive: boolean } | null => {
+    if (Number.isFinite(video.duration) && video.duration > 0) {
+      return { start: 0, end: video.duration, isLive: false };
+    }
+    if (video.seekable && video.seekable.length > 0) {
+      const idx = video.seekable.length - 1;
+      const start = video.seekable.start(idx);
+      const end = video.seekable.end(idx);
+      if (Number.isFinite(start) && Number.isFinite(end) && end > start) {
+        return { start, end, isLive: true };
+      }
+    }
+    return null;
+  };
+
+  const updateControlsState = (): void => {
+    const paused = video.paused;
+    playPauseBtn.textContent = paused ? '▶' : '❚❚';
+    playPauseBtn.setAttribute('aria-label', paused ? t('player.play') : t('player.pause'));
+    playPauseBtn.title = paused ? t('player.play') : t('player.pause');
+
+    const muted = video.muted || video.volume === 0;
+    muteBtn.textContent = muted ? '🔇' : '🔊';
+    muteBtn.setAttribute('aria-label', muted ? t('player.unmute') : t('player.mute'));
+    muteBtn.title = muted ? t('player.unmute') : t('player.mute');
+
+    const hasTracks = Boolean(video.textTracks && video.textTracks.length > 0);
+    ccBtn.classList.toggle('is-disabled', !hasTracks);
+    ccBtn.classList.toggle('active', hasTracks && subtitlesEnabled);
+    ccBtn.title = hasTracks ? t('player.subtitles') : t('player.subtitlesUnavailable');
+
+    const bounds = getSeekBounds();
+    if (bounds) {
+      const clamped = Math.max(bounds.start, Math.min(bounds.end, video.currentTime));
+      const span = Math.max(0.1, bounds.end - bounds.start);
+      seekInput.min = '0';
+      seekInput.max = String(span);
+      seekInput.value = String(clamped - bounds.start);
+      if (bounds.isLive) {
+        const behind = Math.max(0, bounds.end - clamped);
+        timeCurrentEl.textContent = behind > 3 ? `-${formatSeconds(behind)}` : formatSeconds(span);
+        timeTotalBtn.textContent = t('player.goLive');
+        timeTotalBtn.classList.remove('is-duration');
+      } else {
+        timeCurrentEl.textContent = formatSeconds(clamped);
+        timeTotalBtn.textContent = formatSeconds(bounds.end);
+        timeTotalBtn.classList.add('is-duration');
+      }
+    } else {
+      timeCurrentEl.textContent = formatSeconds(video.currentTime);
+      seekInput.min = '0';
+      seekInput.max = '100';
+      seekInput.value = '100';
+      timeTotalBtn.textContent = t('player.goLive');
+      timeTotalBtn.classList.remove('is-duration');
+    }
+  };
+
+  const togglePlayPause = (): void => {
+    if (video.paused) {
+      void video.play().catch(() => undefined);
+    } else {
+      video.pause();
+    }
+    updateControlsState();
+    revealHud();
+  };
+
+  const seekBy = (deltaSeconds: number): void => {
+    const bounds = getSeekBounds();
+    if (!bounds) {
+      revealHud();
+      return;
+    }
+    video.currentTime = Math.max(bounds.start, Math.min(bounds.end, video.currentTime + deltaSeconds));
+    updateControlsState();
+    revealHud();
+  };
+
+  const toggleSubtitles = (): void => {
+    if (!video.textTracks || video.textTracks.length === 0) return;
+    subtitlesEnabled = !subtitlesEnabled;
+    for (let i = 0; i < video.textTracks.length; i += 1) {
+      video.textTracks[i].mode = subtitlesEnabled && i === 0 ? 'showing' : 'hidden';
+    }
+    updateControlsState();
+    revealHud();
+  };
+
+  const toggleMute = (): void => {
+    video.muted = !video.muted;
+    updateControlsState();
+    revealHud();
   };
 
   const scheduleHudHide = (): void => {
@@ -256,6 +393,7 @@ export function openPlayerOverlay(
 
   const openMiniGuide = (): void => {
     miniGuideOpen = true;
+    controlsBar.style.display = 'none';
     revealHud();
     renderMiniGuide(true);
     void loadMiniGuideProgrammes();
@@ -263,6 +401,7 @@ export function openPlayerOverlay(
 
   const closeMiniGuide = (): void => {
     miniGuideOpen = false;
+    controlsBar.style.display = '';
     renderMiniGuide();
     revealHud();
     focusElement(video);
@@ -342,6 +481,12 @@ export function openPlayerOverlay(
       }
     }
 
+    if (event.key === ' ') {
+      event.preventDefault();
+      togglePlayPause();
+      return;
+    }
+
     if (event.key === 'ArrowDown') {
       if (!miniGuideOpen) openMiniGuide();
       else moveMiniGuideFocus(1);
@@ -359,11 +504,42 @@ export function openPlayerOverlay(
   };
 
   backBtn.addEventListener('click', onClose);
+  playPauseBtn.addEventListener('click', togglePlayPause);
+  rewindBtn.addEventListener('click', () => seekBy(-10));
+  forwardBtn.addEventListener('click', () => seekBy(10));
+  ccBtn.addEventListener('click', toggleSubtitles);
+  muteBtn.addEventListener('click', toggleMute);
+  timeTotalBtn.addEventListener('click', () => {
+    const bounds = getSeekBounds();
+    if (bounds && bounds.isLive) {
+      video.currentTime = bounds.end;
+      updateControlsState();
+      revealHud();
+    }
+  });
+  seekInput.addEventListener('input', () => {
+    const bounds = getSeekBounds();
+    if (!bounds) return;
+    const offset = Number(seekInput.value);
+    if (Number.isFinite(offset)) {
+      video.currentTime = Math.max(bounds.start, Math.min(bounds.end, bounds.start + offset));
+      updateControlsState();
+      revealHud();
+    }
+  });
   overlay.addEventListener('pointerdown', revealHud);
   overlay.addEventListener('pointermove', revealHud);
   overlay.addEventListener('mousemove', revealHud);
-  video.addEventListener('play', scheduleHudHide);
+  video.addEventListener('play', () => {
+    updateControlsState();
+    scheduleHudHide();
+  });
+  video.addEventListener('pause', updateControlsState);
+  video.addEventListener('timeupdate', updateControlsState);
+  video.addEventListener('volumechange', updateControlsState);
+  video.addEventListener('loadedmetadata', updateControlsState);
   window.addEventListener('keydown', onKeyDown);
+  updateControlsState();
   focusElement(backBtn);
   scheduleHudHide();
   requestPlayerFullscreen();

@@ -97,7 +97,16 @@
     "lockHint": "Playback has been stopped for your safety.",
     "backHome": "Return to home",
     "blockedHttp": "This stream is restricted or unavailable (HTTP {status}). It cannot be played.",
-    "backChannels": "Return to channels"
+    "backChannels": "Return to channels",
+    "play": "Play",
+    "pause": "Pause",
+    "rewind": "Back 10s",
+    "forward": "Forward 10s",
+    "subtitles": "Subtitles",
+    "subtitlesUnavailable": "No subtitles available",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "goLive": "Go live"
   },
   "library": {
     "title": "Catalog",

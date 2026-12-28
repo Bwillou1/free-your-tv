@@ -659,6 +659,118 @@ html[data-text-scale='xlarge'] .remote-shell {
   outline: none;
 }
 
+/* Player bottom transport controls bar */
+.player-controls-bar {
+  position: fixed;
+  left: 36px;
+  right: 36px;
+  bottom: 24px;
+  z-index: 52;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 20px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(12, 16, 24, 0.62);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  color: #ffffff;
+}
+
+.player-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.player-time {
+  min-width: 44px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.player-seek {
+  flex: 1 1 auto;
+  height: 5px;
+  cursor: pointer;
+  accent-color: #ffffff;
+}
+
+.player-live-pill {
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  background: rgba(239, 68, 68, 0.24);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.player-live-pill.is-duration {
+  border-color: transparent;
+  background: transparent;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+}
+
+.player-buttons-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.player-buttons-left,
+.player-buttons-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.player-ctrl-btn {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.player-ctrl-btn:hover,
+.player-ctrl-btn:focus-visible {
+  background: rgba(255, 255, 255, 0.26);
+  border-color: rgba(255, 255, 255, 0.85);
+  outline: none;
+}
+
+.player-ctrl-btn.active {
+  background: #ffffff;
+  color: #05070c;
+  border-color: #ffffff;
+}
+
+.player-ctrl-btn.is-disabled {
+  opacity: 0.45;
+}
+
+.player-ctrl-primary {
+  min-width: 52px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
 /* The HUD is intentionally separate from loading/error status messages. */
 .player-hud {
   transition: opacity 180ms ease;

@@ -184,7 +184,18 @@ function scoreChannel(
   if (areaMatches(channel.broadcastArea, 'ct', region?.city)) score += 35;
   if (region?.timezone && channel.timezones?.includes(region.timezone)) score += 15;
   if (channel.logo) score += 15;
-  if (['news', 'general', 'public'].includes(channel.category)) score += 8;
+  const cats = channel.categories ?? [];
+  if (cats.includes('religious') || /\b(evangile|évangile|gospel|church|eglise|église)\b/i.test(channel.name)) {
+    score -= 60;
+  } else if (['news', 'general', 'public'].includes(channel.category)) {
+    score += 25;
+  } else if (
+    ['entertainment', 'education', 'culture', 'sports', 'movies', 'documentary', 'science'].includes(
+      channel.category
+    )
+  ) {
+    score += 12;
+  }
   return score;
 }
 

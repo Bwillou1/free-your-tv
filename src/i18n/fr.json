@@ -97,7 +97,16 @@
     "lockHint": "La lecture a été arrêtée pour votre sécurité.",
     "backHome": "Retour à l’accueil",
     "blockedHttp": "Ce flux est restreint ou indisponible (HTTP {status}). Il ne peut pas être lu.",
-    "backChannels": "Retour aux chaînes"
+    "backChannels": "Retour aux chaînes",
+    "play": "Lecture",
+    "pause": "Pause",
+    "rewind": "Reculer 10s",
+    "forward": "Avancer 10s",
+    "subtitles": "Sous-titres",
+    "subtitlesUnavailable": "Aucun sous-titre disponible",
+    "mute": "Couper le son",
+    "unmute": "Rétablir le son",
+    "goLive": "Direct"
   },
   "library": {
     "title": "Catalogue",
