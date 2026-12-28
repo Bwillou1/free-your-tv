@@ -81,6 +81,26 @@ let activeRegion = preferences.region;
 let catalogRegion = preferences.region;
 let regionHint: RegionHint | undefined;
 let smartRegion: SmartRegion | null = null;
+const PINNED_STORAGE_KEY = 'fytv_pinned_channels_v1';
+function loadPinnedIds(): Set<string> {
+  try {
+    const raw = localStorage.getItem(PINNED_STORAGE_KEY);
+    if (!raw) return new Set();
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? new Set(parsed.filter((v): v is string => typeof v === 'string')) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+function savePinnedIds(ids: Set<string>): void {
+  try {
+    localStorage.setItem(PINNED_STORAGE_KEY, JSON.stringify([...ids]));
+  } catch {
+    // Ignore storage restrictions.
+  }
+}
+
+let pinnedIds = loadPinnedIds();
 let apps: LauncherApp[] = [];
 let channels: LiveChannel[] = [];
 let focusedIndex = 0;
@@ -138,6 +158,32 @@ function updateLiveBackdrop(_item: DockItem | undefined): void {
  * IPTV is the primary catalog. Native apps require a bridge, while web/TV
  * shortcuts are local metadata and remain available without pairing or Android.
  */
+function sortChannelsWithPins(list: LiveChannel[]): LiveChannel[] {
+  if (pinnedIds.size === 0) return list;
+  const order = [...pinnedIds];
+  return [...list].sort((a, b) => {
+    const aIdx = order.indexOf(a.id);
+    const bIdx = order.indexOf(b.id);
+    if (aIdx >= 0 && bIdx >= 0) return aIdx - bIdx;
+    if (aIdx >= 0) return -1;
+    if (bIdx >= 0) return 1;
+    return 0;
+  });
+}
+
+function togglePinChannel(channelId: string): void {
+  if (pinnedIds.has(channelId)) {
+    pinnedIds.delete(channelId);
+  } else {
+    pinnedIds.add(channelId);
+  }
+  savePinnedIds(pinnedIds);
+  channels = sortChannelsWithPins(channels);
+  const nextIdx = channels.findIndex((c) => c.id === channelId);
+  if (nextIdx >= 0) focusedIndex = nextIdx;
+  render();
+}
+
 function getDockItems(): DockItem[] {
   // Wait for active live channels while loading so web shortcuts do not flash
   // in and then jump off-screen a couple of seconds later.
@@ -145,7 +191,7 @@ function getDockItems(): DockItem[] {
     return [];
   }
   return [
-    ...channels.map((data): DockItem => ({ kind: 'channel', data })),
+    ...sortChannelsWithPins(channels).map((data): DockItem => ({ kind: 'channel', data })),
     ...apps.map((data): DockItem => ({ kind: 'app', data })),
     ...getWebTvShortcuts(catalogRegion).map((data): DockItem => ({ kind: 'web', data }))
   ];
@@ -299,6 +345,8 @@ function render(): void {
     items,
     focusedIndex,
     status,
+    pinnedIds,
+    onTogglePin: togglePinChannel,
     onFocusIndex: (idx) => {
       if (idx !== focusedIndex) updateRibbonFocus(idx);
     },

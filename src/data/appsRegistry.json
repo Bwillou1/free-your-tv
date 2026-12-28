@@ -5,10 +5,43 @@
     "androidPackage": "com.google.android.youtube.tv",
     "deepLink": "youtube://",
     "webUrl": "https://www.youtube.com/tv",
-    "brandColor": "#FFFFFF",
+    "brandColor": "#111318",
     "textColor": "#FF0000",
     "regions": "all",
-    "svgLogo": "<svg viewBox='0 0 120 32' width='120' height='32' xmlns='http://www.w3.org/2000/svg'><rect x='2' y='4' width='34' height='24' rx='6' fill='#FF0000'/><polygon points='16,10 16,22 26,16' fill='#FFFFFF'/><text x='42' y='22' font-family='Arial,Helvetica,sans-serif' font-size='18' font-weight='700' fill='#111111' letter-spacing='-0.5'>YouTube</text></svg>"
+    "svgLogo": "<svg viewBox='0 0 120 32' width='120' height='32' xmlns='http://www.w3.org/2000/svg'><rect x='2' y='4' width='34' height='24' rx='6' fill='#FF0000'/><polygon points='16,10 16,22 26,16' fill='#FFFFFF'/><text x='42' y='22' font-family='Arial,Helvetica,sans-serif' font-size='18' font-weight='700' fill='#FFFFFF' letter-spacing='-0.5'>YouTube</text></svg>"
+  },
+  {
+    "id": "app-tva-plus",
+    "name": "TVA+",
+    "androidPackage": "ca.tva.plus",
+    "deepLink": "tvaplus://",
+    "webUrl": "https://www.qub.ca/tvaplus",
+    "brandColor": "#0B1628",
+    "textColor": "#38BDF8",
+    "regions": ["CA"],
+    "svgLogo": "<svg viewBox='0 0 110 34' width='110' height='34' xmlns='http://www.w3.org/2000/svg'><text x='55' y='24' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='22' font-weight='800' fill='#FFFFFF' letter-spacing='1'>TVA<tspan fill='#38BDF8'>+</tspan></text></svg>"
+  },
+  {
+    "id": "app-noovo",
+    "name": "Noovo",
+    "androidPackage": "ca.noovo",
+    "deepLink": "noovo://",
+    "webUrl": "https://www.noovo.ca",
+    "brandColor": "#14161B",
+    "textColor": "#FACC15",
+    "regions": ["CA"],
+    "svgLogo": "<svg viewBox='0 0 120 34' width='120' height='34' xmlns='http://www.w3.org/2000/svg'><text x='60' y='24' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='22' font-weight='800' fill='#FFFFFF' letter-spacing='0.5'>noovo</text></svg>"
+  },
+  {
+    "id": "app-tele-quebec",
+    "name": "Télé-Québec",
+    "androidPackage": "ca.telequebec",
+    "deepLink": "telequebec://",
+    "webUrl": "https://www.telequebec.tv",
+    "brandColor": "#111827",
+    "textColor": "#F97316",
+    "regions": ["CA"],
+    "svgLogo": "<svg viewBox='0 0 144 34' width='144' height='34' xmlns='http://www.w3.org/2000/svg'><text x='72' y='23' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='17' font-weight='700' fill='#FFFFFF' letter-spacing='0.2'>Télé-Québec</text></svg>"
   },
   {
     "id": "app-tou-tv",

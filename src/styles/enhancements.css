@@ -995,6 +995,35 @@ html[data-text-scale='xlarge'] .remote-shell {
   line-height: 1.35;
 }
 
+.tile-pin-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  background: transparent;
+  opacity: 0;
+  transition: opacity 180ms ease, background 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.ag-tile:hover .tile-pin-dot,
+.ag-tile.focused .tile-pin-dot,
+.tile-pin-dot.is-pinned {
+  opacity: 1;
+}
+
+.tile-pin-dot.is-pinned {
+  background: #a7f3d0;
+  border-color: #a7f3d0;
+  box-shadow: 0 0 8px rgba(167, 243, 208, 0.6);
+}
+
+.tile-pin-dot:hover {
+  transform: scale(1.25);
+}
+
 .web-tile,
 .catalog-card[data-source='web'] {
   border: 1px solid rgba(255, 255, 255, 0.16);

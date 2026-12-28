@@ -10,6 +10,8 @@ export interface RibbonProps {
   items: DockItem[];
   focusedIndex: number;
   status: FeedStatus;
+  pinnedIds?: ReadonlySet<string>;
+  onTogglePin?: (channelId: string) => void;
   onFocusIndex: (index: number) => void;
   onSelect: (item: DockItem) => void;
   onRetry: () => void;
@@ -64,7 +66,7 @@ function buildTileStyleAndHtml(item: DockItem): { style: string; html: string; h
 }
 
 export function renderChannelRibbon(container: HTMLElement, props: RibbonProps): void {
-  const { items, focusedIndex, status, onFocusIndex, onSelect, onRetry } = props;
+  const { items, focusedIndex, status, pinnedIds, onTogglePin, onFocusIndex, onSelect, onRetry } = props;
   const hadFocus =
     container.contains(document.activeElement) &&
     (document.activeElement as HTMLElement | null)?.classList.contains('ag-tile') === true;
@@ -135,11 +137,16 @@ export function renderChannelRibbon(container: HTMLElement, props: RibbonProps):
           ${items
             .map((item, idx) => {
               const isFocused = idx === focusedIndex;
+              const isPinned = item.kind === 'channel' && Boolean(pinnedIds?.has(item.data.id));
               const v = buildTileStyleAndHtml(item);
+              const pinBtn =
+                item.kind === 'channel' && onTogglePin
+                  ? `<span class="tile-pin-dot ${isPinned ? 'is-pinned' : ''}" data-pin-id="${escapeHtml(item.data.id)}" role="button" aria-label="Pin" title="Pin"></span>`
+                  : '';
               return `
                 <button
                   type="button"
-              class="ag-tile ${item.kind === 'channel' ? 'channel-tile' : `${item.kind}-tile`} ${isFocused ? 'focused' : ''} ${v.hasBanner ? 'has-banner' : ''}"
+              class="ag-tile ${item.kind === 'channel' ? 'channel-tile' : `${item.kind}-tile`} ${isFocused ? 'focused' : ''} ${isPinned ? 'pinned' : ''} ${v.hasBanner ? 'has-banner' : ''}"
               style="${escapeHtml(v.style)}"
               data-kind="${item.kind}"
               data-source="${item.kind === 'channel' ? 'iptv' : item.data.source}"
@@ -147,6 +154,7 @@ export function renderChannelRibbon(container: HTMLElement, props: RibbonProps):
                   aria-label="${escapeHtml(item.data.name)}"
                   title="${escapeHtml(item.data.name)}"
                 >
+                  ${pinBtn}
                   ${v.html}
                 </button>
               `;
@@ -173,6 +181,14 @@ export function renderChannelRibbon(container: HTMLElement, props: RibbonProps):
   });
 
   let hoverTimer: number | null = null;
+  container.querySelectorAll<HTMLElement>('[data-pin-id]').forEach((pin) => {
+    pin.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const id = pin.dataset.pinId;
+      if (id && onTogglePin) onTogglePin(id);
+    });
+  });
+
   container.querySelectorAll<HTMLButtonElement>('.ag-tile').forEach((card) => {
     const idx = Number(card.dataset.index);
     card.addEventListener('mouseenter', () => {
