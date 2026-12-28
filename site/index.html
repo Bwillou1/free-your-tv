@@ -7,7 +7,7 @@
     <title>free-your-tv</title>
     <meta
       name="description"
-      content="Open-source broadcast TV launcher and live player. Free, ad-free, no account."
+      content="Open-source broadcast TV launcher and live player. Free, ad-free, no account, no server."
     />
     <link rel="stylesheet" href="./styles.css" />
   </head>
@@ -16,12 +16,13 @@
       <div class="topbar-inner">
         <div class="brand-group">
           <a class="brand" href="./">free-your-tv</a>
-          <span class="version-tag">v0.1.0 · MIT</span>
+          <span class="version-tag">CH 00</span>
         </div>
 
-        <nav class="nav-links" aria-label="Navigation">
-          <a href="./docs.html" data-i18n="navDocs">Docs</a>
-          <a href="#regions" data-i18n="navRegions">Regions</a>
+        <nav class="nav-links" aria-label="Channel guide">
+          <a href="./" class="active" data-internal><span class="ch-num">00</span><span data-i18n="navHome">Home</span></a>
+          <a href="./docs.html" data-internal><span class="ch-num">01</span><span data-i18n="navDocs">Docs</span></a>
+          <a href="./privacy.html" data-internal><span class="ch-num">02</span><span data-i18n="navPrivacy">Privacy</span></a>
           <a href="https://github.com/Bwillou1/free-your-tv" target="_blank" rel="noopener noreferrer">GitHub</a>
         </nav>
 
@@ -47,47 +48,46 @@
             <span class="live-dot" aria-hidden="true"></span>
             <span data-i18n="openApp">Open Live TV</span>
           </a>
-          <a class="btn-secondary" href="./docs.html" data-i18n="readDocs">Read Documentation</a>
+          <a class="btn-secondary" href="./docs.html" data-internal data-i18n="readDocs">Read Documentation</a>
+        </div>
+        <div class="live-stats" aria-label="Repository stats">
+          <span><strong id="stat-stars">--</strong> <span data-i18n="statStars">stars</span></span>
+          <span><strong id="stat-forks">--</strong> <span data-i18n="statForks">forks</span></span>
+          <span><strong>MIT</strong> <span data-i18n="statLicense">license</span></span>
+          <span><strong>0</strong> <span data-i18n="statStreams">hardcoded streams</span></span>
         </div>
       </section>
 
-      <section class="demo-frame-wrap" aria-label="Interface preview">
-        <div class="demo-frame">
-          <div class="demo-bar">
-            <span class="demo-clock">16:40</span>
-            <span class="demo-live"><span class="live-dot" aria-hidden="true"></span>LIVE</span>
+      <section class="demo-frame-wrap" aria-label="Real screenshots">
+        <div class="gallery-tabs" role="tablist">
+          <button type="button" class="gallery-tab active" data-shot="./images/guide-preview.jpg" data-caption-key="shotGuide" role="tab" aria-selected="true" data-i18n="tabGuide">TV Guide (Live Preview)</button>
+          <button type="button" class="gallery-tab" data-shot="./images/catalog.jpg" data-caption-key="shotCatalog" role="tab" aria-selected="false" data-i18n="tabCatalog">Channel Catalog</button>
+          <button type="button" class="gallery-tab" data-shot="./images/player-live.jpg" data-caption-key="shotPlayer" role="tab" aria-selected="false" data-i18n="tabPlayer">Live HD Player</button>
+        </div>
+        <figure class="shot-figure">
+          <img id="gallery-img" src="./images/guide-preview.jpg" alt="free-your-tv live TV guide screenshot" />
+          <figcaption id="gallery-caption" data-i18n="shotGuide">
+            2-hour time-grid guide with live muted video preview, category sidebar, and real schedule blocks.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="compat" class="section">
+        <div class="section-grid">
+          <div class="section-head">
+            <h2 data-i18n="compatTitle">Does it work on my TV?</h2>
+            <p data-i18n="compatDesc">Select your device or browser to check compatibility and launch mode.</p>
           </div>
-          <div class="demo-layout">
-            <div class="demo-side">
-              <div class="demo-side-item active">All Channels</div>
-              <div class="demo-side-item">News</div>
-              <div class="demo-side-item">Movies</div>
-              <div class="demo-side-item">Sports</div>
-              <div class="demo-side-item">Music</div>
-              <div class="demo-side-item">Kids</div>
+          <div>
+            <div class="chip-row" role="group" aria-label="Device selector">
+              <button type="button" class="chip active" data-device="androidtv">Android TV / Google TV</button>
+              <button type="button" class="chip" data-device="firetv">Fire TV Stick</button>
+              <button type="button" class="chip" data-device="roku">Roku</button>
+              <button type="button" class="chip" data-device="tizen">Samsung Tizen</button>
+              <button type="button" class="chip" data-device="webos">LG webOS</button>
+              <button type="button" class="chip" data-device="web">Browser / Tablet</button>
             </div>
-            <div class="demo-grid">
-              <div class="demo-row">
-                <div class="demo-ch">ICI RDI</div>
-                <div class="demo-slot active">Live News Coverage</div>
-                <div class="demo-slot">Evening Report</div>
-              </div>
-              <div class="demo-row">
-                <div class="demo-ch">LCN</div>
-                <div class="demo-slot">Afternoon Briefing</div>
-                <div class="demo-slot">Prime News</div>
-              </div>
-              <div class="demo-row">
-                <div class="demo-ch">TVA</div>
-                <div class="demo-slot">Regional Magazine</div>
-                <div class="demo-slot">Evening Broadcast</div>
-              </div>
-              <div class="demo-row">
-                <div class="demo-ch">Savoir media</div>
-                <div class="demo-slot">Documentary Feature</div>
-                <div class="demo-slot">Science &amp; Culture</div>
-              </div>
-            </div>
+            <div class="compat-result" id="compat-result"></div>
           </div>
         </div>
       </section>
@@ -117,7 +117,9 @@
     <footer class="container">
       <span data-i18n="footerText">MIT License. Not affiliated with any broadcaster or telecom operator.</span>
       <span>
-        <a href="./docs.html" data-i18n="navDocs">Docs</a>
+        <a href="./docs.html" data-internal data-i18n="navDocs">Docs</a>
+        &nbsp;/&nbsp;
+        <a href="./privacy.html" data-internal data-i18n="navPrivacy">Privacy</a>
         &nbsp;/&nbsp;
         <a href="https://github.com/Bwillou1/free-your-tv/blob/main/LEGAL.md" target="_blank" rel="noopener noreferrer">LEGAL.md</a>
         &nbsp;/&nbsp;

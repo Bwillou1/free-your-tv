@@ -11,16 +11,15 @@
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand-group">
-          <a class="brand" href="./">free-your-tv</a>
-          <span class="version-tag">Docs</span>
+          <a class="brand" href="./" data-internal>free-your-tv</a>
+          <span class="version-tag">CH 01</span>
         </div>
 
-        <nav class="nav-links" aria-label="Documentation navigation">
-          <a href="./" data-i18n="navHome">Home</a>
-          <a href="#install" data-i18n="navInstall">Install</a>
-          <a href="#docs" data-i18n="navDocs">Docs</a>
-          <a href="#controls" data-i18n="navControls">Controls</a>
-          <a href="https://github.com/Bwillou1/free-your-tv/blob/main/LEGAL.md" target="_blank" rel="noopener noreferrer" data-i18n="navLegal">Legal</a>
+        <nav class="nav-links" aria-label="Channel guide">
+          <a href="./" data-internal><span class="ch-num">00</span><span data-i18n="navHome">Home</span></a>
+          <a href="./docs.html" class="active" data-internal><span class="ch-num">01</span><span data-i18n="navDocs">Docs</span></a>
+          <a href="./privacy.html" data-internal><span class="ch-num">02</span><span data-i18n="navPrivacy">Privacy</span></a>
+          <a href="https://github.com/Bwillou1/free-your-tv" target="_blank" rel="noopener noreferrer">GitHub</a>
         </nav>
 
         <div class="topbar-right">
@@ -74,11 +73,11 @@ cd free-your-tv && npm install && npm run dev</pre>
         </div>
       </section>
 
-      <section id="docs" class="section">
+      <section id="architecture" class="section">
         <div class="section-grid">
           <div class="section-head">
             <h2 data-i18n="specBoxTitle">Architecture</h2>
-            <p data-i18n="docsDesc">How discovery, schedules, remote pairing, and protection work.</p>
+            <p data-i18n="archDesc">How discovery, schedules, remote pairing, and protection work.</p>
           </div>
           <div class="doc-list">
             <div class="doc-item">
@@ -133,11 +132,11 @@ cd free-your-tv && npm install && npm run dev</pre>
     <footer class="container">
       <span data-i18n="footerText">MIT License. Not affiliated with any broadcaster or telecom operator.</span>
       <span>
-        <a href="./" data-i18n="navHome">Home</a>
+        <a href="./" data-internal data-i18n="navHome">Home</a>
+        &nbsp;/&nbsp;
+        <a href="./privacy.html" data-internal data-i18n="navPrivacy">Privacy</a>
         &nbsp;/&nbsp;
         <a href="https://github.com/Bwillou1/free-your-tv/blob/main/LEGAL.md" target="_blank" rel="noopener noreferrer">LEGAL.md</a>
-        &nbsp;/&nbsp;
-        <a href="https://github.com/Bwillou1/free-your-tv" target="_blank" rel="noopener noreferrer">GitHub</a>
       </span>
     </footer>
 

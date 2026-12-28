@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#09090b" />
+    <title>Privacy & Legal | free-your-tv</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <a class="brand" href="./" data-internal>free-your-tv</a>
+          <span class="version-tag">CH 02</span>
+        </div>
+
+        <nav class="nav-links" aria-label="Channel guide">
+          <a href="./" data-internal><span class="ch-num">00</span><span data-i18n="navHome">Home</span></a>
+          <a href="./docs.html" data-internal><span class="ch-num">01</span><span data-i18n="navDocs">Docs</span></a>
+          <a href="./privacy.html" class="active" data-internal><span class="ch-num">02</span><span data-i18n="navPrivacy">Privacy</span></a>
+          <a href="https://github.com/Bwillou1/free-your-tv" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+
+        <div class="topbar-right">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-lang="fr">FR</button>
+            <button type="button" class="lang-btn" data-lang="es">ES</button>
+            <button type="button" class="lang-btn" data-lang="de">DE</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero-simple">
+        <h1 data-i18n="privacyTitle">Privacy &amp; Legal</h1>
+        <p data-i18n="privacyDesc">Zero server, zero accounts, zero analytics. Full policy maintained in LEGAL.md on GitHub.</p>
+      </section>
+
+      <section class="section">
+        <div class="section-grid">
+          <div class="section-head">
+            <h2 data-i18n="privCommitTitle">Summary</h2>
+            <p data-i18n="privCommitDesc">Core legal and privacy principles.</p>
+          </div>
+          <div class="doc-list">
+            <div class="doc-item">
+              <div class="doc-key">Zero media</div>
+              <div class="doc-val">
+                <h3 data-i18n="privNoHostTitle">No hosted streams</h3>
+                <p data-i18n="privNoHostBody">The repository contains zero hardcoded video URLs or .m3u/.m3u8 playlists.</p>
+              </div>
+            </div>
+            <div class="doc-item">
+              <div class="doc-key">Zero tracking</div>
+              <div class="doc-val">
+                <h3 data-i18n="privNoTrackTitle">No personal data collected</h3>
+                <p data-i18n="privNoTrackBody">Preferences stay strictly in your browser localStorage. No accounts, cookies, or ad pixels.</p>
+              </div>
+            </div>
+            <div class="doc-item">
+              <div class="doc-key">Removal requests</div>
+              <div class="doc-val">
+                <h3 data-i18n="privTakedownTitle">GitHub-only takedown workflow</h3>
+                <p data-i18n="privTakedownBody">Rights holders can submit requests via GitHub Issues, Pull Requests, or the private Security reporting tab.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="actions">
+          <a class="btn-primary" href="https://github.com/Bwillou1/free-your-tv/blob/main/LEGAL.md" target="_blank" rel="noopener noreferrer" data-i18n="openLegalMd">Read full LEGAL.md</a>
+          <a class="btn-secondary" href="https://github.com/Bwillou1/free-your-tv/blob/main/CREDITS.md" target="_blank" rel="noopener noreferrer">CREDITS.md</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="container">
+      <span data-i18n="footerText">MIT License. Not affiliated with any broadcaster or telecom operator.</span>
+      <span>
+        <a href="./" data-internal data-i18n="navHome">Home</a>
+        &nbsp;/&nbsp;
+        <a href="./docs.html" data-internal data-i18n="navDocs">Docs</a>
+        &nbsp;/&nbsp;
+        <a href="https://github.com/Bwillou1/free-your-tv" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </span>
+    </footer>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
