@@ -1,4 +1,5 @@
 import { getStreamRejection } from '../streams/streamGuard';
+import { getPriorityChannelBoost } from '../config/priorityChannels';
 import {
   fetchIptvJson,
   IPTV_ENDPOINTS,
@@ -174,7 +175,8 @@ function scoreChannel(
   const matchesCountry =
     channel.country === regionCode || Boolean(region?.country && channel.country === region.country);
 
-  if (matchesLanguage) score += 120;
+  score += getPriorityChannelBoost(channel.country, channel.name);
+  if (matchesLanguage) score += 140;
   if (channel.country === regionCode) score += 90;
   if (region?.country && channel.country === region.country) score += 60;
   if (matchesLanguage && matchesCountry) score += 60;

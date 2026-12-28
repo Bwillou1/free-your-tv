@@ -1,5 +1,6 @@
 import type { LiveChannel } from '../core/iptvApi';
 import { formatProgrammeTime, getProgrammeSchedule, type Programme } from '../core/epg';
+import { playHlsStream, type PlayerController } from '../player/hlsPlayer';
 import { getLocale, t } from '../i18n';
 import { escapeHtml } from './html';
 import { focusElement } from './focus';
@@ -102,7 +103,20 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
   let activeFilter: GuideFilter = 'all';
   let focusedChannelIdx = 0;
   let destroyed = false;
+  let previewPlayer: PlayerController | null = null;
+  let previewTimer: number | null = null;
+  let previewChannelId: string | null = null;
   const scheduleMap = new Map<string, Programme[]>();
+
+  const stopPreview = (): void => {
+    if (previewTimer !== null) {
+      window.clearTimeout(previewTimer);
+      previewTimer = null;
+    }
+    previewPlayer?.destroy();
+    previewPlayer = null;
+    previewChannelId = null;
+  };
 
   const overlay = document.createElement('div');
   overlay.className = 'tvguide-overlay';
@@ -127,11 +141,33 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
       ? `${formatProgrammeTime(current, locale)} - ${formatClockTime(current.stop, locale)}`
       : '';
     const desc = current?.description?.trim() ?? '';
+    const existingSameChannel =
+      previewChannelId === channel.id && Boolean(preview.querySelector('[data-role="guide-video"]'));
+    if (existingSameChannel) {
+      const infoEl = preview.querySelector<HTMLElement>('.tvguide-preview-info');
+      if (infoEl) {
+        infoEl.innerHTML = `
+          <div class="tvguide-preview-title">${escapeHtml(current?.title ?? channel.name)}</div>
+          <div class="tvguide-preview-meta">
+            ${timeRange ? `<span>${escapeHtml(timeRange)}</span>` : ''}
+            <span class="tvguide-badge-live">${t('hero.live')}</span>
+            <span class="tvguide-badge-outline">${escapeHtml(channel.name)}</span>
+            ${channel.country ? `<span class="tvguide-badge-outline">${escapeHtml(channel.country)}</span>` : ''}
+          </div>
+          ${desc ? `<p class="tvguide-preview-desc">${escapeHtml(desc)}</p>` : ''}
+        `;
+      }
+      return;
+    }
+
+    stopPreview();
+    previewChannelId = channel.id;
     preview.innerHTML = `
       <div class="tvguide-preview-art">
         ${channel.logo
-          ? `<img src="${escapeHtml(channel.logo)}" alt="${escapeHtml(channel.name)}" />`
-          : `<span>${escapeHtml(channel.name)}</span>`}
+          ? `<img class="tvguide-preview-logo" src="${escapeHtml(channel.logo)}" alt="${escapeHtml(channel.name)}" />`
+          : `<span class="tvguide-preview-fallback">${escapeHtml(channel.name)}</span>`}
+        <video class="tvguide-preview-video" data-role="guide-video" muted playsinline aria-hidden="true"></video>
       </div>
       <div class="tvguide-preview-info">
         <div class="tvguide-preview-title">${escapeHtml(current?.title ?? channel.name)}</div>
@@ -145,6 +181,22 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
       </div>
       <div class="tvguide-preview-clock">${formatClockTime(Date.now(), locale)}</div>
     `;
+
+    const videoEl = preview.querySelector<HTMLVideoElement>('[data-role="guide-video"]');
+    if (videoEl) {
+      previewTimer = window.setTimeout(() => {
+        if (destroyed || previewChannelId !== channel.id) return;
+        previewPlayer = playHlsStream(
+          videoEl,
+          channel.streamUrl,
+          {
+            onReady: () => videoEl.classList.add('is-live'),
+            onError: () => videoEl.classList.remove('is-live')
+          },
+          channel
+        );
+      }, 450);
+    }
   };
 
   const buildRowSlotsHtml = (channel: LiveChannel, isRowFocused: boolean): string => {
@@ -329,6 +381,7 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
   return {
     destroy: () => {
       destroyed = true;
+      stopPreview();
       overlay.remove();
     },
     navigate,
