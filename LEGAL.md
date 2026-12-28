@@ -111,11 +111,11 @@ In no event shall the authors, maintainers, or contributors be liable for any cl
 
 ## 9. Jurisdictional Statutory Alignment
 
-**free-your-tv** is architected to align with major open-source, copyright, and privacy frameworks (external official government references listed for transparency):
+**free-your-tv** is architected to align with major open-source, copyright, and privacy frameworks (primary statutory sources verified via Legal Data Hunter):
 
-- **Canada (Federal):** *Copyright Act*, R.S.C., 1985, c. C-42, including the Notice and Notice regime (sections 41.25, 41.26, and 41.27) and technological protection measure rules (section 41.1). Because the project hosts no media and stores no subscriber records or personal IP logs, it maintains strict technical neutrality and disables DRM/AES decryption.
-- **United States:** *Digital Millennium Copyright Act (DMCA)*, Title 17 U.S.C. § 512 (online service provider safe harbor principles and prompt notice-and-takedown review) and § 1201 (anti-circumvention of technological protection measures).
-- **Quebec (Canada):** *Act to modernize legislative provisions as regards the protection of personal information* (**Law 25**). By operating with zero accounts, zero analytics, zero tracking cookies, and client-side `localStorage` only, **free-your-tv** follows strict privacy-by-design minimization.
+- **Canada (Federal):** [Copyright Act, R.S.C., 1985, c. C-42](http://laws-lois.justice.gc.ca/eng/acts/C-42/index.html), including the Notice and Notice regime (sections 41.25, 41.26, and 41.27) and technological protection measure provisions (section 41.1). Because the project hosts no media and stores no subscriber records or personal IP logs, it maintains strict technical neutrality and disables DRM/AES decryption.
+- **United States:** Digital Millennium Copyright Act (DMCA), [17 U.S.C. § 512](https://www.law.cornell.edu/uscode/text/17/512) (online service provider liability limitations and notice-and-takedown framework) and [17 U.S.C. § 1201](https://www.law.cornell.edu/uscode/text/17/1201) (prohibition on circumventing technological protection measures).
+- **Quebec (Canada):** *Act respecting the protection of personal information in the private sector*, RLRQ c. P-39.1 (as modernized by Law 25; referenced in [DORS-2003-374](http://laws-lois.justice.gc.ca/fra/reglements/DORS-2003-374/index.html) recognizing substantial similarity under Canadian federal privacy law). By operating with zero accounts, zero analytics, zero tracking cookies, and client-side `localStorage` only, **free-your-tv** follows strict privacy-by-design minimization.
 
 ---
 
