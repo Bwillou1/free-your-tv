@@ -1,13 +1,15 @@
 const COPY = {
   en: {
+    navHome: 'Home',
     navRegions: 'Regions',
     navInstall: 'Install',
     navDocs: 'Docs',
     navControls: 'Controls',
     navLegal: 'Legal',
-    heroTitle: 'Open-source broadcast TV launcher and live player.',
+    readDocs: 'Read Documentation',
+    heroTitle: 'Free, quiet television for any screen.',
     heroSummary:
-      'Runs entirely in the browser or as a Smart TV launcher. Discovers public live streams dynamically, includes a 2-hour EPG guide, and pairs with your phone over Nostr. No server, no account, no ads, no tracking.',
+      'An open-source TV launcher and live guide with no subscriptions, no ads, and no account required.',
     openApp: 'Open Live TV',
     openRemote: 'Phone Remote',
     viewSource: 'Source on GitHub',
@@ -47,14 +49,16 @@ const COPY = {
     footerText: 'MIT License. Independent open-source software, not affiliated with any broadcaster or telecom operator.'
   },
   fr: {
+    navHome: 'Accueil',
     navRegions: 'Régions',
     navInstall: 'Installation',
     navDocs: 'Docs',
     navControls: 'Contrôles',
     navLegal: 'Légal',
-    heroTitle: 'Lanceur TV open source et lecteur en direct.',
+    readDocs: 'Lire la documentation',
+    heroTitle: 'Une télé gratuite et calme, sur tout écran.',
     heroSummary:
-      'Fonctionne entièrement dans le navigateur ou comme lanceur Smart TV. Découvre les flux publics dynamiquement, intègre un guide horaire 2 heures et se pilote au téléphone via Nostr. Sans serveur, sans compte, sans pub, sans pistage.',
+      'Un lanceur TV et guide en direct open source, sans abonnement, sans pub et sans compte.',
     openApp: 'Ouvrir la TV en direct',
     openRemote: 'Télécommande mobile',
     viewSource: 'Code sur GitHub',
@@ -94,14 +98,16 @@ const COPY = {
     footerText: 'Licence MIT. Projet open source indépendant, non affilié à un diffuseur ou un opérateur télécom.'
   },
   es: {
+    navHome: 'Inicio',
     navRegions: 'Regiones',
     navInstall: 'Instalación',
     navDocs: 'Docs',
     navControls: 'Controles',
     navLegal: 'Legal',
-    heroTitle: 'Lanzador de TV open source y reproductor en vivo.',
+    readDocs: 'Leer documentación',
+    heroTitle: 'Televisión gratis y tranquila en cualquier pantalla.',
     heroSummary:
-      'Funciona completamente en el navegador o en Smart TV. Descubre flujos públicos dinámicamente, incluye guía de 2 horas y control remoto vía Nostr. Sin servidor, sin cuenta, sin anuncios y sin rastreo.',
+      'Un lanzador TV y guía en vivo open source, sin suscripción, sin anuncios y sin cuenta.',
     openApp: 'Abrir TV en vivo',
     openRemote: 'Control móvil',
     viewSource: 'Código en GitHub',
@@ -141,14 +147,16 @@ const COPY = {
     footerText: 'Licencia MIT. Software independiente de código abierto, sin afiliación a operadores.'
   },
   de: {
+    navHome: 'Start',
     navRegions: 'Regionen',
     navInstall: 'Installation',
     navDocs: 'Doku',
     navControls: 'Steuerung',
     navLegal: 'Rechtliches',
-    heroTitle: 'Open-Source-TV-Launcher und Live-Player.',
+    readDocs: 'Dokumentation lesen',
+    heroTitle: 'Kostenloses, ruhiges Fernsehen auf jedem Bildschirm.',
     heroSummary:
-      'Läuft vollständig im Browser oder auf Smart TVs. Findet öffentliche Streams dynamisch, bietet einen 2-Stunden-Guide und eine Handy-Fernbedienung über Nostr. Ohne Server, Konto, Werbung oder Tracking.',
+      'Ein Open-Source-TV-Launcher und Live-Guide ohne Abo, ohne Werbung und ohne Konto.',
     openApp: 'Live-TV öffnen',
     openRemote: 'Fernbedienung',
     viewSource: 'Quellcode auf GitHub',

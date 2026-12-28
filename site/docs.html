@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#09090b" />
+    <title>Docs | free-your-tv</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <a class="brand" href="./">free-your-tv</a>
+          <span class="version-tag">Docs</span>
+        </div>
+
+        <nav class="nav-links" aria-label="Documentation navigation">
+          <a href="./" data-i18n="navHome">Home</a>
+          <a href="#install" data-i18n="navInstall">Install</a>
+          <a href="#docs" data-i18n="navDocs">Docs</a>
+          <a href="#controls" data-i18n="navControls">Controls</a>
+          <a href="https://github.com/Bwillou1/free-your-tv/blob/main/LEGAL.md" target="_blank" rel="noopener noreferrer" data-i18n="navLegal">Legal</a>
+        </nav>
+
+        <div class="topbar-right">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-lang="fr">FR</button>
+            <button type="button" class="lang-btn" data-lang="es">ES</button>
+            <button type="button" class="lang-btn" data-lang="de">DE</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero-simple">
+        <h1 data-i18n="docsTitle">Documentation</h1>
+        <p data-i18n="docsDesc">Installation, technical architecture, TV guide data, remote pairing, and keyboard controls.</p>
+      </section>
+
+      <section id="install" class="section">
+        <div class="section-grid">
+          <div class="section-head">
+            <h2 data-i18n="installTitle">Installation</h2>
+            <p data-i18n="installDesc">Deploy free as a static site or run directly on a television browser.</p>
+          </div>
+          <div class="doc-list">
+            <div class="doc-item">
+              <div class="doc-key">01 / Web &amp; TV</div>
+              <div class="doc-val">
+                <h3 data-i18n="installWebTitle">Any browser or Smart TV</h3>
+                <p data-i18n="installWebBody">Open the hosted URL on Chrome, Safari, Edge, Samsung Tizen, LG webOS, or Android TV. No installation required.</p>
+              </div>
+            </div>
+            <div class="doc-item">
+              <div class="doc-key">02 / PWA</div>
+              <div class="doc-val">
+                <h3 data-i18n="installPwaTitle">Install as a PWA</h3>
+                <p data-i18n="installPwaBody">Use your browser Install / Add to Home Screen prompt for full-screen playback on phones, tablets, and desktops.</p>
+              </div>
+            </div>
+            <div class="doc-item">
+              <div class="doc-key">03 / Source</div>
+              <div class="doc-val">
+                <h3 data-i18n="installLocalTitle">Run locally</h3>
+                <p data-i18n="installLocalBody">Clone the repository and start the Vite development server or build static files for GitHub Pages and Cloudflare Pages.</p>
+                <pre>git clone https://github.com/Bwillou1/free-your-tv.git
+cd free-your-tv && npm install && npm run dev</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="docs" class="section">
+        <div class="section-grid">
+          <div class="section-head">
+            <h2 data-i18n="specBoxTitle">Architecture</h2>
+            <p data-i18n="docsDesc">How discovery, schedules, remote pairing, and protection work.</p>
+          </div>
+          <div class="doc-list">
+            <div class="doc-item">
+              <div class="doc-key">iptv-org/api</div>
+              <div class="doc-val">
+                <h3 data-i18n="docDiscoveryTitle">Dynamic stream discovery</h3>
+                <p data-i18n="docDiscoveryBody">Queries iptv-org/api and regional public M3U indexes directly from the client. Manifests are verified live before channels appear.</p>
+              </div>
+            </div>
+            <div class="doc-item">
+              <div class="doc-key">epg.pw</div>
+              <div class="doc-val">
+                <h3 data-i18n="docGuideTitle">2-hour time-grid guide</h3>
+                <p data-i18n="docGuideBody">Pulls CORS-enabled XMLTV schedules from epg.pw, indexes them in RAM for 24 hours, and renders live preview inside the guide header.</p>
+              </div>
+            </div>
+            <div class="doc-item">
+              <div class="doc-key">Nostr NIP-44</div>
+              <div class="doc-val">
+                <h3 data-i18n="docRemoteTitle">Decentralized QR remote</h3>
+                <p data-i18n="docRemoteBody">Open Settings on your TV to display a QR code and short session code. Your phone connects over public Nostr relays using NIP-44 end-to-end encryption.</p>
+              </div>
+            </div>
+            <div class="doc-item">
+              <div class="doc-key">Stream Shield</div>
+              <div class="doc-val">
+                <h3 data-i18n="docShieldTitle">Stream Shield</h3>
+                <p data-i18n="docShieldBody">Rejects DRM-protected streams (emeEnabled: false), software AES decryption, restricted HTTP responses (401, 403, 451), and channels listed on the iptv-org blocklist.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="controls" class="section">
+        <div class="section-grid">
+          <div class="section-head">
+            <h2 data-i18n="controlsTitle">Remote and keyboard</h2>
+            <p data-i18n="controlsDesc">Built for 3-meter viewing with spatial D-Pad focus and auto-hiding controls.</p>
+          </div>
+          <div>
+            <div class="kbd-row"><kbd>Left / Right</kbd><span data-i18n="keyBrowse">Browse home ribbon channels</span></div>
+            <div class="kbd-row"><kbd>Enter</kbd><span data-i18n="keyWatch">Open selected channel full screen</span></div>
+            <div class="kbd-row"><kbd>Down</kbd><span data-i18n="keyGuide">Open full-screen 2-hour TV guide</span></div>
+            <div class="kbd-row"><kbd>Space</kbd><span data-i18n="keyPause">Pause or resume playback</span></div>
+            <div class="kbd-row"><kbd>Esc</kbd><span data-i18n="keyBack">Close overlay or return home</span></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="container">
+      <span data-i18n="footerText">MIT License. Not affiliated with any broadcaster or telecom operator.</span>
+      <span>
+        <a href="./" data-i18n="navHome">Home</a>
+        &nbsp;/&nbsp;
+        <a href="https://github.com/Bwillou1/free-your-tv/blob/main/LEGAL.md" target="_blank" rel="noopener noreferrer">LEGAL.md</a>
+        &nbsp;/&nbsp;
+        <a href="https://github.com/Bwillou1/free-your-tv" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </span>
+    </footer>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
