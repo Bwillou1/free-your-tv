@@ -2,8 +2,8 @@
   position: fixed;
   inset: 0;
   z-index: 45;
-  background: linear-gradient(160deg, #07101f 0%, #05070c 52%, #0a0b10 100%);
-  color: #ffffff;
+  background: #09090b;
+  color: #f4f4f5;
   display: flex;
   flex-direction: column;
   user-select: none;
@@ -38,19 +38,17 @@
   align-items: center;
   gap: 28px;
   padding: 28px 40px;
-  background:
-    radial-gradient(ellipse 65% 90% at 18% 40%, rgba(28, 72, 130, 0.38), transparent 70%),
-    linear-gradient(to bottom, rgba(10, 18, 34, 0.9), rgba(6, 9, 15, 0.96));
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: #111113;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .tvguide-preview-art {
   position: relative;
   flex: 0 0 280px;
   aspect-ratio: 16 / 9;
-  border-radius: 14px;
-  background: rgba(12, 18, 28, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  background: #09090b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -105,12 +103,14 @@
 }
 
 .tvguide-badge-live {
-  padding: 2px 9px;
-  border-radius: 6px;
-  background: rgba(220, 38, 38, 0.85);
-  color: #ffffff;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  color: #22c55e;
+  font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -154,9 +154,9 @@
 .tvguide-sidebar {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 22px 14px;
-  background: rgba(6, 10, 18, 0.94);
+  gap: 2px;
+  padding: 20px 12px;
+  background: #09090b;
   border-right: 1px solid rgba(255, 255, 255, 0.08);
   overflow-y: auto;
 }
@@ -191,7 +191,7 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: #090b10;
+  background: #09090b;
 }
 
 .tvguide-time-header {
@@ -199,8 +199,8 @@
   display: grid;
   grid-template-columns: 168px minmax(0, 1fr);
   align-items: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  background: #0b0e15;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: #111113;
 }
 
 .tvguide-date-cell {
@@ -233,7 +233,7 @@
   transform: translateX(-50%);
   border-left: 6px solid transparent;
   border-right: 6px solid transparent;
-  border-top: 8px solid #a7f3d0;
+  border-top: 8px solid #22c55e;
 }
 
 .tvguide-rows {
@@ -253,7 +253,7 @@
   align-items: center;
   justify-content: center;
   padding: 8px 14px;
-  background: rgba(15, 20, 30, 0.72);
+  background: #111113;
   border-right: 1px solid rgba(255, 255, 255, 0.08);
   font-size: 12px;
   font-weight: 600;
@@ -279,7 +279,7 @@
   top: 0;
   bottom: 0;
   width: 2px;
-  background: rgba(167, 243, 208, 0.35);
+  background: rgba(34, 197, 94, 0.5);
   z-index: 2;
   pointer-events: none;
 }

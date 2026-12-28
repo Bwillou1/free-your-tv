@@ -3,283 +3,600 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>free-your-tv | Reclaim your living room</title>
+    <meta name="theme-color" content="#09090b" />
+    <title>free-your-tv</title>
     <meta
       name="description"
-      content="Reclaim your living room. A clean, ad-free TV experience, ready to watch: no subscriptions, no clutter, no tracking."
+      content="Zero-server open-source broadcast TV launcher and live HLS player with decentralized Nostr QR pairing."
     />
     <style>
       :root {
-        --bg: #05070c;
-        --surface: rgba(15, 22, 34, 0.72);
-        --border: rgba(255, 255, 255, 0.14);
-        --text: #f8fafc;
-        --muted: rgba(248, 250, 252, 0.72);
-        --accent: #a7f3d0;
+        color-scheme: dark;
+        --bg: #09090b;
+        --surface: #111113;
+        --active: #18181b;
+        --hairline: rgba(255, 255, 255, 0.08);
+        --hairline-strong: rgba(255, 255, 255, 0.18);
+        --text: #f4f4f5;
+        --muted: #8e8e93;
+        --live: #22c55e;
+        --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       }
 
       * {
         box-sizing: border-box;
       }
 
+      html,
       body {
         margin: 0;
-        min-height: 100vh;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        min-height: 100%;
+        background: var(--bg);
         color: var(--text);
-        background:
-          radial-gradient(ellipse 80% 55% at 75% 10%, rgba(45, 102, 168, 0.28), transparent 65%),
-          radial-gradient(ellipse 65% 50% at 15% 85%, rgba(20, 68, 112, 0.26), transparent 60%),
-          var(--bg);
-        line-height: 1.6;
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
       }
 
-      .container {
-        width: min(1120px, 100%);
+      .page {
+        width: min(1080px, 100%);
         margin: 0 auto;
-        padding: 28px 24px 64px;
+        padding: 32px 32px 56px;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
       }
 
-      header {
+      .topbar {
         display: flex;
-        align-items: center;
+        align-items: baseline;
         justify-content: space-between;
+        gap: 24px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      .brand-group {
+        display: flex;
+        align-items: baseline;
         gap: 16px;
-        padding-bottom: 48px;
+        flex-wrap: wrap;
       }
 
       .brand {
-        font-size: 19px;
-        font-weight: 700;
+        font-size: 17px;
+        font-weight: 600;
         letter-spacing: -0.02em;
-        color: #fff;
+        color: var(--text);
         text-decoration: none;
       }
 
-      nav {
+      .meta-inline {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .controls {
         display: flex;
         align-items: center;
-        gap: 18px;
+        gap: 20px;
       }
 
-      nav a {
+      .lang-switch {
+        display: inline-flex;
+        gap: 2px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+      }
+
+      .lang-btn {
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        padding: 4px 7px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: inherit;
+      }
+
+      .lang-btn:hover,
+      .lang-btn:focus-visible {
+        color: var(--text);
+        outline: 1px solid var(--hairline-strong);
+      }
+
+      .lang-btn.active {
+        background: var(--active);
+        color: var(--text);
+      }
+
+      .top-link {
         color: var(--muted);
         text-decoration: none;
-        font-size: 14px;
-        transition: color 160ms ease;
+        font-size: 13px;
       }
 
-      nav a:hover {
-        color: #fff;
+      .top-link:hover,
+      .top-link:focus-visible {
+        color: var(--text);
+        text-decoration: underline;
       }
 
-      .hero {
-        text-align: center;
-        max-width: 780px;
-        margin: 24px auto 56px;
+      main {
+        flex: 1;
+        padding: 56px 0 40px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.7fr);
+        gap: 56px;
+        align-items: start;
       }
 
-      .eyebrow {
-        display: inline-block;
-        padding: 6px 14px;
-        border-radius: 999px;
-        border: 1px solid rgba(167, 243, 208, 0.3);
-        background: rgba(167, 243, 208, 0.08);
-        color: var(--accent);
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        margin-bottom: 20px;
+      .intro h1 {
+        margin: 0 0 12px;
+        font-size: clamp(28px, 3.6vw, 40px);
+        font-weight: 500;
+        letter-spacing: -0.025em;
+        line-height: 1.15;
       }
 
-      h1 {
-        margin: 0 0 18px;
-        font-size: clamp(36px, 5.5vw, 58px);
-        font-weight: 600;
-        line-height: 1.08;
-        letter-spacing: -0.03em;
-      }
-
-      .subtitle {
-        margin: 0 auto 32px;
-        max-width: 620px;
-        font-size: clamp(16px, 2vw, 20px);
+      .intro p {
+        margin: 0 0 28px;
+        max-width: 56ch;
+        font-size: 15px;
+        line-height: 1.55;
         color: var(--muted);
       }
 
-      .cta-row {
+      .action-row {
         display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 44px;
         flex-wrap: wrap;
-        justify-content: center;
-        gap: 12px;
       }
 
-      .btn {
+      .btn-open {
         display: inline-flex;
         align-items: center;
-        justify-content: center;
-        padding: 13px 26px;
-        border-radius: 999px;
-        font-size: 15px;
+        gap: 10px;
+        padding: 12px 22px;
+        border-radius: 6px;
+        background: #ffffff;
+        color: #09090b;
+        font-size: 14px;
         font-weight: 600;
         text-decoration: none;
-        transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+        border: 1px solid #ffffff;
+        transition: opacity 150ms ease;
       }
 
-      .btn:hover {
-        transform: translateY(-1px);
+      .btn-open:hover,
+      .btn-open:focus-visible {
+        opacity: 0.9;
+        outline: 2px solid #ffffff;
+        outline-offset: 3px;
       }
 
-      .btn-primary {
-        background: #ffffff;
-        color: #05070c;
+      .live-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--live);
       }
 
-      .btn-secondary {
-        background: rgba(255, 255, 255, 0.08);
-        border: 1px solid rgba(255, 255, 255, 0.24);
-        color: #ffffff;
-      }
-
-      .compare {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-        gap: 18px;
-        margin-bottom: 48px;
-      }
-
-      .card {
-        padding: 26px;
-        border-radius: 22px;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        backdrop-filter: blur(20px);
-        -webkit-backdrop-filter: blur(20px);
-      }
-
-      .card h2 {
-        margin: 0 0 8px;
-        font-size: 20px;
-        font-weight: 600;
-      }
-
-      .card p {
-        margin: 0;
+      .btn-quiet {
+        display: inline-flex;
+        align-items: center;
+        padding: 12px 18px;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--text);
         font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        border: 1px solid var(--hairline-strong);
+      }
+
+      .btn-quiet:hover,
+      .btn-quiet:focus-visible {
+        background: var(--active);
+        outline: none;
+      }
+
+      .section-label {
+        margin: 0 0 12px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
         color: var(--muted);
       }
 
-      .price {
-        font-size: 32px;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        margin: 6px 0 12px;
-      }
-
-      .price.free {
-        color: var(--accent);
-      }
-
-      .grid {
+      .region-list {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        gap: 16px;
-        margin-bottom: 56px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        border-top: 1px solid var(--hairline);
+        margin-bottom: 44px;
       }
 
-      .feature-title {
-        font-size: 16px;
+      .region-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 11px 12px 11px 4px;
+        border: none;
+        border-bottom: 1px solid var(--hairline);
+        background: transparent;
+        color: var(--text);
+        font-size: 14px;
+        text-align: left;
+        cursor: pointer;
+        transition: background 140ms ease;
+      }
+
+      .region-item:nth-child(odd) {
+        padding-right: 20px;
+      }
+
+      .region-item:nth-child(even) {
+        padding-left: 20px;
+        border-left: 1px solid var(--hairline);
+      }
+
+      .region-item:hover,
+      .region-item:focus-visible {
+        background: var(--surface);
+        outline: 2px solid #ffffff;
+        outline-offset: -2px;
+      }
+
+      .region-code {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .spec-table {
+        border-top: 1px solid var(--hairline);
+      }
+
+      .spec-row {
+        display: grid;
+        grid-template-columns: 148px minmax(0, 1fr);
+        gap: 16px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--hairline);
+        font-size: 13px;
+      }
+
+      .spec-key {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .spec-val {
+        color: var(--text);
+      }
+
+      .side-panel {
+        padding: 20px;
+        background: var(--surface);
+        border: 1px solid var(--hairline);
+        border-radius: 10px;
+      }
+
+      .side-panel h2 {
+        margin: 0 0 6px;
+        font-size: 14px;
         font-weight: 600;
-        margin: 0 0 8px;
+      }
+
+      .side-panel p {
+        margin: 0 0 18px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      .key-list {
+        border-top: 1px solid var(--hairline);
+      }
+
+      .key-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 0;
+        border-bottom: 1px solid var(--hairline);
+        font-size: 13px;
+      }
+
+      .key-row span:last-child {
+        color: var(--muted);
+      }
+
+      kbd {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        padding: 2px 6px;
+        border-radius: 4px;
+        background: var(--active);
+        border: 1px solid var(--hairline-strong);
+        color: var(--text);
       }
 
       footer {
-        border-top: 1px solid rgba(255, 255, 255, 0.1);
-        padding-top: 24px;
         display: flex;
-        flex-wrap: wrap;
+        align-items: center;
         justify-content: space-between;
-        gap: 12px;
-        font-size: 13px;
-        color: rgba(248, 250, 252, 0.55);
+        gap: 16px;
+        flex-wrap: wrap;
+        padding-top: 20px;
+        border-top: 1px solid var(--hairline);
+        font-size: 12px;
+        color: var(--muted);
       }
 
       footer a {
-        color: rgba(248, 250, 252, 0.78);
+        color: var(--muted);
         text-decoration: none;
       }
 
       footer a:hover {
+        color: var(--text);
         text-decoration: underline;
+      }
+
+      @media (max-width: 800px) {
+        .page {
+          padding: 20px 18px 40px;
+        }
+        main {
+          grid-template-columns: 1fr;
+          gap: 36px;
+          padding-top: 32px;
+        }
+        .region-list {
+          grid-template-columns: 1fr;
+        }
+        .region-item:nth-child(even) {
+          padding-left: 4px;
+          border-left: none;
+        }
+        .spec-row {
+          grid-template-columns: 110px minmax(0, 1fr);
+        }
       }
     </style>
   </head>
   <body>
-    <div class="container">
-      <header>
-        <a class="brand" href="./">free-your-tv</a>
-        <nav>
-          <a href="./">Open App</a>
-          <a href="https://github.com/Bwillou1/free-your-tv" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="https://github.com/Bwillou1/free-your-tv/blob/main/LEGAL.md" target="_blank" rel="noopener noreferrer">Legal</a>
-        </nav>
+    <div class="page">
+      <header class="topbar">
+        <div class="brand-group">
+          <a class="brand" href="./">free-your-tv</a>
+          <span class="meta-inline">v0.1.0 · MIT</span>
+        </div>
+        <div class="controls">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-lang="fr">FR</button>
+            <button type="button" class="lang-btn" data-lang="es">ES</button>
+            <button type="button" class="lang-btn" data-lang="de">DE</button>
+          </div>
+          <a class="top-link" href="https://github.com/Bwillou1/free-your-tv" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
       </header>
 
       <main>
-        <section class="hero">
-          <span class="eyebrow">Open Source · MIT License · Zero Server</span>
-          <h1>Reclaim your living room.</h1>
-          <p class="subtitle">
-            A clean, ad-free TV experience, ready to watch: no subscriptions, no clutter, no tracking.
+        <section class="intro">
+          <h1 data-i18n="title">Broadcast TV launcher.</h1>
+          <p data-i18n="summary">
+            Client-side HLS player and regional television guide. Discovers public streams dynamically, runs with no server, no account, and no telemetry.
           </p>
-          <div class="cta-row">
-            <a class="btn btn-primary" href="./">Launch free-your-tv</a>
-            <a class="btn btn-secondary" href="https://github.com/Bwillou1/free-your-tv" target="_blank" rel="noopener noreferrer">View Source on GitHub</a>
+
+          <div class="action-row">
+            <a class="btn-open" href="./">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span data-i18n="openTv">Open Live TV</span>
+            </a>
+            <a class="btn-quiet" href="./remote/" data-i18n="openRemote">Phone Remote</a>
+          </div>
+
+          <h2 class="section-label" data-i18n="regionsLabel">Select starter region</h2>
+          <div class="region-list" id="region-list">
+            <button type="button" class="region-item" data-region="CA"><span>Canada / Quebec</span><span class="region-code">CA</span></button>
+            <button type="button" class="region-item" data-region="US"><span>United States</span><span class="region-code">US</span></button>
+            <button type="button" class="region-item" data-region="MX"><span>Mexico</span><span class="region-code">MX</span></button>
+            <button type="button" class="region-item" data-region="FR"><span>France</span><span class="region-code">FR</span></button>
+            <button type="button" class="region-item" data-region="BE"><span>Belgium</span><span class="region-code">BE</span></button>
+            <button type="button" class="region-item" data-region="CH"><span>Switzerland</span><span class="region-code">CH</span></button>
+            <button type="button" class="region-item" data-region="GB"><span>United Kingdom</span><span class="region-code">GB</span></button>
+            <button type="button" class="region-item" data-region="DE"><span>Germany</span><span class="region-code">DE</span></button>
+            <button type="button" class="region-item" data-region="AT"><span>Austria</span><span class="region-code">AT</span></button>
+            <button type="button" class="region-item" data-region="ES"><span>Spain</span><span class="region-code">ES</span></button>
+          </div>
+
+          <h2 class="section-label" data-i18n="specsLabel">Architecture</h2>
+          <div class="spec-table">
+            <div class="spec-row">
+              <span class="spec-key">Directory</span>
+              <span class="spec-val" data-i18n="specDir">Dynamic client-side queries to iptv-org/api and public regional indexes. Zero hardcoded stream URLs.</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">Verification</span>
+              <span class="spec-val" data-i18n="specVerify">Live #EXTM3U manifest check before display. Encrypted and DRM-protected streams are rejected.</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">Remote</span>
+              <span class="spec-val" data-i18n="specRemote">QR pairing over decentralized Nostr relays with NIP-44 end-to-end encryption.</span>
+            </div>
+            <div class="spec-row">
+              <span class="spec-key">Privacy</span>
+              <span class="spec-val" data-i18n="specPrivacy">No accounts, no cookies, no analytics. Preferences stay in localStorage on your device.</span>
+            </div>
           </div>
         </section>
 
-        <section class="compare" aria-label="Comparison">
-          <div class="card">
-            <h2>Traditional Cable</h2>
-            <div class="price">+$20/mo hikes</div>
-            <p>Locked boxes, annual price increases, cluttered menus, sponsored rows, and mandatory accounts.</p>
+        <aside class="side-panel">
+          <h2 data-i18n="remoteTitle">D-Pad and Keyboard</h2>
+          <p data-i18n="remoteDesc">Designed for 3-meter television viewing with hardware remote navigation and auto-hiding controls.</p>
+          <div class="key-list">
+            <div class="key-row"><kbd>Left / Right</kbd><span data-i18n="keyBrowse">Browse channels</span></div>
+            <div class="key-row"><kbd>Enter</kbd><span data-i18n="keyWatch">Watch live</span></div>
+            <div class="key-row"><kbd>Down</kbd><span data-i18n="keyGuide">Open 2-hour guide</span></div>
+            <div class="key-row"><kbd>Space</kbd><span data-i18n="keyPause">Pause or resume</span></div>
+            <div class="key-row"><kbd>Esc</kbd><span data-i18n="keyBack">Return</span></div>
           </div>
-          <div class="card">
-            <h2>free-your-tv</h2>
-            <div class="price free">$0 / forever</div>
-            <p>Open-source client-side launcher, public live TV directories, zero ads, zero trackers, zero servers.</p>
-          </div>
-        </section>
-
-        <section class="grid" aria-label="Features">
-          <div class="card">
-            <h3 class="feature-title">Live Time-Grid TV Guide</h3>
-            <p>Press Down on your remote to browse a full-screen 2-hour schedule with live video preview and category filters.</p>
-          </div>
-          <div class="card">
-            <h3 class="feature-title">Regional & Global Channels</h3>
-            <p>Dynamic discovery across North America and Western Europe, plus official free shortcuts (TVA+, Noovo, Tele-Quebec, TOU.TV).</p>
-          </div>
-          <div class="card">
-            <h3 class="feature-title">Phone Remote via QR & Nostr</h3>
-            <p>Pair your phone in seconds with end-to-end NIP-44 encryption over public relays. No account or password required.</p>
-          </div>
-          <div class="card">
-            <h3 class="feature-title">Privacy & DMCA Safe Design</h3>
-            <p>Zero hardcoded stream URLs, built-in Stream Shield blocking DRM and blocklisted feeds, and local-only preferences.</p>
-          </div>
-        </section>
+        </aside>
       </main>
 
       <footer>
-        <span>free-your-tv is released under the MIT License. Not affiliated with any broadcaster or telecom operator.</span>
+        <span data-i18n="footerNote">MIT License. Not affiliated with any broadcaster or telecom operator.</span>
         <span>
-          <a href="https://github.com/Bwillou1/free-your-tv/blob/main/LEGAL.md" target="_blank" rel="noopener noreferrer">Legal & Privacy Policy</a>
-          ·
-          <a href="https://github.com/Bwillou1/free-your-tv/blob/main/CREDITS.md" target="_blank" rel="noopener noreferrer">Credits</a>
+          <a href="https://github.com/Bwillou1/free-your-tv/blob/main/LEGAL.md" target="_blank" rel="noopener noreferrer">LEGAL.md</a>
+          &nbsp;/&nbsp;
+          <a href="https://github.com/Bwillou1/free-your-tv/blob/main/CREDITS.md" target="_blank" rel="noopener noreferrer">CREDITS.md</a>
         </span>
       </footer>
     </div>
+
+    <script>
+      const COPY = {
+        en: {
+          title: 'Broadcast TV launcher.',
+          summary: 'Client-side HLS player and regional television guide. Discovers public streams dynamically, runs with no server, no account, and no telemetry.',
+          openTv: 'Open Live TV',
+          openRemote: 'Phone Remote',
+          regionsLabel: 'Select starter region',
+          specsLabel: 'Architecture',
+          specDir: 'Dynamic client-side queries to iptv-org/api and public regional indexes. Zero hardcoded stream URLs.',
+          specVerify: 'Live #EXTM3U manifest check before display. Encrypted and DRM-protected streams are rejected.',
+          specRemote: 'QR pairing over decentralized Nostr relays with NIP-44 end-to-end encryption.',
+          specPrivacy: 'No accounts, no cookies, no analytics. Preferences stay in localStorage on your device.',
+          remoteTitle: 'D-Pad and Keyboard',
+          remoteDesc: 'Designed for 3-meter television viewing with hardware remote navigation and auto-hiding controls.',
+          keyBrowse: 'Browse channels',
+          keyWatch: 'Watch live',
+          keyGuide: 'Open 2-hour guide',
+          keyPause: 'Pause or resume',
+          keyBack: 'Return',
+          footerNote: 'MIT License. Not affiliated with any broadcaster or telecom operator.'
+        },
+        fr: {
+          title: 'Lanceur TV en direct.',
+          summary: 'Lecteur HLS côté client et guide télé régional. Découvre les flux publics dynamiquement, sans serveur, sans compte et sans télémétrie.',
+          openTv: 'Ouvrir la TV en direct',
+          openRemote: 'Télécommande mobile',
+          regionsLabel: 'Choisir une région de départ',
+          specsLabel: 'Architecture',
+          specDir: 'Requêtes dynamiques vers iptv-org/api et les répertoires publics. Aucune URL de flux codée en dur.',
+          specVerify: 'Vérification #EXTM3U en direct avant affichage. Les flux chiffrés et DRM sont refusés.',
+          specRemote: 'Jumelage QR via relais Nostr décentralisés avec chiffrement de bout en bout NIP-44.',
+          specPrivacy: 'Aucun compte, aucun témoin, aucune analyse. Les préférences restent dans votre navigateur.',
+          remoteTitle: 'Télécommande et clavier',
+          remoteDesc: 'Pensé pour la lecture à 3 mètres avec navigation D-Pad et contrôles qui se masquent automatiquement.',
+          keyBrowse: 'Parcourir les chaînes',
+          keyWatch: 'Regarder en direct',
+          keyGuide: 'Ouvrir le guide 2 heures',
+          keyPause: 'Pause ou lecture',
+          keyBack: 'Retour',
+          footerNote: 'Licence MIT. Non affilié à un diffuseur ou un opérateur télécom.'
+        },
+        es: {
+          title: 'Lanzador de TV en vivo.',
+          summary: 'Reproductor HLS en el cliente y guía regional. Descubre flujos públicos dinámicamente, sin servidor, sin cuenta y sin telemetría.',
+          openTv: 'Abrir TV en vivo',
+          openRemote: 'Control remoto móvil',
+          regionsLabel: 'Seleccionar región inicial',
+          specsLabel: 'Arquitectura',
+          specDir: 'Consultas dinámicas a iptv-org/api e índices públicos. Cero URL de vídeo fijas en el código.',
+          specVerify: 'Verificación #EXTM3U en vivo antes de mostrar. Se rechazan flujos cifrados o con DRM.',
+          specRemote: 'Emparejamiento QR mediante relés Nostr con cifrado NIP-44 de extremo a extremo.',
+          specPrivacy: 'Sin cuentas, sin cookies, sin rastreo. Las preferencias permanecen en tu dispositivo.',
+          remoteTitle: 'Control direccional y teclado',
+          remoteDesc: 'Diseñado para ver televisión a 3 metros con navegación por flechas y controles que se ocultan solos.',
+          keyBrowse: 'Explorar canales',
+          keyWatch: 'Ver en vivo',
+          keyGuide: 'Abrir guía de 2 horas',
+          keyPause: 'Pausa o reanudar',
+          keyBack: 'Volver',
+          footerNote: 'Licencia MIT. No afiliado a ningún canal ni operador.'
+        },
+        de: {
+          title: 'Live-TV-Launcher.',
+          summary: 'Clientseitiger HLS-Player und regionaler TV-Guide. Findet öffentliche Streams dynamisch, ohne Server, Konto oder Telemetrie.',
+          openTv: 'Live-TV öffnen',
+          openRemote: 'Handy-Fernbedienung',
+          regionsLabel: 'Startregion auswählen',
+          specsLabel: 'Architektur',
+          specDir: 'Dynamische Abfragen an iptv-org/api und öffentliche Verzeichnisse. Keine festen Stream-URLs.',
+          specVerify: 'Live-#EXTM3U-Prüfung vor der Anzeige. Verschlüsselte und DRM-Streams werden abgelehnt.',
+          specRemote: 'QR-Kopplung über dezentrale Nostr-Relays mit NIP-44-Ende-zu-Ende-Verschlüsselung.',
+          specPrivacy: 'Keine Konten, keine Cookies, kein Tracking. Einstellungen bleiben lokal im Browser.',
+          remoteTitle: 'Steuerkreuz und Tastatur',
+          remoteDesc: 'Entwickelt für 3 Meter Sitzabstand mit D-Pad-Navigation und automatisch ausblendender Steuerung.',
+          keyBrowse: 'Sender wechseln',
+          keyWatch: 'Live ansehen',
+          keyGuide: '2-Stunden-Guide öffnen',
+          keyPause: 'Pause oder Fortsetzen',
+          keyBack: 'Zurück',
+          footerNote: 'MIT-Lizenz. Nicht verbunden mit Sendern oder Netzbetreibern.'
+        }
+      };
+
+      const detectLang = () => {
+        const stored = localStorage.getItem('fytv_locale');
+        if (stored && COPY[stored]) return stored;
+        const nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
+        return COPY[nav] ? nav : 'en';
+      };
+
+      const applyLang = (lang) => {
+        const dict = COPY[lang] || COPY.en;
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        });
+        document.querySelectorAll('.lang-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+        });
+        try {
+          localStorage.setItem('fytv_locale', lang);
+        } catch {}
+      };
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyLang(btn.getAttribute('data-lang') || 'en'));
+      });
+
+      document.querySelectorAll('.region-item').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const region = btn.getAttribute('data-region');
+          if (region) {
+            try {
+              localStorage.setItem('fytv_region', region);
+              const raw = localStorage.getItem('fytv_preferences_v1');
+              const prefs = raw ? JSON.parse(raw) : {
+                wallpaperIndex: 0,
+                wallpaperIntervalMinutes: 5,
+                textScale: 'normal',
+                locale: detectLang(),
+                region
+              };
+              prefs.region = region;
+              prefs.locale = document.documentElement.lang || detectLang();
+              localStorage.setItem('fytv_preferences_v1', JSON.stringify(prefs));
+            } catch {}
+          }
+          window.location.href = './';
+        });
+      });
+
+      applyLang(detectLang());
+    </script>
   </body>
 </html>
