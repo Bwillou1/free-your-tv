@@ -15,7 +15,9 @@ const COPY = {
     statForks: 'forks',
     statLicense: 'license',
     statStreams: 'hardcoded streams',
-    tabGuide: 'TV Guide (Live Preview)',
+    tabHome: 'Home Screen',
+    shotHome: 'Calm full-bleed landscape home screen with neutral OLED obsidian dock and crisp D-Pad focus.',
+    tabGuide: 'TV Guide',
     tabCatalog: 'Channel Catalog',
     tabPlayer: 'Live HD Player',
     shotGuide: '2-hour time-grid guide with live muted video preview, category sidebar, and real schedule blocks.',
@@ -81,7 +83,9 @@ const COPY = {
     statForks: 'forks',
     statLicense: 'licence',
     statStreams: 'flux codés en dur',
-    tabGuide: 'Guide TV (aperçu live)',
+    tabHome: 'Écran d’accueil',
+    shotHome: 'Écran d’accueil apaisant avec fond plein écran, dock obsidienne neutre et focus D-Pad net.',
+    tabGuide: 'Guide TV',
     tabCatalog: 'Catalogue',
     tabPlayer: 'Lecteur HD en direct',
     shotGuide: 'Guide horaire sur 2 heures avec aperçu vidéo muet en direct, filtres latéraux et vrais horaires.',
@@ -147,7 +151,9 @@ const COPY = {
     statForks: 'forks',
     statLicense: 'licencia',
     statStreams: 'flujos fijos',
-    tabGuide: 'Guía TV (vista en vivo)',
+    tabHome: 'Inicio',
+    shotHome: 'Pantalla de inicio con fondo panorámico, dock obsidiana neutro y foco D-Pad nítido.',
+    tabGuide: 'Guía TV',
     tabCatalog: 'Catálogo',
     tabPlayer: 'Reproductor HD',
     shotGuide: 'Guía de 2 horas con vista previa en vivo, barra de categorías y programación real.',
@@ -213,7 +219,9 @@ const COPY = {
     statForks: 'Forks',
     statLicense: 'Lizenz',
     statStreams: 'feste Streams',
-    tabGuide: 'TV-Guide (Live-Vorschau)',
+    tabHome: 'Startseite',
+    shotHome: 'Ruhige Startseite mit Vollbild-Hintergrund, neutralem OLED-Dock und klarem D-Pad-Fokus.',
+    tabGuide: 'TV-Guide',
     tabCatalog: 'Katalog',
     tabPlayer: 'Live-HD-Player',
     shotGuide: '2-Stunden-Guide mit Live-Videovorschau, Kategorieleiste und echten Sendezeiten.',
@@ -339,7 +347,7 @@ function updateCompatResult(deviceKey, lang) {
 
 let activeLang = detectLang();
 let activeDevice = 'androidtv';
-let activeCaptionKey = 'shotGuide';
+let activeCaptionKey = 'shotHome';
 
 function applyLang(lang, updateUrl = true) {
   activeLang = COPY[lang] ? lang : 'en';

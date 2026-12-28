@@ -9,7 +9,7 @@
       name="description"
       content="Open-source broadcast TV launcher and live player. Free, ad-free, no account, no server."
     />
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./styles.css?v=3" />
   </head>
   <body>
     <header class="topbar">
@@ -60,14 +60,15 @@
 
       <section class="demo-frame-wrap" aria-label="Real screenshots">
         <div class="gallery-tabs" role="tablist">
-          <button type="button" class="gallery-tab active" data-shot="./images/guide-preview.jpg" data-caption-key="shotGuide" role="tab" aria-selected="true" data-i18n="tabGuide">TV Guide (Live Preview)</button>
+          <button type="button" class="gallery-tab active" data-shot="./images/home-oled.jpg" data-caption-key="shotHome" role="tab" aria-selected="true" data-i18n="tabHome">Home Screen</button>
+          <button type="button" class="gallery-tab" data-shot="./images/guide-preview.jpg" data-caption-key="shotGuide" role="tab" aria-selected="false" data-i18n="tabGuide">TV Guide</button>
           <button type="button" class="gallery-tab" data-shot="./images/catalog.jpg" data-caption-key="shotCatalog" role="tab" aria-selected="false" data-i18n="tabCatalog">Channel Catalog</button>
           <button type="button" class="gallery-tab" data-shot="./images/player-live.jpg" data-caption-key="shotPlayer" role="tab" aria-selected="false" data-i18n="tabPlayer">Live HD Player</button>
         </div>
         <figure class="shot-figure">
-          <img id="gallery-img" src="./images/guide-preview.jpg" alt="free-your-tv live TV guide screenshot" />
-          <figcaption id="gallery-caption" data-i18n="shotGuide">
-            2-hour time-grid guide with live muted video preview, category sidebar, and real schedule blocks.
+          <img id="gallery-img" src="./images/home-oled.jpg" alt="free-your-tv home screen screenshot" />
+          <figcaption id="gallery-caption" data-i18n="shotHome">
+            Calm full-bleed landscape home screen with neutral OLED obsidian dock and crisp D-Pad focus.
           </figcaption>
         </figure>
       </section>
@@ -127,6 +128,6 @@
       </span>
     </footer>
 
-    <script src="./app.js"></script>
+    <script src="./app.js?v=3"></script>
   </body>
 </html>
