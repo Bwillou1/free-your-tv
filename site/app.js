@@ -432,7 +432,7 @@ document.querySelectorAll('.region-link').forEach((btn) => {
         // Ignore storage restrictions.
       }
     }
-    window.location.href = '../';
+    window.location.href = './app/';
   });
 });
 
