@@ -6,3 +6,5 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://bwillou1.github.io/free-your-tv/sitemap.xml
