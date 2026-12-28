@@ -256,9 +256,12 @@
 }
 
 .tile-logo-img {
-  max-width: 82%;
-  max-height: 54%;
+  max-width: 80%;
+  max-height: 52%;
   object-fit: contain;
+  border-radius: 6px;
+  padding: 2px 6px;
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .tile-svg-logo {
@@ -621,6 +624,7 @@
   border: 1px solid rgba(255, 255, 255, 0.25);
   background: rgba(255, 255, 255, 0.1);
   color: #ffffff;
+  color-scheme: dark;
   font-size: 14px;
   outline: none;
 }
@@ -667,11 +671,18 @@
   display: none;
 }
 
+.catalog-row-track.is-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 16px;
+  overflow-x: visible;
+}
+
 .catalog-card {
   flex: 0 0 196px;
   aspect-ratio: 16 / 9;
   border-radius: 14px;
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   padding: 14px;
   display: flex;
   flex-direction: column;
@@ -680,7 +691,7 @@
   gap: 6px;
   cursor: pointer;
   overflow: hidden;
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease, border-color 240ms ease;
 }
 
 .catalog-card.has-banner {

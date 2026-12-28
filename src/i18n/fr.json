@@ -106,7 +106,8 @@
     "subtitlesUnavailable": "Aucun sous-titre disponible",
     "mute": "Couper le son",
     "unmute": "Rétablir le son",
-    "goLive": "Direct"
+    "goLive": "Direct",
+    "behindLive": "Revenir au direct"
   },
   "library": {
     "title": "Catalogue",
@@ -115,6 +116,7 @@
     "apps": "Apps",
     "liveTv": "TV en direct",
     "close": "Fermer",
+    "noResults": "Aucune chaîne ne correspond à votre recherche.",
     "categories": {
       "apps": "Applications installées",
       "news": "En direct : Actualités & Info",

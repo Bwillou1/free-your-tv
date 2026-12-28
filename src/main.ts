@@ -139,6 +139,11 @@ function updateLiveBackdrop(_item: DockItem | undefined): void {
  * shortcuts are local metadata and remain available without pairing or Android.
  */
 function getDockItems(): DockItem[] {
+  // Wait for active live channels while loading so web shortcuts do not flash
+  // in and then jump off-screen a couple of seconds later.
+  if (channels.length === 0 && (status === 'loading' || status === 'verifying')) {
+    return [];
+  }
   return [
     ...channels.map((data): DockItem => ({ kind: 'channel', data })),
     ...apps.map((data): DockItem => ({ kind: 'app', data })),
@@ -532,6 +537,7 @@ function navigateFromRemote(direction: 'left' | 'right' | 'up' | 'down'): void {
     const selected = getDockItems()[focusedIndex];
     if (selected?.kind === 'channel') {
       homeFocus = 'epg';
+      ribbonSlot.querySelectorAll('.ag-tile.focused').forEach((el) => el.classList.remove('focused'));
       renderEpgStrip(epgSlot, selected.data, epgProgrammes, true, !epgLoaded);
       focusEpgStrip(epgSlot);
       clearLiveBackdrop();

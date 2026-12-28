@@ -106,7 +106,8 @@
     "subtitlesUnavailable": "No subtitles available",
     "mute": "Mute",
     "unmute": "Unmute",
-    "goLive": "Go live"
+    "goLive": "Go live",
+    "behindLive": "Return to live"
   },
   "library": {
     "title": "Catalog",
@@ -115,6 +116,7 @@
     "apps": "Apps",
     "liveTv": "Live TV",
     "close": "Close",
+    "noResults": "No channels match your search.",
     "categories": {
       "apps": "Installed Applications",
       "news": "Live News & Info",

@@ -25,6 +25,7 @@ type FullscreenDocument = Document & {
   webkitExitFullscreen?: () => Promise<void> | void;
 };
 
+const ICON_BACK = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>`;
 const ICON_PLAY = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
 const ICON_PAUSE = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`;
 const ICON_VOLUME_ON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
@@ -65,6 +66,7 @@ export function openPlayerOverlay(
   let zapBuffer = '';
   let zapTimer: number | null = null;
   let hudTimer: number | null = null;
+  let toastTimer: number | null = null;
   let controller: PlayerController | null = null;
   let lockHandle: StreamLockHandle | null = null;
   let lockPending = false;
@@ -84,11 +86,12 @@ export function openPlayerOverlay(
   overlay.innerHTML = `
     <video class="player-video" playsinline webkit-playsinline preload="auto" tabindex="0" aria-label="${escapeHtml(initialChannel.name)}"></video>
     <div class="player-top-bar player-hud">
-      <button type="button" class="player-back-btn" data-role="back-btn">← ${t('player.back')}</button>
+      <button type="button" class="player-back-btn" data-role="back-btn">${ICON_BACK}<span>${t('player.back')}</span></button>
       <span class="player-ch-num" data-role="ch-num"></span>
-      <span class="live-badge">${t('hero.live')}</span>
+      <span class="live-badge" data-role="live-badge">${t('hero.live')}</span>
       <span class="player-channel-title" data-role="ch-title"></span>
     </div>
+    <div class="player-toast" data-role="toast" role="status" aria-live="polite" hidden></div>
     <div class="player-zap-osd player-hud" data-role="zap-osd" style="display:none;"></div>
     <div class="player-status" data-role="status">
       <span class="spinner" aria-hidden="true"></span>
@@ -108,7 +111,8 @@ export function openPlayerOverlay(
         </div>
         <div class="player-buttons-right">
           <button type="button" class="player-ctrl-btn" data-role="cc-btn" aria-label="${t('player.subtitles')}" title="${t('player.subtitles')}">CC</button>
-          <button type="button" class="player-ctrl-btn" data-role="mute-btn" aria-label="${t('player.mute')}" title="${t('player.mute')}">${ICON_VOLUME_ON}</button>
+          <button type="button" class="player-ctrl-btn player-ctrl-icon" data-role="mute-btn" aria-label="${t('player.mute')}" title="${t('player.mute')}">${ICON_VOLUME_ON}</button>
+          <input type="range" class="player-volume-slider" data-role="volume-slider" min="0" max="1" step="0.05" value="1" aria-label="${t('android.volume')}" />
         </div>
       </div>
     </div>
@@ -138,7 +142,20 @@ export function openPlayerOverlay(
   const forwardBtn = overlay.querySelector<HTMLButtonElement>('[data-role="forward-btn"]')!;
   const ccBtn = overlay.querySelector<HTMLButtonElement>('[data-role="cc-btn"]')!;
   const muteBtn = overlay.querySelector<HTMLButtonElement>('[data-role="mute-btn"]')!;
+  const volumeSlider = overlay.querySelector<HTMLInputElement>('[data-role="volume-slider"]')!;
+  const liveBadgeEl = overlay.querySelector<HTMLElement>('[data-role="live-badge"]')!;
+  const toastEl = overlay.querySelector<HTMLElement>('[data-role="toast"]')!;
   let subtitlesEnabled = false;
+
+  const showToast = (message: string): void => {
+    if (toastTimer !== null) window.clearTimeout(toastTimer);
+    toastEl.textContent = message;
+    toastEl.hidden = false;
+    toastTimer = window.setTimeout(() => {
+      toastEl.hidden = true;
+      toastTimer = null;
+    }, 2_200);
+  };
 
   const isBusy = (): boolean => destroyed || lockPending || lockHandle !== null;
 
@@ -178,6 +195,7 @@ export function openPlayerOverlay(
     muteBtn.innerHTML = muted ? ICON_VOLUME_OFF : ICON_VOLUME_ON;
     muteBtn.setAttribute('aria-label', muted ? t('player.unmute') : t('player.mute'));
     muteBtn.title = muted ? t('player.unmute') : t('player.mute');
+    volumeSlider.value = muted ? '0' : String(video.volume);
 
     const hasTracks = Boolean(video.textTracks && video.textTracks.length > 0);
     ccBtn.classList.toggle('is-disabled', !hasTracks);
@@ -194,16 +212,18 @@ export function openPlayerOverlay(
       seekInput.value = String(clamped - bounds.start);
       if (bounds.isLive) {
         const behind = Math.max(0, bounds.end - clamped);
-        const isBehind = behind > 3;
-        timeCurrentEl.textContent = isBehind ? `-${formatSeconds(behind)}` : formatSeconds(span);
-        timeTotalBtn.textContent = t('player.goLive');
+        const isBehind = behind > 3 || video.paused;
+        timeCurrentEl.textContent = behind > 3 ? `-${formatSeconds(behind)}` : t('player.goLive');
+        timeTotalBtn.textContent = isBehind ? t('player.behindLive') : t('player.goLive');
         timeTotalBtn.classList.remove('is-duration');
         timeTotalBtn.classList.toggle('is-behind', isBehind);
+        liveBadgeEl.classList.toggle('is-behind', isBehind);
       } else {
         timeCurrentEl.textContent = formatSeconds(clamped);
         timeTotalBtn.textContent = formatSeconds(bounds.end);
         timeTotalBtn.classList.add('is-duration');
         timeTotalBtn.classList.remove('is-behind');
+        liveBadgeEl.classList.remove('is-behind');
       }
     } else {
       timeCurrentEl.textContent = formatSeconds(video.currentTime);
@@ -237,7 +257,11 @@ export function openPlayerOverlay(
   };
 
   const toggleSubtitles = (): void => {
-    if (!video.textTracks || video.textTracks.length === 0) return;
+    if (!video.textTracks || video.textTracks.length === 0) {
+      showToast(t('player.subtitlesUnavailable'));
+      revealHud();
+      return;
+    }
     subtitlesEnabled = !subtitlesEnabled;
     for (let i = 0; i < video.textTracks.length; i += 1) {
       video.textTracks[i].mode = subtitlesEnabled && i === 0 ? 'showing' : 'hidden';
@@ -525,6 +549,15 @@ export function openPlayerOverlay(
   forwardBtn.addEventListener('click', () => seekBy(10));
   ccBtn.addEventListener('click', toggleSubtitles);
   muteBtn.addEventListener('click', toggleMute);
+  volumeSlider.addEventListener('input', () => {
+    const nextVol = Number(volumeSlider.value);
+    if (Number.isFinite(nextVol)) {
+      video.volume = Math.max(0, Math.min(1, nextVol));
+      video.muted = nextVol === 0;
+      updateControlsState();
+      revealHud();
+    }
+  });
   timeTotalBtn.addEventListener('click', () => {
     const bounds = getSeekBounds();
     if (bounds && bounds.isLive) {
@@ -569,6 +602,7 @@ export function openPlayerOverlay(
       playbackRequest += 1;
       if (zapTimer !== null) window.clearTimeout(zapTimer);
       if (hudTimer !== null) window.clearTimeout(hudTimer);
+      if (toastTimer !== null) window.clearTimeout(toastTimer);
       window.removeEventListener('keydown', onKeyDown);
       lockHandle?.destroy();
       lockHandle = null;

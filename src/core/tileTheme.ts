@@ -1,14 +1,13 @@
 /**
- * Deterministic brand-like background palette for uniform 16:9 tiles
- * when an app or IPTV channel does not provide a full 16:9 banner.
+ * Harmonious dark-glass palette for uniform 16:9 tiles
+ * matching the Apple TV / CleanYourTV aesthetic without harsh white boxes.
  */
 const TILE_PALETTE: readonly string[] = [
-  '#14161B',
-  '#1E293B',
-  '#FFFFFF',
-  '#0F172A',
-  '#1F2937',
-  '#18181B'
+  'rgba(22, 27, 36, 0.84)',
+  'rgba(26, 34, 48, 0.84)',
+  'rgba(20, 26, 38, 0.84)',
+  'rgba(28, 35, 49, 0.84)',
+  'rgba(19, 25, 34, 0.84)'
 ];
 
 export function getUniformTileColor(seed: string): { bg: string; isLight: boolean } {
@@ -17,5 +16,5 @@ export function getUniformTileColor(seed: string): { bg: string; isLight: boolea
     hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
   }
   const bg = TILE_PALETTE[hash % TILE_PALETTE.length];
-  return { bg, isLight: bg === '#FFFFFF' };
+  return { bg, isLight: false };
 }

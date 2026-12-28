@@ -57,6 +57,7 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
 
   const pairingUrl = buildPairingUrl(props.pairing.payload, getRemoteUrl().toString());
   let advancedOpen = false;
+  let pairingOpen = false;
   let androidSection: AndroidSection = 'tv';
   let androidNotice = '';
   let pairingStatus: PairingStatus = 'connecting';
@@ -64,12 +65,18 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
   let shieldStatus = props.getShieldStatus();
   let destroyed = false;
 
+  const shortPairCode = (): string => {
+    const clean = props.pairing.payload.pairToken.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6);
+    return clean.length === 6 ? `${clean.slice(0, 3)}-${clean.slice(3)}` : clean || 'TV';
+  };
+
   const template = (): string => {
     const activeLocale = getLocale();
     const preferences = props.getPreferences();
+    const pseudonym = props.getPseudonym();
     return `
       <section class="glass-modal settings-panel-wide" role="dialog" aria-modal="true" aria-label="${t('settings.title')}">
-        <div class="glass-modal-header">
+        <div class="glass-modal-header settings-sticky-header">
           <h2>${t('settings.title')}</h2>
           <button type="button" class="player-back-btn" data-role="close">${t('settings.close')}</button>
         </div>
@@ -104,7 +111,8 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
             </select>
           </div>
 
-          <div class="settings-pairing" data-role="pairing">
+          <button type="button" class="settings-action" data-role="toggle-pairing">${t('nav.pair')}</button>
+          <div class="settings-pairing" data-role="pairing" ${pairingOpen ? '' : 'hidden'}>
             <div class="settings-pairing-heading">
               <span class="settings-section-title">${t('pairing.title')}</span>
               <span class="pairing-status" data-role="pairing-status"></span>
@@ -114,9 +122,8 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
               <div class="settings-pairing-copy">
                 <p class="glass-modal-text">${t('pairing.subtitle')}</p>
                 <span class="pairing-code-label">${t('pairing.session')}</span>
-                <strong class="pairing-session-value" data-role="pairing-session">${props.pairing.payload.pairToken}</strong>
-                <span class="pairing-code-label">${t('profile.label')}</span>
-                <strong class="pairing-session-value" data-role="tv-pseudonym"></strong>
+                <strong class="pairing-session-value" data-role="pairing-session">${shortPairCode()}</strong>
+                ${pseudonym ? `<span class="pairing-code-label">${t('profile.label')}</span><strong class="pairing-session-value" data-role="tv-pseudonym">${escapeHtml(pseudonym)}</strong>` : ''}
                 <button type="button" class="settings-action" data-role="copy-link">${t('pairing.copy')}</button>
               </div>
             </div>
@@ -236,6 +243,10 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
         button.classList.add('active');
         renderAndroidDetail();
       });
+    });
+    overlay.querySelector('[data-role="toggle-pairing"]')?.addEventListener('click', () => {
+      pairingOpen = !pairingOpen;
+      render();
     });
     overlay.querySelector('[data-role="stop-pairing"]')?.addEventListener('click', props.onStopPairing);
     overlay.querySelector('[data-role="copy-link"]')?.addEventListener('click', () => {

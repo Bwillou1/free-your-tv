@@ -90,13 +90,44 @@ export function openLibraryModal(
   overlay.className = 'library-overlay';
   document.body.appendChild(overlay);
 
+  const renderTabs = () => {
+    const tabsEl = overlay.querySelector<HTMLElement>('[data-role="library-tabs"]');
+    if (!tabsEl) return;
+    const availableIds = new Set(rows.map((r) => r.id));
+    const pills = FILTER_PILLS.filter(
+      (pill) => pill === 'all' || (pill !== 'apps' && pill !== 'shortcuts') || availableIds.has(pill)
+    );
+    tabsEl.innerHTML = pills
+      .map(
+        (pill) => `
+          <button
+            type="button"
+            class="library-tab ${pill === activeFilter && !query.trim() ? 'active' : ''}"
+            data-filter="${pill}"
+          >${t(`library.pills.${pill}`)}</button>
+        `
+      )
+      .join('');
+    tabsEl.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter as 'all' | CatalogCategoryId;
+        query = '';
+        const input = overlay.querySelector<HTMLInputElement>('[data-role="search"]');
+        if (input) input.value = '';
+        renderTabs();
+        renderRows();
+      });
+    });
+  };
+
   const renderRows = () => {
     const body = overlay.querySelector<HTMLElement>('[data-role="catalog-body"]');
     if (!body) return;
 
     const q = query.trim().toLowerCase();
+    const isGridView = Boolean(q) || activeFilter !== 'all';
     const visibleRows = rows
-      .filter((row) => activeFilter === 'all' || row.id === activeFilter)
+      .filter((row) => (q ? true : activeFilter === 'all' || row.id === activeFilter))
       .map((row) => ({
         ...row,
         items: q
@@ -111,7 +142,7 @@ export function openLibraryModal(
       .filter((row) => row.items.length > 0);
 
     if (visibleRows.length === 0) {
-      body.innerHTML = `<div class="ag-state-panel"><span>${t('channels.empty')}</span></div>`;
+      body.innerHTML = `<div class="ag-state-panel"><span>${q ? t('library.noResults') : t('channels.empty')}</span></div>`;
       return;
     }
 
@@ -120,7 +151,7 @@ export function openLibraryModal(
         (row) => `
           <section class="catalog-row">
             <h3 class="catalog-row-title">${t(row.titleKey)}</h3>
-            <div class="catalog-row-track">
+            <div class="catalog-row-track ${isGridView ? 'is-grid' : ''}">
               ${row.items
                 .map((item, idx) => {
                   const v = getTileVisual(item);
@@ -190,17 +221,7 @@ export function openLibraryModal(
         />
         <button type="button" class="player-back-btn" data-role="close-btn">${t('library.close')}</button>
       </div>
-      <div class="library-tabs" role="tablist">
-        ${FILTER_PILLS.map(
-          (pill) => `
-            <button
-              type="button"
-              class="library-tab ${pill === activeFilter ? 'active' : ''}"
-              data-filter="${pill}"
-            >${t(`library.pills.${pill}`)}</button>
-          `
-        ).join('')}
-      </div>
+      <div class="library-tabs" data-role="library-tabs" role="tablist"></div>
       <div class="catalog-body" data-role="catalog-body"></div>
     </div>
   `;
@@ -211,18 +232,11 @@ export function openLibraryModal(
   if (searchInput) searchInput.value = initialQuery;
   searchInput?.addEventListener('input', () => {
     query = searchInput.value;
+    renderTabs();
     renderRows();
   });
 
-  overlay.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeFilter = btn.dataset.filter as 'all' | CatalogCategoryId;
-      overlay.querySelectorAll('[data-filter]').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderRows();
-    });
-  });
-
+  renderTabs();
   renderRows();
   if (initialQuery) searchInput?.focus();
 
@@ -230,6 +244,7 @@ export function openLibraryModal(
     .then((loaded) => {
       if (destroyed) return;
       rows = loaded;
+      renderTabs();
       renderRows();
     })
     .catch(() => {

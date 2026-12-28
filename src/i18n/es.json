@@ -106,7 +106,8 @@
     "subtitlesUnavailable": "No hay subtítulos disponibles",
     "mute": "Silenciar",
     "unmute": "Activar sonido",
-    "goLive": "En vivo"
+    "goLive": "En vivo",
+    "behindLive": "Volver en vivo"
   },
   "library": {
     "title": "Catálogo",
@@ -115,6 +116,7 @@
     "apps": "Apps",
     "liveTv": "TV en vivo",
     "close": "Cerrar",
+    "noResults": "Ningún canal coincide con tu búsqueda.",
     "categories": {
       "apps": "Aplicaciones instaladas",
       "news": "En vivo: Noticias e Info",

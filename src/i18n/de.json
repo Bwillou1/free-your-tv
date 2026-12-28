@@ -106,7 +106,8 @@
     "subtitlesUnavailable": "Keine Untertitel verfügbar",
     "mute": "Stumm",
     "unmute": "Ton an",
-    "goLive": "Live"
+    "goLive": "Live",
+    "behindLive": "Zum Live-Bild"
   },
   "library": {
     "title": "Katalog",
@@ -115,6 +116,7 @@
     "apps": "Apps",
     "liveTv": "Live-TV",
     "close": "Schließen",
+    "noResults": "Keine Sender entsprechen deiner Suche.",
     "categories": {
       "apps": "Installierte Apps",
       "news": "Live: Nachrichten & Info",
