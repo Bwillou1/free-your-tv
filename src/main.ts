@@ -218,6 +218,7 @@ function openTvGuide(): void {
   clearLiveBackdrop();
   guideHandle = openTvGuideModal({
     channels: sortChannelsWithPins(channels),
+    allChannelsPromise: getCandidateChannelsByRegion(catalogRegion, getLocale(), 350, regionHint),
     pinnedIds,
     onSelectChannel: (channel) => activateItem({ kind: 'channel', data: channel }),
     onOpenCatalog: () => openLibrary(),

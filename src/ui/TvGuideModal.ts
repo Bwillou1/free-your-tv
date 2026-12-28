@@ -13,6 +13,7 @@ export interface TvGuideModalHandle {
 
 export interface TvGuideModalProps {
   channels: LiveChannel[];
+  allChannelsPromise?: Promise<LiveChannel[]>;
   pinnedIds: ReadonlySet<string>;
   onSelectChannel: (channel: LiveChannel) => void;
   onOpenCatalog: () => void;
@@ -98,7 +99,8 @@ function matchesFilter(
 }
 
 export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
-  const { channels, pinnedIds, onSelectChannel, onOpenCatalog, onClose } = props;
+  const { allChannelsPromise, pinnedIds, onSelectChannel, onOpenCatalog, onClose } = props;
+  let channels = [...props.channels];
   const locale = getLocale();
   const windowStart = getWindowStartMs();
   const windowEnd = windowStart + WINDOW_MINUTES * 60_000;
@@ -349,15 +351,41 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
   renderGrid();
 
   // Load real epg.pw schedules in the background and update rows smoothly.
-  void Promise.all(
-    channels.map(async (channel) => {
-      const progs = await getProgrammeSchedule(channel, Date.now(), 8).catch(() => [] as Programme[]);
-      if (destroyed) return;
-      scheduleMap.set(channel.id, progs);
-    })
-  ).then(() => {
-    if (!destroyed) renderGrid();
-  });
+  const loadSchedulesFor = (list: LiveChannel[]): void => {
+    void Promise.all(
+      list.slice(0, 80).map(async (channel) => {
+        if (scheduleMap.has(channel.id)) return;
+        const progs = await getProgrammeSchedule(channel, Date.now(), 8).catch(() => [] as Programme[]);
+        if (destroyed) return;
+        scheduleMap.set(channel.id, progs);
+      })
+    ).then(() => {
+      if (!destroyed) renderGrid();
+    });
+  };
+  loadSchedulesFor(channels);
+
+  // Merge the full country pool (iptv-org + Pluto TV + Samsung TV Plus) into the Guide
+  // so categories like Cinema, Sports, Music, Kids, and Docs are richly populated.
+  if (allChannelsPromise) {
+    void allChannelsPromise
+      .then((extra) => {
+        if (destroyed || extra.length === 0) return;
+        const seen = new Set(channels.map((c) => c.id));
+        const merged = [...channels];
+        for (const ch of extra) {
+          if (seen.has(ch.id)) continue;
+          seen.add(ch.id);
+          merged.push(ch);
+        }
+        channels = merged;
+        renderGrid();
+        loadSchedulesFor(channels);
+      })
+      .catch(() => {
+        // Keep initial active channels visible.
+      });
+  }
 
   const navigate = (direction: 'left' | 'right' | 'up' | 'down'): void => {
     if (destroyed) return;
