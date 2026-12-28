@@ -1,0 +1,29 @@
+:root {
+  --bg-canvas: #05070c;
+  --glass-bg: rgba(10, 14, 22, 0.42);
+  --glass-bg-hover: rgba(20, 26, 38, 0.56);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-border-focus: rgba(255, 255, 255, 0.78);
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.72);
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}

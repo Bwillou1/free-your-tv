@@ -1,0 +1,20 @@
+{
+  "name": "free-your-tv",
+  "version": "0.1.0",
+  "description": "Reclaim your living room. A clean, ad-free TV experience, ready to watch: no subscriptions, no clutter, no tracking.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3"
+  },
+  "dependencies": {
+    "hls.js": "^1.7.5"
+  }
+}

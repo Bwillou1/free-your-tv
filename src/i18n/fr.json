@@ -1,0 +1,99 @@
+{
+  "app": {
+    "title": "free-your-tv",
+    "tagline": "Reprenez votre salon. Une expérience TV épurée, sans publicité, prête à regarder : sans abonnement, sans encombrement, sans pistage."
+  },
+  "nav": {
+    "region": "Région",
+    "language": "Langue",
+    "wallpaper": "Changer le paysage",
+    "pair": "Jumeler un téléphone",
+    "settings": "Réglages"
+  },
+  "pairing": {
+    "title": "Jumeler votre téléphone",
+    "subtitle": "Scannez ce code sur votre téléphone pour choisir vos chaînes favorites et les synchroniser sur cette TV via les relais Nostr. Sans compte ni mot de passe.",
+    "close": "Fermer",
+    "session": "Session de jumelage"
+  },
+  "settings": {
+    "title": "Réglages",
+    "close": "Fermer",
+    "appSection": "Application",
+    "systemSection": "Système Android TV",
+    "language": "Langue",
+    "region": "Pays / Région",
+    "pair": "Jumelage QR Code",
+    "wallpaper": "Changer de paysage",
+    "screensaver": "Économiseur d'écran Horloge",
+    "androidSettings": "Réglages Android TV",
+    "wifi": "Wi-Fi / Réseau",
+    "display": "Affichage & Son",
+    "manageApps": "Gérer les apps installées"
+  },
+  "greeting": {
+    "morning": "BONJOUR",
+    "afternoon": "BON APRÈS-MIDI",
+    "evening": "BONSOIR"
+  },
+  "hero": {
+    "live": "EN DIRECT",
+    "watch": "Regarder",
+    "general": "Généraliste"
+  },
+  "channels": {
+    "loading": "Chargement des chaînes en direct...",
+    "verifying": "Vérification des flux actifs...",
+    "empty": "Aucun flux actif trouvé pour cette région pour le moment. Essayez une autre région.",
+    "error": "Impossible de charger la liste des chaînes. Vérifiez votre connexion.",
+    "retry": "Réessayer",
+    "count": "chaînes en direct"
+  },
+  "player": {
+    "back": "Retour",
+    "loading": "Connexion au flux...",
+    "error": "Ce flux est momentanément indisponible."
+  },
+  "library": {
+    "title": "Catalogue",
+    "search": "Rechercher une chaîne ou un pays...",
+    "all": "Tout",
+    "apps": "Apps",
+    "liveTv": "TV en direct",
+    "close": "Fermer",
+    "categories": {
+      "apps": "Mes Apps & Plateformes",
+      "news": "En direct : Actualités & Info",
+      "general": "Généraliste & Divertissement",
+      "movies": "Cinéma & Séries",
+      "docs": "Documentaires, Science & Nature",
+      "sports": "Sports",
+      "music": "Musique & Culture",
+      "kids": "Jeunesse & Famille",
+      "world": "Monde & International"
+    },
+    "pills": {
+      "all": "Tout",
+      "apps": "Apps",
+      "news": "Infos",
+      "movies": "Cinéma",
+      "docs": "Docs",
+      "sports": "Sport",
+      "music": "Musique",
+      "kids": "Jeunesse",
+      "world": "Monde"
+    }
+  },
+  "regions": {
+    "CA": "Canada / Québec",
+    "US": "États-Unis",
+    "MX": "Mexique",
+    "FR": "France",
+    "BE": "Belgique",
+    "CH": "Suisse",
+    "GB": "Royaume-Uni",
+    "DE": "Allemagne",
+    "AT": "Autriche",
+    "ES": "Espagne"
+  }
+}

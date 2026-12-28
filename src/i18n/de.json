@@ -1,0 +1,99 @@
+{
+  "app": {
+    "title": "free-your-tv",
+    "tagline": "Erobern Sie Ihr Wohnzimmer zurück. Ein klares, werbefreies TV-Erlebnis, sofort bereit: keine Abos, kein Ballast, kein Tracking."
+  },
+  "nav": {
+    "region": "Region",
+    "language": "Sprache",
+    "wallpaper": "Landschaft wechseln",
+    "pair": "Telefon koppeln",
+    "settings": "Einstellungen"
+  },
+  "pairing": {
+    "title": "Telefon koppeln",
+    "subtitle": "Scannen Sie diesen Code mit Ihrem Telefon, um Lieblingssender auszuwählen und über Nostr-Relays zu synchronisieren. Ohne Konto oder Passwort.",
+    "close": "Schließen",
+    "session": "Kopplungssitzung"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "close": "Schließen",
+    "appSection": "Anwendung",
+    "systemSection": "Android TV System",
+    "language": "Sprache",
+    "region": "Land / Region",
+    "pair": "QR-Code-Kopplung",
+    "wallpaper": "Landschaft wechseln",
+    "screensaver": "Uhr-Bildschirmschoner",
+    "androidSettings": "Android TV Einstellungen",
+    "wifi": "WLAN / Netzwerk",
+    "display": "Bild & Ton",
+    "manageApps": "Installierte Apps verwalten"
+  },
+  "greeting": {
+    "morning": "GUTEN MORGEN",
+    "afternoon": "GUTEN TAG",
+    "evening": "GUTEN ABEND"
+  },
+  "hero": {
+    "live": "LIVE",
+    "watch": "Ansehen",
+    "general": "Allgemein"
+  },
+  "channels": {
+    "loading": "Live-Sender werden geladen...",
+    "verifying": "Aktive Streams werden geprüft...",
+    "empty": "Derzeit keine aktiven Streams für diese Region gefunden. Bitte wählen Sie eine andere Region.",
+    "error": "Senderliste konnte nicht geladen werden. Prüfen Sie Ihre Verbindung.",
+    "retry": "Erneut versuchen",
+    "count": "Live-Sender"
+  },
+  "player": {
+    "back": "Zurück",
+    "loading": "Verbindung zum Stream...",
+    "error": "Dieser Stream ist derzeit nicht verfügbar."
+  },
+  "library": {
+    "title": "Katalog",
+    "search": "Sender oder Länder suchen...",
+    "all": "Alle",
+    "apps": "Apps",
+    "liveTv": "Live-TV",
+    "close": "Schließen",
+    "categories": {
+      "apps": "Meine Apps & Plattformen",
+      "news": "Live: Nachrichten & Info",
+      "general": "Allgemein & Unterhaltung",
+      "movies": "Filme & Serien",
+      "docs": "Dokus, Wissenschaft & Natur",
+      "sports": "Sport",
+      "music": "Musik & Kultur",
+      "kids": "Kinder & Familie",
+      "world": "Welt & International"
+    },
+    "pills": {
+      "all": "Alle",
+      "apps": "Apps",
+      "news": "Info",
+      "movies": "Filme",
+      "docs": "Dokus",
+      "sports": "Sport",
+      "music": "Musik",
+      "kids": "Kinder",
+      "world": "Welt"
+    }
+  },
+  "regions": {
+    "CA": "Kanada / Quebec",
+    "US": "USA",
+    "MX": "Mexiko",
+    "FR": "Frankreich",
+    "BE": "Belgien",
+    "CH": "Schweiz",
+    "GB": "Vereinigtes Königreich",
+    "DE": "Deutschland",
+    "AT": "Österreich",
+    "ES": "Spanien"
+  }
+}
