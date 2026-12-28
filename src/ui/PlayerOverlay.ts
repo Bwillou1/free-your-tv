@@ -182,6 +182,7 @@ export function openPlayerOverlay(
     const hasTracks = Boolean(video.textTracks && video.textTracks.length > 0);
     ccBtn.classList.toggle('is-disabled', !hasTracks);
     ccBtn.classList.toggle('active', hasTracks && subtitlesEnabled);
+    ccBtn.setAttribute('aria-pressed', String(hasTracks && subtitlesEnabled));
     ccBtn.title = hasTracks ? t('player.subtitles') : t('player.subtitlesUnavailable');
 
     const bounds = getSeekBounds();

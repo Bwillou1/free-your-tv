@@ -186,7 +186,7 @@ function scoreChannel(
   if (channel.logo) score += 15;
   const cats = channel.categories ?? [];
   if (cats.includes('religious') || /\b(evangile|évangile|gospel|church|eglise|église)\b/i.test(channel.name)) {
-    score -= 60;
+    score -= 250;
   } else if (['news', 'general', 'public'].includes(channel.category)) {
     score += 25;
   } else if (

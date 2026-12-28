@@ -561,6 +561,7 @@
 }
 
 .library-header {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -576,23 +577,35 @@
 }
 
 .library-tabs {
+  flex: 0 0 auto;
   display: flex;
+  align-items: center;
   gap: 6px;
   background: rgba(255, 255, 255, 0.1);
-  padding: 4px;
+  padding: 6px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-height: 48px;
+}
+
+.library-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .library-tab {
+  flex: 0 0 auto;
   border: none;
   background: transparent;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.82);
   padding: 8px 18px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
+  transition: background 180ms ease, color 180ms ease;
 }
 
 .library-tab.active {
@@ -619,18 +632,6 @@
 .catalog-search:focus {
   border-color: rgba(255, 255, 255, 0.85);
   background: rgba(255, 255, 255, 0.15);
-}
-
-.library-tabs {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  scrollbar-width: none;
-}
-
-.library-tabs::-webkit-scrollbar {
-  display: none;
 }
 
 .catalog-body {
@@ -671,13 +672,15 @@
   aspect-ratio: 16 / 9;
   border-radius: 14px;
   border: none;
-  padding: 16px;
+  padding: 14px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   cursor: pointer;
   overflow: hidden;
-  transition: transform 150ms ease, box-shadow 150ms ease;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease;
 }
 
 .catalog-card.has-banner {

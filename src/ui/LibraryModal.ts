@@ -62,7 +62,7 @@ function getTileVisual(item: CatalogItem): { style: string; html: string; hasBan
   if (ch.logo) {
     return {
       style: `background: ${bg}; color: ${textColor};`,
-      html: `<img class="tile-logo-img" src="${escapeHtml(ch.logo)}" alt="${escapeHtml(ch.name)}" loading="lazy" />`,
+      html: `<img class="tile-logo-img" src="${escapeHtml(ch.logo)}" alt="${escapeHtml(ch.name)}" loading="lazy" /><span class="tile-sub-label">${escapeHtml(ch.name)}</span>`,
       hasBanner: false
     };
   }
@@ -155,6 +155,7 @@ export function openLibraryModal(
         const idx = Number(card?.dataset.idx ?? -1);
         const item = rId ? rowMap.get(rId)?.items[idx] : undefined;
         if (item) {
+          card?.querySelector('.tile-sub-label')?.remove();
           const fallback = document.createElement('span');
           fallback.className = 'ag-tile-wordmark';
           fallback.textContent = item.data.name;

@@ -23,7 +23,6 @@ export function renderEpgStrip(
     <section class="home-epg ${focused ? 'is-focused' : ''}" data-role="epg-card" tabindex="0" aria-label="${escapeHtml(t('epg.title'))}: ${escapeHtml(channel.name)}">
       <div class="home-epg-heading">
         <span>${t('epg.title')}</span>
-        <strong>${escapeHtml(channel.name)}</strong>
       </div>
       <div class="home-epg-programmes">
         ${loading
