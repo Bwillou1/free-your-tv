@@ -1,0 +1,99 @@
+{
+  "app": {
+    "title": "free-your-tv",
+    "tagline": "Recupera tu salón. Una experiencia de TV limpia y sin anuncios, lista para ver: sin suscripciones, sin desorden, sin rastreo."
+  },
+  "nav": {
+    "region": "Región",
+    "language": "Idioma",
+    "wallpaper": "Cambiar paisaje",
+    "pair": "Vincular teléfono",
+    "settings": "Ajustes"
+  },
+  "pairing": {
+    "title": "Vincular tu teléfono",
+    "subtitle": "Escanea este código en tu teléfono para elegir tus canales favoritos y sincronizarlos en esta TV mediante relés Nostr. Sin cuenta ni contraseña.",
+    "close": "Cerrar",
+    "session": "Sesión de vinculación"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "close": "Cerrar",
+    "appSection": "Aplicación",
+    "systemSection": "Sistema Android TV",
+    "language": "Idioma",
+    "region": "País / Región",
+    "pair": "Vinculación QR",
+    "wallpaper": "Cambiar paisaje",
+    "screensaver": "Salvapantallas de reloj",
+    "androidSettings": "Ajustes de Android TV",
+    "wifi": "Wi-Fi / Red",
+    "display": "Pantalla y sonido",
+    "manageApps": "Gestionar apps instaladas"
+  },
+  "greeting": {
+    "morning": "BUENOS DÍAS",
+    "afternoon": "BUENAS TARDES",
+    "evening": "BUENAS NOCHES"
+  },
+  "hero": {
+    "live": "EN VIVO",
+    "watch": "Ver ahora",
+    "general": "General"
+  },
+  "channels": {
+    "loading": "Cargando canales en vivo...",
+    "verifying": "Verificando transmisiones activas...",
+    "empty": "No se encontraron transmisiones activas para esta región. Prueba otra región.",
+    "error": "No se pudo cargar la lista de canales. Revisa tu conexión.",
+    "retry": "Reintentar",
+    "count": "canales en vivo"
+  },
+  "player": {
+    "back": "Volver",
+    "loading": "Conectando a la transmisión...",
+    "error": "Esta transmisión no está disponible en este momento."
+  },
+  "library": {
+    "title": "Catálogo",
+    "search": "Buscar canales o países...",
+    "all": "Todo",
+    "apps": "Apps",
+    "liveTv": "TV en vivo",
+    "close": "Cerrar",
+    "categories": {
+      "apps": "Mis Apps y Plataformas",
+      "news": "En vivo: Noticias e Info",
+      "general": "General y Entretenimiento",
+      "movies": "Cine y Series",
+      "docs": "Documentales, Ciencia y Naturaleza",
+      "sports": "Deportes",
+      "music": "Música y Cultura",
+      "kids": "Infantil y Familia",
+      "world": "Mundo e Internacional"
+    },
+    "pills": {
+      "all": "Todo",
+      "apps": "Apps",
+      "news": "Noticias",
+      "movies": "Cine",
+      "docs": "Docs",
+      "sports": "Deportes",
+      "music": "Música",
+      "kids": "Infantil",
+      "world": "Mundo"
+    }
+  },
+  "regions": {
+    "CA": "Canadá / Quebec",
+    "US": "Estados Unidos",
+    "MX": "México",
+    "FR": "Francia",
+    "BE": "Bélgica",
+    "CH": "Suiza",
+    "GB": "Reino Unido",
+    "DE": "Alemania",
+    "AT": "Austria",
+    "ES": "España"
+  }
+}

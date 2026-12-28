@@ -1,0 +1,99 @@
+{
+  "app": {
+    "title": "free-your-tv",
+    "tagline": "Reclaim your living room. A clean, ad-free TV experience, ready to watch: no subscriptions, no clutter, no tracking."
+  },
+  "nav": {
+    "region": "Region",
+    "language": "Language",
+    "wallpaper": "Change wallpaper",
+    "pair": "Pair phone",
+    "settings": "Settings"
+  },
+  "pairing": {
+    "title": "Pair your phone",
+    "subtitle": "Scan this code on your phone to choose your favorite channels and sync them to this TV over Nostr relays. No account or password required.",
+    "close": "Close",
+    "session": "Pairing session"
+  },
+  "settings": {
+    "title": "Settings",
+    "close": "Close",
+    "appSection": "Application",
+    "systemSection": "Android TV System",
+    "language": "Language",
+    "region": "Country / Region",
+    "pair": "QR Code Pairing",
+    "wallpaper": "Change wallpaper",
+    "screensaver": "Clock Screensaver",
+    "androidSettings": "Android TV Settings",
+    "wifi": "Wi-Fi / Network",
+    "display": "Display & Sound",
+    "manageApps": "Manage installed apps"
+  },
+  "greeting": {
+    "morning": "GOOD MORNING",
+    "afternoon": "GOOD AFTERNOON",
+    "evening": "GOOD EVENING"
+  },
+  "hero": {
+    "live": "LIVE",
+    "watch": "Watch",
+    "general": "General"
+  },
+  "channels": {
+    "loading": "Loading live channels...",
+    "verifying": "Verifying active streams...",
+    "empty": "No active streams found for this region right now. Try another region.",
+    "error": "Could not load channel list. Check your connection and try again.",
+    "retry": "Retry",
+    "count": "live channels"
+  },
+  "player": {
+    "back": "Back",
+    "loading": "Connecting to stream...",
+    "error": "This stream is currently unavailable."
+  },
+  "library": {
+    "title": "Catalog",
+    "search": "Search channels or countries...",
+    "all": "All",
+    "apps": "Apps",
+    "liveTv": "Live TV",
+    "close": "Close",
+    "categories": {
+      "apps": "My Apps & Platforms",
+      "news": "Live News & Info",
+      "general": "General & Entertainment",
+      "movies": "Movies & Series",
+      "docs": "Documentaries, Science & Nature",
+      "sports": "Sports",
+      "music": "Music & Culture",
+      "kids": "Kids & Family",
+      "world": "World & International"
+    },
+    "pills": {
+      "all": "All",
+      "apps": "Apps",
+      "news": "News",
+      "movies": "Movies",
+      "docs": "Docs",
+      "sports": "Sports",
+      "music": "Music",
+      "kids": "Kids",
+      "world": "World"
+    }
+  },
+  "regions": {
+    "CA": "Canada / Quebec",
+    "US": "United States",
+    "MX": "Mexico",
+    "FR": "France",
+    "BE": "Belgium",
+    "CH": "Switzerland",
+    "GB": "United Kingdom",
+    "DE": "Germany",
+    "AT": "Austria",
+    "ES": "Spain"
+  }
+}
