@@ -18,9 +18,11 @@ const playlistRequests = new Map<string, Promise<LiveChannel[]>>();
  */
 function getPublicPlaylistUrls(countryCode: string): Array<{ url: string; source: string; lang: string }> {
   const cc = countryCode.toLowerCase();
+  // iptv-org names the United Kingdom stream file uk.m3u instead of gb.m3u.
+  const streamFile = cc === 'gb' ? 'uk' : cc;
   const urls: Array<{ url: string; source: string; lang: string }> = [
     {
-      url: `https://raw.githubusercontent.com/iptv-org/iptv/master/streams/${cc}.m3u`,
+      url: `https://raw.githubusercontent.com/iptv-org/iptv/master/streams/${streamFile}.m3u`,
       source: 'iptv-org',
       lang: cc === 'fr' ? 'fra' : cc === 'de' || cc === 'at' ? 'deu' : cc === 'es' || cc === 'mx' ? 'spa' : 'eng'
     }
