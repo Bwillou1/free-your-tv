@@ -1,5 +1,6 @@
 import { getStreamRejection } from '../streams/streamGuard';
 import { getPriorityChannelBoost } from '../config/priorityChannels';
+import { getSupplementalPublicChannels } from './publicPlaylists';
 import {
   fetchIptvJson,
   IPTV_ENDPOINTS,
@@ -249,7 +250,10 @@ export async function getCandidateChannelsByRegion(
   limit = 45,
   region?: RegionHint
 ): Promise<LiveChannel[]> {
-  const snapshot = await getCatalogSnapshot();
+  const [snapshot, supplemental] = await Promise.all([
+    getCatalogSnapshot(),
+    getSupplementalPublicChannels(regionCode)
+  ]);
   const streams = streamMap(snapshot.streams);
   const logos = logoMap(snapshot.logos);
   const feeds = feedMap(snapshot.feeds);
@@ -268,6 +272,18 @@ export async function getCandidateChannelsByRegion(
     if (seen.has(key)) continue;
     seen.add(key);
     scored.push({ score: scoreChannel(item, regionCode, language, countryFromLocale, region), index, item });
+  }
+
+  for (const [offset, item] of supplemental.entries()) {
+    if (getStreamRejection(item.streamUrl, item)) continue;
+    const key = `${item.country}:${normalizeName(item.name)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    scored.push({
+      score: scoreChannel(item, regionCode, language, countryFromLocale, region),
+      index: snapshot.channels.length + offset,
+      item
+    });
   }
 
   scored.sort((a, b) => b.score - a.score || a.index - b.index);
