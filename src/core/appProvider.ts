@@ -36,6 +36,20 @@ export interface LauncherApp {
   textColor?: string;
 }
 
+export type TvPlatform = 'firetv' | 'androidtv' | 'roku' | 'smarttv' | 'web';
+
+/** Detect the current TV platform from the user agent and native bridge. */
+export function detectTvPlatform(): TvPlatform {
+  if (typeof window === 'undefined') return 'web';
+  const ua = (typeof navigator !== 'undefined' ? navigator.userAgent : '').toLowerCase();
+  if (window.AndroidLauncher) return /aft|silk|fire/i.test(ua) ? 'firetv' : 'androidtv';
+  if (/\b(aft[a-z0-9]*|silk|fire\s*tv)\b/i.test(ua)) return 'firetv';
+  if (/\b(android\s*tv|googletv|bravia|shield\s*android|android)\b/i.test(ua)) return 'androidtv';
+  if (/\broku\b/i.test(ua)) return 'roku';
+  if (/\b(tizen|web0s|webos|smart-tv|smarttv)\b/i.test(ua)) return 'smarttv';
+  return 'web';
+}
+
 /** A web/TV shortcut is never represented as an installed native application. */
 export interface WebTvShortcut {
   id: string;
@@ -43,6 +57,8 @@ export interface WebTvShortcut {
   kind: 'web';
   source: 'web';
   url: string;
+  androidPackage?: string;
+  deepLink?: string;
   banner?: null;
   icon?: null;
   svgLogo: string | null;
@@ -138,6 +154,8 @@ export function getWebTvShortcuts(regionCode = 'all'): WebTvShortcut[] {
     kind: 'web' as const,
     source: 'web' as const,
     url: entry.webUrl,
+    androidPackage: entry.androidPackage,
+    deepLink: entry.deepLink,
     svgLogo: entry.svgLogo ?? null,
     accentColor: entry.brandColor,
     textColor: entry.textColor
@@ -152,8 +170,20 @@ export function launchApp(app: LauncherApp): void {
 }
 
 export function launchWebShortcut(shortcut: WebTvShortcut): void {
-  if (typeof window === 'undefined') return;
-  if (shortcut.source === 'web' && shortcut.url.startsWith('https://')) {
-    window.open(shortcut.url, '_blank', 'noopener,noreferrer');
+  if (typeof window === 'undefined' || shortcut.source !== 'web') return;
+  if (!shortcut.url.startsWith('https://')) return;
+
+  const platform = detectTvPlatform();
+  if (platform === 'androidtv' || platform === 'firetv') {
+    if (shortcut.androidPackage && window.AndroidLauncher?.launchApp) {
+      window.AndroidLauncher.launchApp(shortcut.androidPackage);
+      return;
+    }
+    if (shortcut.androidPackage && /^[a-z0-9_.]+$/i.test(shortcut.androidPackage)) {
+      const fallback = encodeURIComponent(shortcut.url);
+      window.location.href = `intent://#Intent;package=${shortcut.androidPackage};S.browser_fallback_url=${fallback};end`;
+      return;
+    }
   }
+  window.open(shortcut.url, '_blank', 'noopener,noreferrer');
 }

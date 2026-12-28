@@ -1,6 +1,7 @@
 import type { CatalogCategoryId, CatalogItem, CatalogRow } from '../core/catalogBuilder';
+import { formatProgrammeTime, getProgrammeSchedule } from '../core/epg';
 import { getUniformTileColor } from '../core/tileTheme';
-import { t } from '../i18n';
+import { getLocale, t } from '../i18n';
 import { escapeHtml } from './html';
 import { focusAndCenter } from './focus';
 
@@ -85,10 +86,38 @@ export function openLibraryModal(
   let activeFilter: 'all' | CatalogCategoryId = initialFilter;
   let query = initialQuery;
   let destroyed = false;
+  let previewRequest = 0;
 
   const overlay = document.createElement('div');
   overlay.className = 'library-overlay';
   document.body.appendChild(overlay);
+
+  const updatePreview = (item: CatalogItem | undefined): void => {
+    const bar = overlay.querySelector<HTMLElement>('[data-role="catalog-preview"]');
+    if (!bar) return;
+    if (!item) {
+      bar.hidden = true;
+      return;
+    }
+    const req = ++previewRequest;
+    bar.hidden = false;
+    const country = item.kind === 'channel' && item.data.country ? item.data.country : '';
+    bar.innerHTML = `
+      <span class="catalog-preview-name">${escapeHtml(item.data.name)}</span>
+      ${country ? `<span class="catalog-preview-meta">${escapeHtml(country)}</span>` : ''}
+      <span class="catalog-preview-show" data-role="preview-show"></span>
+    `;
+    if (item.kind !== 'channel') return;
+    void getProgrammeSchedule(item.data, Date.now(), 2).then((programmes) => {
+      if (destroyed || req !== previewRequest || programmes.length === 0) return;
+      const showEl = bar.querySelector<HTMLElement>('[data-role="preview-show"]');
+      if (!showEl) return;
+      const current = programmes[0];
+      const next = programmes[1];
+      const nextTime = next ? formatProgrammeTime(next, getLocale()) : '';
+      showEl.textContent = `${t('epg.current')}: ${current.title}${next ? ` · ${nextTime} ${next.title}` : ''}`;
+    });
+  };
 
   const renderTabs = () => {
     const tabsEl = overlay.querySelector<HTMLElement>('[data-role="library-tabs"]');
@@ -198,8 +227,10 @@ export function openLibraryModal(
     body.querySelectorAll<HTMLButtonElement>('.catalog-card').forEach((card) => {
       const rId = card.dataset.row as CatalogCategoryId;
       const idx = Number(card.dataset.idx);
+      const item = rowMap.get(rId)?.items[idx];
+      card.addEventListener('mouseenter', () => updatePreview(item));
+      card.addEventListener('focus', () => updatePreview(item));
       card.addEventListener('click', () => {
-        const item = rowMap.get(rId)?.items[idx];
         if (item) {
           onClose();
           onSelect(item);
@@ -222,6 +253,7 @@ export function openLibraryModal(
         <button type="button" class="player-back-btn" data-role="close-btn">${t('library.close')}</button>
       </div>
       <div class="library-tabs" data-role="library-tabs" role="tablist"></div>
+      <div class="catalog-preview" data-role="catalog-preview" hidden></div>
       <div class="catalog-body" data-role="catalog-body"></div>
     </div>
   `;
