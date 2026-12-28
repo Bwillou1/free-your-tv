@@ -20,7 +20,7 @@ let currentLocale: Locale = detectInitialLocale();
 
 function detectInitialLocale(): Locale {
   if (typeof navigator !== 'undefined') {
-    const lang = navigator.language.slice(0, 2).toLowerCase();
+    const lang = (navigator.language || 'en').slice(0, 2).toLowerCase();
     if (lang === 'fr' || lang === 'es' || lang === 'de' || lang === 'en') {
       return lang;
     }
@@ -43,9 +43,12 @@ export function setLocale(locale: Locale): void {
  * Resolves a dot-delimited translation key from the active dictionary.
  * Falls back to English, then to the key itself if missing.
  */
-export function t(key: string): string {
+export function t(key: string, variables: Record<string, string | number> = {}): string {
   const value = lookup(DICTIONARIES[currentLocale], key) ?? lookup(DICTIONARIES.en, key);
-  return typeof value === 'string' ? value : key;
+  if (typeof value !== 'string') return key;
+  return value.replace(/\{([\w]+)\}/g, (match, name: string) =>
+    name in variables ? String(variables[name]) : match
+  );
 }
 
 function lookup(obj: unknown, path: string): unknown {

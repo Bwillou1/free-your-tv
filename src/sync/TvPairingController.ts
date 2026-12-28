@@ -1,0 +1,226 @@
+import type { Event as NostrEvent } from 'nostr-tools/pure';
+import { DEFAULT_PREFERENCES, mergePreferences } from '../core/preferences';
+import { loadOrCreateTvIdentity } from './identity';
+import { NostrSignaling } from './NostrSignaling';
+import {
+  createPairingPayload,
+  isNostrEnvelope,
+  isPublicKey,
+  isSyncMessage,
+  NOSTR_MESSAGE_KIND,
+  NOSTR_STATE_KIND,
+  TV_STATE_D_TAG,
+  type PairingPayload,
+  type SyncMessage
+} from './protocol';
+import type { PairingStatus } from './PairingTypes';
+import {
+  emptyTvSyncState,
+  loadTvSyncState,
+  saveTvSyncState,
+  type TvSyncState
+} from './state';
+
+export interface TvPairingControllerOptions {
+  onMessage: (message: SyncMessage) => void;
+  onState?: (state: TvSyncState) => void;
+  onStatus?: (status: PairingStatus) => void;
+  initialState?: TvSyncState;
+}
+
+const MAX_COMMAND_AGE_SECONDS = 300;
+
+function hasTag(event: NostrEvent, name: string, value: string): boolean {
+  return event.tags.some((tag) => tag[0] === name && tag[1] === value);
+}
+
+function isRecent(timestamp: number): boolean {
+  const now = Math.floor(Date.now() / 1000);
+  return timestamp >= now - MAX_COMMAND_AGE_SECONDS && timestamp <= now + MAX_COMMAND_AGE_SECONDS;
+}
+
+function isPhoneMessage(message: SyncMessage): boolean {
+  return (
+    message.type === 'command' ||
+    message.type === 'play' ||
+    message.type === 'favorites' ||
+    message.type === 'profile' ||
+    message.type === 'settings' ||
+    message.type === 'state_request'
+  );
+}
+
+/** TV-side Nostr identity, pairing authorization, and persistent state owner. */
+export class TvPairingController {
+  readonly payload: PairingPayload;
+  private readonly identity = loadOrCreateTvIdentity();
+  private readonly signaling: NostrSignaling;
+  private readonly statusListeners = new Set<(status: PairingStatus) => void>();
+  private state: TvSyncState;
+  private remotePublicKey: string | null = null;
+  private lastStateEventAt = 0;
+  private status: PairingStatus = 'connecting';
+  private started = false;
+  private closed = false;
+
+  constructor(private readonly options: TvPairingControllerOptions) {
+    this.payload = createPairingPayload(this.identity.publicKey);
+    this.state = options.initialState ?? loadTvSyncState() ?? emptyTvSyncState();
+    if (!this.state.settings) {
+      this.state = { ...this.state, settings: { ...DEFAULT_PREFERENCES } };
+    }
+    this.signaling = new NostrSignaling({
+      relays: this.payload.relays,
+      identity: this.identity,
+      onMessage: (payload, sender, event) => this.handleEvent(payload, sender, event),
+      onStatus: (status) => {
+        if (status === 'error') this.setStatus('error');
+        if (status === 'closed') this.setStatus('closed');
+        if (status === 'connecting') this.setStatus('connecting');
+        if (status === 'connected') this.setStatus(this.remotePublicKey ? 'connected' : 'waiting');
+      }
+    });
+  }
+
+  subscribe(listener: (status: PairingStatus) => void): () => void {
+    this.statusListeners.add(listener);
+    listener(this.status);
+    return () => this.statusListeners.delete(listener);
+  }
+
+  getState(): TvSyncState {
+    return {
+      ...this.state,
+      channels: [...this.state.channels],
+      settings: this.state.settings ? { ...this.state.settings } : undefined
+    };
+  }
+
+  /** Applies a TV-initiated state change without emitting a remote-state callback. */
+  setLocalState(
+    patch: Partial<Pick<TvSyncState, 'channels' | 'pseudonym' | 'settings'>>,
+    persist = true
+  ): void {
+    const revision = Math.max(Date.now(), this.state.updatedAt + 1);
+    this.updateState(patch, revision, false, persist);
+    if (!this.closed) void this.publishState();
+  }
+
+  async start(): Promise<void> {
+    if (this.started || this.closed) return;
+    this.started = true;
+    try {
+      await this.signaling.start({
+        kinds: [NOSTR_MESSAGE_KIND, NOSTR_STATE_KIND],
+        '#p': [this.identity.publicKey]
+      });
+    } catch {
+      this.setStatus('error');
+    }
+  }
+
+  close(): void {
+    if (this.closed) return;
+    this.closed = true;
+    this.signaling.close();
+    this.remotePublicKey = null;
+    this.statusListeners.clear();
+  }
+
+  private setStatus(status: PairingStatus): void {
+    if (this.status === status) return;
+    this.status = status;
+    this.options.onStatus?.(status);
+    for (const listener of this.statusListeners) listener(status);
+  }
+
+  private async handleEvent(payload: unknown, senderPublicKey: string, event: NostrEvent): Promise<void> {
+    if (this.closed || senderPublicKey === this.identity.publicKey || !isPublicKey(senderPublicKey)) return;
+    if (event.kind !== NOSTR_MESSAGE_KIND && event.kind !== NOSTR_STATE_KIND) return;
+    if (!hasTag(event, 'p', this.identity.publicKey)) return;
+    if (!isRecent(event.created_at)) return;
+    if (event.kind === NOSTR_STATE_KIND && !hasTag(event, 'd', TV_STATE_D_TAG)) return;
+    if (!isNostrEnvelope(payload) || !isSyncMessage(payload.message) || !isPhoneMessage(payload.message)) return;
+
+    const message = payload.message;
+    // The QR capability is required for every command, not only the first one.
+    // A new ephemeral phone identity can pair again with the same QR token.
+    if (payload.token !== this.payload.pairToken) return;
+    const isNewPair = this.remotePublicKey !== senderPublicKey;
+    if (isNewPair) {
+      this.remotePublicKey = senderPublicKey;
+      this.setStatus('connected');
+    } else {
+      this.setStatus('connected');
+    }
+
+    let shouldPublishState = isNewPair || message.type === 'state_request';
+    if (message.type === 'favorites' || message.type === 'profile' || message.type === 'settings') {
+      if (message.updatedAt < this.state.updatedAt) {
+        // Return the authoritative state so a stale phone cannot display a
+        // rejected favorites, profile, or settings change as applied.
+        void this.publishState();
+        return;
+      }
+      let patch: Partial<Pick<TvSyncState, 'channels' | 'pseudonym' | 'settings'>>;
+      if (message.type === 'favorites') {
+        patch = { channels: message.channels };
+      } else if (message.type === 'profile') {
+        patch = { pseudonym: message.pseudonym };
+      } else {
+        patch = {
+          settings: mergePreferences(
+            this.state.settings ?? DEFAULT_PREFERENCES,
+            message.settings
+          )
+        };
+      }
+      this.updateState(patch, message.updatedAt);
+      shouldPublishState = true;
+    } else if (message.type === 'command' || message.type === 'play') {
+      this.options.onMessage(message);
+    } else if (message.type !== 'state_request') {
+      return;
+    }
+
+    if (shouldPublishState) void this.publishState();
+  }
+
+  private updateState(
+    patch: Partial<Pick<TvSyncState, 'channels' | 'pseudonym' | 'settings'>>,
+    revision: number,
+    notify = true,
+    persist = true
+  ): void {
+    this.state = {
+      ...this.state,
+      ...patch,
+      updatedAt: Math.max(revision, this.state.updatedAt + 1)
+    };
+    if (persist) saveTvSyncState(this.state);
+    if (notify) this.options.onState?.(this.getState());
+  }
+
+  private async publishState(): Promise<void> {
+    const recipient = this.remotePublicKey;
+    if (this.closed || !recipient) return;
+    const createdAt = Math.max(Math.floor(Date.now() / 1000), this.lastStateEventAt + 1);
+    this.lastStateEventAt = createdAt;
+    const message: SyncMessage = {
+      type: 'state',
+      channels: this.state.channels,
+      pseudonym: this.state.pseudonym,
+      updatedAt: this.state.updatedAt,
+      settings: this.state.settings
+    };
+    try {
+      await this.signaling.send(
+        { token: this.payload.pairToken, message },
+        recipient,
+        { kind: NOSTR_STATE_KIND, tags: [['d', TV_STATE_D_TAG]], createdAt }
+      );
+    } catch {
+      if (!this.closed) this.setStatus('error');
+    }
+  }
+}

@@ -1,0 +1,36 @@
+name: Feature request
+description: Propose an improvement for the zero-server TV experience
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What would be better, and for whom?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed improvement
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered (optional)
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility considerations
+      description: Mention Roku, Android TV, low-power devices, accessibility, or offline behavior when relevant.
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Project principles
+      options:
+        - label: I understand that the project aims to remain zero-server and does not require hosted IPTV data in Git.
+          required: true
+        - label: I will not request DRM circumvention or unauthorized access to streams.
+          required: true

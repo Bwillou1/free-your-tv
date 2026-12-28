@@ -1,0 +1,377 @@
+import { toDataURL } from 'qrcode';
+import { PRIORITY_REGIONS } from '../../config/regions';
+import { WALLPAPERS } from '../../config/wallpapers';
+import {
+  WALLPAPER_INTERVAL_OPTIONS,
+  TEXT_SCALE_OPTIONS,
+  type TvPreferences,
+  type TvPreferencesPatch
+} from '../../core/preferences';
+import { getLocale, SUPPORTED_LOCALES, t, type Locale } from '../../i18n';
+import { getRemoteUrl } from '../../pwa/paths';
+import type { PairingStatus } from '../../sync/PairingTypes';
+import type { RemoteCommand } from '../../sync/protocol';
+import { buildPairingUrl } from '../../sync/protocol';
+import type { TvPairingController } from '../../sync/TvPairingController';
+import {
+  subscribeToStreamGuard,
+  type StreamGuardStatus
+} from '../../streams/streamGuard';
+import { escapeHtml } from '../../ui/html';
+import { focusElement, scrollElementIntoView } from '../../ui/focus';
+import {
+  ANDROID_SECTIONS,
+  androidFallbackHtml,
+  bindAndroidFallback,
+  hasAndroidTvBridge,
+  openNativeAndroidSettings,
+  type AndroidSection
+} from './android';
+
+export interface SettingsPanelProps {
+  getPreferences: () => TvPreferences;
+  pairing: TvPairingController;
+  getPseudonym: () => string;
+  getShieldStatus: () => StreamGuardStatus;
+  onPreferencesChange: (patch: TvPreferencesPatch) => void;
+  onSynchronizeShield: () => void;
+  onOpenScreensaver: () => void;
+  onStopPairing: () => void;
+  onRemoteCommand: (command: RemoteCommand, value?: string) => void;
+  onClose: () => void;
+}
+
+export interface SettingsPanelHandle {
+  destroy: () => void;
+  refresh: () => void;
+}
+
+function intervalLabel(minutes: number): string {
+  return t(`settings.interval.${minutes}`);
+}
+
+export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandle {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay settings-overlay';
+  document.body.appendChild(overlay);
+
+  const pairingUrl = buildPairingUrl(props.pairing.payload, getRemoteUrl().toString());
+  let advancedOpen = false;
+  let androidSection: AndroidSection = 'tv';
+  let androidNotice = '';
+  let pairingStatus: PairingStatus = 'connecting';
+  let qrDataUrl = '';
+  let shieldStatus = props.getShieldStatus();
+  let destroyed = false;
+
+  const template = (): string => {
+    const activeLocale = getLocale();
+    const preferences = props.getPreferences();
+    return `
+      <section class="glass-modal settings-panel-wide" role="dialog" aria-modal="true" aria-label="${t('settings.title')}">
+        <div class="glass-modal-header">
+          <h2>${t('settings.title')}</h2>
+          <button type="button" class="player-back-btn" data-role="close">${t('settings.close')}</button>
+        </div>
+
+        <div class="settings-section">
+          <span class="settings-section-title">${t('settings.appSection')}</span>
+          <div class="settings-row">
+            <span>${t('settings.language')}</span>
+            <div class="settings-pills">
+              ${SUPPORTED_LOCALES.map(
+                (locale) => `
+                  <button type="button" class="settings-pill ${locale.code === activeLocale ? 'active' : ''}" data-locale="${locale.code}">
+                    ${locale.label}
+                  </button>`
+              ).join('')}
+            </div>
+          </div>
+          <div class="settings-row">
+            <span>${t('settings.region')}</span>
+            <select class="settings-select" data-role="region" aria-label="${t('settings.region')}">
+              ${PRIORITY_REGIONS.map(
+                (region) => `<option value="${region.code}" ${region.code === preferences.region ? 'selected' : ''}>${t(region.labelKey)}</option>`
+              ).join('')}
+            </select>
+          </div>
+          <div class="settings-row">
+            <label for="settings-text-scale">${t('settings.textSize')}</label>
+            <select id="settings-text-scale" class="settings-select" data-role="text-scale">
+              ${TEXT_SCALE_OPTIONS.map(
+                (scale) => `<option value="${scale}" ${scale === preferences.textScale ? 'selected' : ''}>${t(`settings.textScale.${scale}`)}</option>`
+              ).join('')}
+            </select>
+          </div>
+
+          <div class="settings-pairing" data-role="pairing">
+            <div class="settings-pairing-heading">
+              <span class="settings-section-title">${t('pairing.title')}</span>
+              <span class="pairing-status" data-role="pairing-status"></span>
+            </div>
+            <div class="settings-pairing-layout">
+              <div class="pairing-qr" data-role="pairing-qr"><span class="spinner" aria-hidden="true"></span></div>
+              <div class="settings-pairing-copy">
+                <p class="glass-modal-text">${t('pairing.subtitle')}</p>
+                <span class="pairing-code-label">${t('pairing.session')}</span>
+                <strong class="pairing-session-value" data-role="pairing-session">${props.pairing.payload.pairToken}</strong>
+                <span class="pairing-code-label">${t('profile.label')}</span>
+                <strong class="pairing-session-value" data-role="tv-pseudonym"></strong>
+                <button type="button" class="settings-action" data-role="copy-link">${t('pairing.copy')}</button>
+              </div>
+            </div>
+            <button type="button" class="settings-action settings-action-quiet" data-role="stop-pairing">${t('settings.stopPairing')}</button>
+          </div>
+
+          <div class="settings-subsection">
+            <span class="settings-section-title">${t('settings.wallpaperSection')}</span>
+            <div class="settings-row">
+              <label for="settings-wallpaper">${t('settings.wallpaperChoice')}</label>
+              <select id="settings-wallpaper" class="settings-select" data-role="wallpaper-index">
+                ${WALLPAPERS.map(
+                  (wallpaper, index) => `<option value="${index}" ${index === preferences.wallpaperIndex ? 'selected' : ''}>${escapeHtml(wallpaper.caption)}</option>`
+                ).join('')}
+              </select>
+            </div>
+            <div class="settings-row">
+              <label for="settings-wallpaper-interval">${t('settings.wallpaperInterval')}</label>
+              <select id="settings-wallpaper-interval" class="settings-select" data-role="wallpaper-interval">
+                ${WALLPAPER_INTERVAL_OPTIONS.map(
+                  (minutes) => `<option value="${minutes}" ${minutes === preferences.wallpaperIntervalMinutes ? 'selected' : ''}>${intervalLabel(minutes)}</option>`
+                ).join('')}
+              </select>
+            </div>
+            <button type="button" class="settings-action settings-action-quiet" data-role="screensaver">${t('settings.screensaver')}</button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <span class="settings-section-title">${t('settings.shieldSection')}</span>
+          <p class="glass-modal-text" data-role="shield-status"></p>
+          <p class="glass-modal-meta" data-role="shield-synced"></p>
+          <button type="button" class="settings-action" data-role="sync-shield">${t('settings.syncShield')}</button>
+          <p class="glass-modal-text settings-disclaimer">${t('settings.disclaimer')}</p>
+        </div>
+
+        <div class="settings-section">
+          <span class="settings-section-title">${t('settings.legalSection')}</span>
+          <p class="glass-modal-text">${t('settings.licenseText')}</p>
+          <p class="glass-modal-text">${t('settings.creditsText')}</p>
+          <a class="settings-credits-link" href="https://github.com/iptv-org/database" target="_blank" rel="noopener noreferrer">${t('settings.creditsLink')}</a>
+        </div>
+
+        ${hasAndroidTvBridge() ? `
+        <div class="settings-section">
+          <label class="settings-toggle-row">
+            <span>${t('settings.advanced')}</span>
+            <input type="checkbox" class="settings-switch" data-role="advanced" ${advancedOpen ? 'checked' : ''} />
+          </label>
+          <p class="glass-modal-text">${t('settings.advancedHint')}</p>
+          <div class="android-panel" data-role="android-panel" ${advancedOpen ? '' : 'hidden'}>
+            <div class="android-section-grid">
+              ${ANDROID_SECTIONS.map((section) => {
+                const label = section === 'tv'
+                  ? t('settings.androidSettings')
+                  : section === 'remote'
+                    ? t('remote.remoteTab')
+                    : t(`android.${section}`);
+                return `<button type="button" class="android-section-button ${section === androidSection ? 'active' : ''}" data-android-section="${section}">${label}</button>`;
+              }).join('')}
+            </div>
+            <div class="android-detail" data-role="android-detail"></div>
+          </div>
+        </div>
+        ` : ''}
+      </section>
+    `;
+  };
+
+  const render = (): void => {
+    if (destroyed) return;
+    overlay.innerHTML = template();
+    const pseudonymElement = overlay.querySelector<HTMLElement>('[data-role="tv-pseudonym"]');
+    if (pseudonymElement) pseudonymElement.textContent = props.getPseudonym() || t('profile.notSet');
+    bind();
+    updatePairing();
+    updateShield();
+    renderAndroidDetail();
+  };
+
+  const bind = (): void => {
+    overlay.querySelector('[data-role="close"]')?.addEventListener('click', props.onClose);
+    overlay.querySelectorAll<HTMLButtonElement>('[data-locale]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const locale = button.dataset.locale as Locale | undefined;
+        if (!locale) return;
+        props.onPreferencesChange({ locale });
+        render();
+      });
+    });
+    overlay.querySelector<HTMLSelectElement>('[data-role="region"]')?.addEventListener('change', (event) => {
+      const select = event.currentTarget as HTMLSelectElement;
+      props.onPreferencesChange({ region: select.value });
+      render();
+    });
+    overlay.querySelector<HTMLSelectElement>('[data-role="text-scale"]')?.addEventListener('change', (event) => {
+      const select = event.currentTarget as HTMLSelectElement;
+      props.onPreferencesChange({ textScale: select.value as TvPreferencesPatch['textScale'] });
+      render();
+    });
+    overlay.querySelector<HTMLSelectElement>('[data-role="wallpaper-index"]')?.addEventListener('change', (event) => {
+      const select = event.currentTarget as HTMLSelectElement;
+      props.onPreferencesChange({ wallpaperIndex: Number(select.value) });
+      render();
+    });
+    overlay.querySelector<HTMLSelectElement>('[data-role="wallpaper-interval"]')?.addEventListener('change', (event) => {
+      const select = event.currentTarget as HTMLSelectElement;
+      props.onPreferencesChange({ wallpaperIntervalMinutes: Number(select.value) });
+      render();
+    });
+    overlay.querySelector('[data-role="screensaver"]')?.addEventListener('click', () => {
+      props.onClose();
+      props.onOpenScreensaver();
+    });
+    overlay.querySelector('[data-role="sync-shield"]')?.addEventListener('click', props.onSynchronizeShield);
+    overlay.querySelector<HTMLInputElement>('[data-role="advanced"]')?.addEventListener('change', (event) => {
+      advancedOpen = (event.currentTarget as HTMLInputElement).checked;
+      render();
+    });
+    overlay.querySelectorAll<HTMLButtonElement>('[data-android-section]').forEach((button) => {
+      button.addEventListener('click', () => {
+        androidSection = button.dataset.androidSection as AndroidSection;
+        androidNotice = '';
+        overlay.querySelectorAll('[data-android-section]').forEach((item) => item.classList.remove('active'));
+        button.classList.add('active');
+        renderAndroidDetail();
+      });
+    });
+    overlay.querySelector('[data-role="stop-pairing"]')?.addEventListener('click', props.onStopPairing);
+    overlay.querySelector('[data-role="copy-link"]')?.addEventListener('click', () => {
+      if (!navigator.clipboard) return;
+      void navigator.clipboard.writeText(pairingUrl).then(() => {
+        const button = overlay.querySelector<HTMLButtonElement>('[data-role="copy-link"]');
+        if (button) button.textContent = t('pairing.copied');
+      });
+    });
+  };
+
+  const updatePairing = (): void => {
+    if (destroyed) return;
+    const status = overlay.querySelector<HTMLElement>('[data-role="pairing-status"]');
+    if (status) {
+      status.textContent = t(`pairing.status.${pairingStatus}`);
+      status.dataset.status = pairingStatus;
+    }
+    const qr = overlay.querySelector<HTMLElement>('[data-role="pairing-qr"]');
+    if (qr && qrDataUrl) {
+      qr.innerHTML = `<img src="${qrDataUrl}" alt="${t('pairing.title')}" width="260" height="260" />`;
+    }
+  };
+
+  const updateShield = (): void => {
+    if (destroyed) return;
+    shieldStatus = props.getShieldStatus();
+    const status = overlay.querySelector<HTMLElement>('[data-role="shield-status"]');
+    if (status) {
+      status.textContent = t(`shield.status.${shieldStatus.status}`);
+      status.dataset.status = shieldStatus.status;
+    }
+    const synced = overlay.querySelector<HTMLElement>('[data-role="shield-synced"]');
+    if (synced) {
+      synced.textContent = shieldStatus.lastSyncedAt
+        ? `${t('shield.lastSynced')}: ${new Date(shieldStatus.lastSyncedAt).toLocaleString(getLocale())}`
+        : t('shield.neverSynced');
+    }
+  };
+
+  const renderAndroidDetail = (): void => {
+    const detail = overlay.querySelector<HTMLElement>('[data-role="android-detail"]');
+    if (!detail) return;
+    const label = androidSection === 'tv'
+      ? t('settings.androidSettings')
+      : androidSection === 'remote'
+        ? t('remote.remoteTab')
+        : t(`android.${androidSection}`);
+    const nativeAvailable = Boolean(
+      window.AndroidLauncher?.launchSystemSettings || window.AndroidLauncher?.launchApp
+    );
+    detail.innerHTML = `
+      <h3>${label}</h3>
+      <p class="glass-modal-text">${t('android.nativeHint')}</p>
+      ${androidFallbackHtml(androidSection, pairingStatus)}
+      ${nativeAvailable ? `<button type="button" class="settings-action" data-role="native-open">${t('settings.nativeOpen')}</button>` : ''}
+      ${androidNotice ? `<p class="android-notice">${androidNotice}</p>` : ''}
+    `;
+    bindAndroidFallback(detail, androidSection, renderAndroidDetail, props.onRemoteCommand);
+    detail.querySelector('[data-role="native-open"]')?.addEventListener('click', () => {
+      const opened = openNativeAndroidSettings(androidSection);
+      androidNotice = opened ? t('android.nativeOpened') : t('android.nativeUnavailable');
+      renderAndroidDetail();
+    });
+  };
+
+  const onNavigationKey = (event: KeyboardEvent): void => {
+    if (destroyed) return;
+    const active = document.activeElement as HTMLElement | null;
+    if (active && (active.tagName === 'SELECT' || active.tagName === 'INPUT')) return;
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    const focusable = Array.from(
+      overlay.querySelectorAll<HTMLElement>('button, select, input, [tabindex="0"]')
+    ).filter((element) => {
+      return !element.closest('[hidden]') && !(element as HTMLButtonElement).disabled && element.tabIndex >= 0;
+    });
+    if (focusable.length === 0) return;
+    event.preventDefault();
+    const activeIndex = focusable.indexOf(active as HTMLElement);
+    const offset = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1;
+    const nextIndex = activeIndex < 0
+      ? offset > 0 ? 0 : focusable.length - 1
+      : Math.max(0, Math.min(focusable.length - 1, activeIndex + offset));
+    const next = focusable[nextIndex];
+    focusElement(next);
+    scrollElementIntoView(next, false);
+  };
+
+  overlay.addEventListener('click', (event) => {
+    if (event.target === overlay) props.onClose();
+  });
+  window.addEventListener('keydown', onNavigationKey);
+
+  const unsubscribe = props.pairing.subscribe((status) => {
+    pairingStatus = status;
+    updatePairing();
+  });
+  const unsubscribeShield = subscribeToStreamGuard((status) => {
+    shieldStatus = status;
+    updateShield();
+  });
+
+  void toDataURL(pairingUrl, {
+    width: 260,
+    margin: 2,
+    errorCorrectionLevel: 'M',
+    color: { dark: '#05070c', light: '#ffffff' }
+  })
+    .then((dataUrl) => {
+      qrDataUrl = dataUrl;
+      updatePairing();
+    })
+    .catch(() => {
+      qrDataUrl = '';
+      updatePairing();
+    });
+  void props.pairing.start();
+
+  render();
+  focusElement(overlay.querySelector<HTMLElement>('[data-role="close"]'));
+  return {
+    destroy: () => {
+      destroyed = true;
+      window.removeEventListener('keydown', onNavigationKey);
+      unsubscribe();
+      unsubscribeShield();
+      overlay.remove();
+    },
+    refresh: render
+  };
+}

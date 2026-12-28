@@ -1,37 +1,72 @@
 import './styles/tokens.css';
 import './styles/tv.css';
-import { getLocale, setLocale, type Locale } from './i18n';
-import { getCandidateChannelsByRegion, type LiveChannel } from './core/iptvApi';
-import { buildMegaCatalog, type CatalogRow } from './core/catalogBuilder';
-import { getInstalledOrWebApps, launchApp, type LauncherApp } from './core/appProvider';
+import './styles/enhancements.css';
+import { openSettingsPanel, type SettingsPanelHandle } from './components/settings/SettingsPanel';
+import { getLocale, setLocale } from './i18n';
+import {
+  getCandidateChannelsByRegion,
+  type LiveChannel,
+  type RegionHint
+} from './core/iptvApi';
+import { detectSmartRegion, type SmartRegion } from './core/geolocation';
+import { buildMegaCatalog, type CatalogCategoryId, type CatalogRow } from './core/catalogBuilder';
+import { getProgrammeSchedule, type Programme } from './core/epg';
+import {
+  getInstalledNativeApps,
+  getWebTvShortcuts,
+  launchApp,
+  launchWebShortcut,
+  type LauncherApp
+} from './core/appProvider';
 import { verifyActiveChannels } from './core/streamChecker';
-import { loadSavedLocale, loadSavedRegion, saveLocale, saveRegion } from './core/storage';
+import {
+  applyPreferencesToDocument,
+  loadPreferences,
+  mergePreferences,
+  savePreferences,
+  type TvPreferencesPatch
+} from './core/preferences';
+import { saveFavorites, saveLocale, saveRegion } from './core/storage';
 import { attachDpad } from './core/dpad';
 import { renderHeader } from './ui/Header';
-import { renderChannelRibbon, type FeedStatus } from './ui/ChannelRibbon';
+import { focusChannelRibbon, renderChannelRibbon, type FeedStatus } from './ui/ChannelRibbon';
 import { openLibraryModal, type DockItem, type LibraryModalHandle } from './ui/LibraryModal';
 import { openPlayerOverlay, type PlayerOverlayHandle } from './ui/PlayerOverlay';
-import { openPairingModal, type PairingModalHandle } from './ui/PairingModal';
-import { openSettingsModal, type SettingsModalHandle } from './ui/SettingsModal';
+import { openScreensaver, type ScreensaverHandle } from './ui/Screensaver';
+import { focusEpgStrip, renderEpgStrip } from './ui/EpgStrip';
+import { openStreamLockScreen, type StreamLockHandle } from './ui/StreamLockScreen';
 import { playHlsStream, type PlayerController } from './player/hlsPlayer';
-
-const savedLocale = loadSavedLocale();
-if (savedLocale) {
-  setLocale(savedLocale);
-}
-
 import { WALLPAPERS } from './config/wallpapers';
+import { registerServiceWorker } from './pwa/registerServiceWorker';
+import { handleTvSyncMessage } from './sync/TvCommandHandler';
+import { isLiveChannel, type RemoteCommand, type SyncMessage } from './sync/protocol';
+import { TvPairingController } from './sync/TvPairingController';
+import { loadTvSyncState, saveTvSyncState, type TvSyncState } from './sync/state';
+import {
+  getStreamRejection,
+  getStreamGuardStatus,
+  startStreamGuard,
+  subscribeToStreamGuard,
+  synchronizeBlocklist,
+  streamGuard,
+  type StreamRejection
+} from './streams/streamGuard';
+
+const initialTvState = loadTvSyncState();
+let preferences = initialTvState?.settings ?? loadPreferences();
+setLocale(preferences.locale);
+applyPreferencesToDocument(preferences);
 
 const root = document.getElementById('app');
-if (!root) {
-  throw new Error('Missing #app root element');
-}
+if (!root) throw new Error('Missing #app root element');
 
 root.innerHTML = `
   <main class="tv-shell">
     <div class="ambient-backdrop" id="ambient-backdrop" aria-hidden="true"></div>
+    <div class="tv-readability-shade" aria-hidden="true"></div>
     <video class="live-backdrop-video" id="live-backdrop-video" muted playsinline aria-hidden="true"></video>
     <div id="header-slot"></div>
+    <div id="epg-slot" class="home-epg-slot" aria-live="polite"></div>
     <div id="ribbon-slot"></div>
   </main>
 `;
@@ -39,10 +74,13 @@ root.innerHTML = `
 const backdrop = document.getElementById('ambient-backdrop')!;
 const liveBackdropVideo = document.getElementById('live-backdrop-video') as HTMLVideoElement;
 const headerSlot = document.getElementById('header-slot')!;
+const epgSlot = document.getElementById('epg-slot')!;
 const ribbonSlot = document.getElementById('ribbon-slot')!;
 
-let wallpaperIndex = 0;
-let activeRegion = loadSavedRegion();
+let activeRegion = preferences.region;
+let catalogRegion = preferences.region;
+let regionHint: RegionHint | undefined;
+let smartRegion: SmartRegion | null = null;
 let apps: LauncherApp[] = [];
 let channels: LiveChannel[] = [];
 let focusedIndex = 0;
@@ -50,11 +88,25 @@ let status: FeedStatus = 'loading';
 let activeAbort: AbortController | null = null;
 let playerHandle: PlayerOverlayHandle | null = null;
 let libraryHandle: LibraryModalHandle | null = null;
-let pairingHandle: PairingModalHandle | null = null;
-let settingsHandle: SettingsModalHandle | null = null;
+let settingsHandle: SettingsPanelHandle | null = null;
+let screensaverHandle: ScreensaverHandle | null = null;
+let tvPairing: TvPairingController | null = null;
 let previewController: PlayerController | null = null;
 let previewChannelId: string | null = null;
 let previewTimer: number | null = null;
+let previewLockHandle: StreamLockHandle | null = null;
+let wallpaperTimer: number | null = null;
+let tvPseudonym = initialTvState?.pseudonym ?? '';
+let homeFocus: 'ribbon' | 'epg' = 'ribbon';
+let epgChannelId: string | null = null;
+let epgRequest = 0;
+let epgLoading = false;
+let epgLoaded = false;
+let epgProgrammes: Programme[] = [];
+
+function hasPlaybackLock(): boolean {
+  return Boolean(playerHandle?.isLocked() || previewLockHandle);
+}
 
 function clearLiveBackdrop(): void {
   if (previewTimer) {
@@ -67,8 +119,28 @@ function clearLiveBackdrop(): void {
   liveBackdropVideo.classList.remove('visible');
 }
 
+function showPreviewLock(rejection: StreamRejection): void {
+  if (previewLockHandle) return;
+  clearLiveBackdrop();
+  previewLockHandle = openStreamLockScreen(rejection, () => {
+    previewLockHandle?.destroy();
+    previewLockHandle = null;
+    focusedIndex = 0;
+    render();
+  });
+}
+
 function updateLiveBackdrop(item: DockItem | undefined): void {
-  if (playerHandle || libraryHandle || !item || item.kind !== 'channel') {
+  if (
+    playerHandle ||
+    libraryHandle ||
+    settingsHandle ||
+    screensaverHandle ||
+    previewLockHandle ||
+    homeFocus === 'epg' ||
+    !item ||
+    item.kind !== 'channel'
+  ) {
     clearLiveBackdrop();
     return;
   }
@@ -76,38 +148,146 @@ function updateLiveBackdrop(item: DockItem | undefined): void {
 
   clearLiveBackdrop();
   previewChannelId = item.data.id;
-  // Short debounce prevents flickering while rapidly scrolling across dock tiles.
   previewTimer = window.setTimeout(() => {
-    previewController = playHlsStream(liveBackdropVideo, item.data.streamUrl, {
-      onReady: () => {
-        liveBackdropVideo.classList.add('visible');
+    previewController = playHlsStream(
+      liveBackdropVideo,
+      item.data.streamUrl,
+      {
+        onReady: () => liveBackdropVideo.classList.add('visible'),
+        onError: () => liveBackdropVideo.classList.remove('visible'),
+        onReject: showPreviewLock
       },
-      onError: () => {
-        liveBackdropVideo.classList.remove('visible');
-      }
-    });
+      item.data
+    );
   }, 450);
 }
 
+/**
+ * IPTV is the primary catalog. Native apps require a bridge, while web/TV
+ * shortcuts are local metadata and remain available without pairing or Android.
+ */
 function getDockItems(): DockItem[] {
   return [
+    ...channels.map((data): DockItem => ({ kind: 'channel', data })),
     ...apps.map((data): DockItem => ({ kind: 'app', data })),
-    ...channels.map((data): DockItem => ({ kind: 'channel', data }))
+    ...getWebTvShortcuts(catalogRegion).map((data): DockItem => ({ kind: 'web', data }))
   ];
 }
 
-function applyWallpaper(): void {
-  backdrop.style.backgroundImage = `url('${WALLPAPERS[wallpaperIndex].url}')`;
+function hasApplicationContent(): boolean {
+  return apps.length > 0 || getWebTvShortcuts(catalogRegion).length > 0;
 }
 
-function nextWallpaper(): void {
-  wallpaperIndex = (wallpaperIndex + 1) % WALLPAPERS.length;
+function updateRibbonFocus(index: number): void {
+  const items = getDockItems();
+  if (index < 0 || index >= items.length) return;
+  focusedIndex = index;
+  focusChannelRibbon(ribbonSlot, index);
+  updateLiveBackdrop(items[index]);
+  void updateHomeEpg(items[index]);
+}
+
+function bindEpgHandlers(): void {
+  epgSlot.querySelector('[data-role="epg-open"]')?.addEventListener('click', () => {
+    homeFocus = 'ribbon';
+    openLibrary();
+  });
+  epgSlot.querySelector('[data-role="epg-card"]')?.addEventListener('focus', () => {
+    homeFocus = 'epg';
+    clearLiveBackdrop();
+  });
+}
+
+async function updateHomeEpg(item: DockItem | undefined): Promise<void> {
+  const channel = item?.kind === 'channel' ? item.data : undefined;
+  const nextId = channel?.id ?? null;
+  if (nextId !== epgChannelId) {
+    epgChannelId = nextId;
+    epgRequest += 1;
+    epgProgrammes = [];
+    epgLoaded = false;
+    epgLoading = false;
+  }
+  const shouldLoad = Boolean(channel && !epgLoaded && !epgLoading);
+  renderEpgStrip(epgSlot, channel, epgProgrammes, homeFocus === 'epg', Boolean(channel && !epgLoaded));
+  bindEpgHandlers();
+  if (!shouldLoad || !channel) return;
+  epgLoading = true;
+  const request = epgRequest;
+  try {
+    const programmes = await getProgrammeSchedule(channel);
+    if (request !== epgRequest) return;
+    epgProgrammes = programmes;
+    epgLoaded = true;
+  } catch {
+    if (request !== epgRequest) return;
+    epgProgrammes = [];
+    epgLoaded = true;
+  } finally {
+    if (request === epgRequest) {
+      epgLoading = false;
+      renderEpgStrip(epgSlot, channel, epgProgrammes, homeFocus === 'epg', false);
+      bindEpgHandlers();
+    }
+  }
+}
+
+function applyWallpaper(): void {
+  backdrop.style.backgroundImage = `url('${WALLPAPERS[preferences.wallpaperIndex].url}')`;
+}
+
+function restartWallpaperTimer(): void {
+  if (wallpaperTimer !== null) window.clearInterval(wallpaperTimer);
+  wallpaperTimer = null;
+  const minutes = preferences.wallpaperIntervalMinutes;
+  if (minutes > 0) {
+    wallpaperTimer = window.setInterval(() => {
+      changePreferences({
+        wallpaperIndex: (preferences.wallpaperIndex + 1) % WALLPAPERS.length
+      });
+    }, minutes * 60 * 1000);
+  }
+}
+
+function changePreferences(patch: TvPreferencesPatch): void {
+  const previousRegion = preferences.region;
+  const previousLocale = preferences.locale;
+  if (patch.region !== undefined) {
+    regionHint = undefined;
+    smartRegion = null;
+  }
+  const next = mergePreferences(preferences, patch);
+  preferences = next;
+  activeRegion = next.region;
+  if (patch.region !== undefined) catalogRegion = next.region;
+  setLocale(next.locale);
+  saveLocale(next.locale);
+  saveRegion(next.region);
+  savePreferences(next);
+  applyPreferencesToDocument(next);
   applyWallpaper();
+  restartWallpaperTimer();
+
+  if (tvPairing) {
+    tvPairing.setLocalState({ settings: next });
+  } else {
+    const current = loadTvSyncState();
+    saveTvSyncState({
+      channels,
+      pseudonym: tvPseudonym,
+      settings: next,
+      updatedAt: Math.max(Date.now(), (current?.updatedAt ?? 0) + 1)
+    });
+  }
   render();
+  settingsHandle?.refresh();
+  if (previousRegion !== next.region || previousLocale !== next.locale) {
+    void loadRegionContent(regionHint?.country ?? next.region);
+  }
 }
 
 applyWallpaper();
-window.setInterval(nextWallpaper, 5 * 60 * 1000);
+restartWallpaperTimer();
 
 window.setInterval(() => {
   const clockEl = document.querySelector<HTMLElement>('[data-role="clock"]');
@@ -128,78 +308,40 @@ window.setInterval(() => {
 
 function render(): void {
   const items = getDockItems();
-  if (focusedIndex >= items.length && items.length > 0) {
-    focusedIndex = items.length - 1;
-  }
+  if (items.length === 0) focusedIndex = 0;
+  if (focusedIndex >= items.length) focusedIndex = Math.max(0, items.length - 1);
 
   renderHeader(headerSlot, {
-    wallpaperCaption: WALLPAPERS[wallpaperIndex].caption,
-    onLocaleChange: (locale: Locale) => {
-      setLocale(locale);
-      saveLocale(locale);
-      void loadRegionContent(activeRegion);
-    },
-    onOpenPairing: () => {
-      if (pairingHandle) return;
-      clearLiveBackdrop();
-      pairingHandle = openPairingModal(() => {
-        pairingHandle?.destroy();
-        pairingHandle = null;
-      });
-    },
-    onOpenSettings: () => {
-      if (settingsHandle) return;
-      clearLiveBackdrop();
-      settingsHandle = openSettingsModal({
-        activeRegion,
-        onRegionChange: (code) => {
-          activeRegion = code;
-          saveRegion(code);
-          void loadRegionContent(code);
-        },
-        onLocaleChange: (locale: Locale) => {
-          setLocale(locale);
-          saveLocale(locale);
-          void loadRegionContent(activeRegion);
-        },
-        onOpenPairing: () => {
-          pairingHandle = openPairingModal(() => {
-            pairingHandle?.destroy();
-            pairingHandle = null;
-          });
-        },
-        onNextWallpaper: nextWallpaper,
-        onOpenScreensaver: () => {
-          // Placeholder for full-screen clock screensaver mode.
-        },
-        onClose: () => {
-          settingsHandle?.destroy();
-          settingsHandle = null;
-        }
-      });
-    }
+    wallpaperCaption: WALLPAPERS[preferences.wallpaperIndex].caption,
+    onOpenSettings: openSettings
   });
+  epgSlot.dataset.region = smartRegion?.source ?? 'user';
+  epgSlot.dataset.vpn = String(smartRegion?.vpnDetected ?? false);
 
   renderChannelRibbon(ribbonSlot, {
     items,
     focusedIndex,
     status,
     onFocusIndex: (idx) => {
-      if (idx !== focusedIndex) {
-        focusedIndex = idx;
-        render();
-      }
+      if (idx !== focusedIndex) updateRibbonFocus(idx);
     },
     onSelect: activateItem,
-    onRetry: () => void loadRegionContent(activeRegion)
+    onRetry: () => void loadRegionContent(catalogRegion)
   });
 
   updateLiveBackdrop(items[focusedIndex]);
+  void updateHomeEpg(items[focusedIndex]);
 }
 
 function activateItem(item: DockItem): void {
+  if (hasPlaybackLock()) return;
+  homeFocus = 'ribbon';
   if (item.kind === 'app') {
     launchApp(item.data);
+    return;
+  }
+  if (item.kind === 'web') {
+    launchWebShortcut(item.data);
     return;
   }
   if (playerHandle) return;
@@ -208,113 +350,474 @@ function activateItem(item: DockItem): void {
 }
 
 function closePlayer(): void {
-  if (!playerHandle) return;
+  if (!playerHandle || playerHandle.isLocked()) return;
   playerHandle.destroy();
   playerHandle = null;
+  render();
 }
 
-function openLibrary(): void {
-  if (libraryHandle || playerHandle) return;
+function openLibrary(
+  initialQuery = '',
+  initialFilter: 'all' | CatalogCategoryId = 'all'
+): void {
+  if (hasPlaybackLock() || libraryHandle || playerHandle || settingsHandle || screensaverHandle) return;
   const fallbackRows: CatalogRow[] = [
+    ...(channels.length > 0
+      ? [{ id: 'general' as const, titleKey: 'library.categories.general', items: channels.map((data) => ({ kind: 'channel' as const, data })) }]
+      : []),
     ...(apps.length > 0
       ? [{ id: 'apps' as const, titleKey: 'library.categories.apps', items: apps.map((data) => ({ kind: 'app' as const, data })) }]
       : []),
-    ...(channels.length > 0
-      ? [{ id: 'general' as const, titleKey: 'library.categories.general', items: channels.map((data) => ({ kind: 'channel' as const, data })) }]
-      : [])
+    ...(() => {
+      const shortcuts = getWebTvShortcuts(catalogRegion);
+      return shortcuts.length > 0
+        ? [{ id: 'shortcuts' as const, titleKey: 'library.categories.shortcuts', items: shortcuts.map((data) => ({ kind: 'web' as const, data })) }]
+        : [];
+    })()
   ];
-  const rowsPromise = buildMegaCatalog(apps, activeRegion, getLocale(), 30);
-  libraryHandle = openLibraryModal(rowsPromise, fallbackRows, activateItem, closeLibrary);
+  const rowsPromise = buildMegaCatalog(apps, catalogRegion, getLocale(), 30, getWebTvShortcuts(catalogRegion));
+  libraryHandle = openLibraryModal(
+    rowsPromise,
+    fallbackRows,
+    activateItem,
+    closeLibrary,
+    initialQuery,
+    initialFilter
+  );
 }
 
 function closeLibrary(): void {
   if (!libraryHandle) return;
   libraryHandle.destroy();
   libraryHandle = null;
+  homeFocus = 'ribbon';
+  render();
 }
 
-async function loadRegionContent(regionCode: string): Promise<void> {
+function searchFromRemote(query: string): void {
+  if (hasPlaybackLock()) return;
+  closePlayer();
+  closeLibrary();
+  if (settingsHandle) {
+    settingsHandle.destroy();
+    settingsHandle = null;
+  }
+  if (screensaverHandle) {
+    screensaverHandle.destroy();
+    screensaverHandle = null;
+  }
+  openLibrary(query);
+}
+
+function ensureTvPairing(): TvPairingController {
+  if (!tvPairing) {
+    const storedState = loadTvSyncState();
+    tvPairing = new TvPairingController({
+      initialState: storedState
+        ? { ...storedState, settings: storedState.settings ?? preferences }
+        : {
+            channels,
+            pseudonym: tvPseudonym,
+            settings: preferences,
+            updatedAt: 0
+          },
+      onMessage: handleRemoteMessage,
+      onState: applyTvSyncState
+    });
+    void tvPairing.start();
+  }
+  return tvPairing;
+}
+
+function updateLocalCatalog(nextChannels: LiveChannel[], persist: boolean): void {
+  if (tvPairing) {
+    tvPairing.setLocalState({ channels: nextChannels }, persist);
+    return;
+  }
+  if (!persist) return;
+  const current = loadTvSyncState();
+  saveTvSyncState({
+    channels: nextChannels,
+    pseudonym: tvPseudonym,
+    settings: preferences,
+    updatedAt: Math.max(Date.now(), (current?.updatedAt ?? 0) + 1)
+  });
+}
+
+function openSettings(): void {
+  if (hasPlaybackLock() || settingsHandle || playerHandle || libraryHandle || screensaverHandle) return;
+  clearLiveBackdrop();
+  const pairing = ensureTvPairing();
+  settingsHandle = openSettingsPanel({
+    getPreferences: () => preferences,
+    pairing,
+    getPseudonym: () => tvPseudonym,
+    getShieldStatus: getStreamGuardStatus,
+    onPreferencesChange: changePreferences,
+    onSynchronizeShield: () => {
+      void synchronizeBlocklist();
+      settingsHandle?.refresh();
+    },
+    onOpenScreensaver: () => {
+      screensaverHandle = openScreensaver(() => {
+        screensaverHandle?.destroy();
+        screensaverHandle = null;
+        render();
+      });
+    },
+    onStopPairing: () => {
+      tvPairing?.close();
+      tvPairing = null;
+      settingsHandle?.destroy();
+      settingsHandle = null;
+      render();
+    },
+    onRemoteCommand: (command: RemoteCommand, value?: string) => {
+      const keepsSettingsOpen = ['back', 'home', 'search', 'volume_up', 'volume_down', 'mute'].includes(command);
+      if (!keepsSettingsOpen && settingsHandle) {
+        settingsHandle.destroy();
+        settingsHandle = null;
+      }
+      handleRemoteMessage({
+        type: 'command',
+        command,
+        ...(value === undefined ? {} : { value })
+      });
+      if (command === 'volume_up' || command === 'volume_down' || command === 'mute') {
+        settingsHandle?.refresh();
+      }
+    },
+    onClose: () => {
+      settingsHandle?.destroy();
+      settingsHandle = null;
+      render();
+    }
+  });
+}
+
+function handleRemoteMessage(message: SyncMessage): void {
+  handleTvSyncMessage(message, {
+    onNavigate: navigateFromRemote,
+    onSelect: selectFocusedItem,
+    onBack: closeTopOverlay,
+    onHome: goHome,
+    onSearch: searchFromRemote,
+    onPlay: playChannelFromRemote,
+    onVolume: adjustVolume,
+    onMute: toggleMute
+  });
+}
+
+function playChannelFromRemote(channel: LiveChannel): void {
+  if (hasPlaybackLock()) return;
+  closePlayer();
+  closeLibrary();
+  if (settingsHandle) {
+    settingsHandle.destroy();
+    settingsHandle = null;
+  }
+  if (screensaverHandle) {
+    screensaverHandle.destroy();
+    screensaverHandle = null;
+  }
+  const target = channels.find((item) => item.id === channel.id) ?? channel;
+  const rejection = getStreamRejection(target.streamUrl, target);
+  if (rejection) {
+    showPreviewLock(rejection);
+    return;
+  }
+  if (!channels.some((item) => item.id === target.id)) {
+    channels = [target, ...channels].slice(0, 100);
+  }
+  status = 'ready';
+  activateItem({ kind: 'channel', data: target });
+  render();
+}
+
+function navigateFromRemote(direction: 'left' | 'right' | 'up' | 'down'): void {
+  if (hasPlaybackLock() || playerHandle || settingsHandle || screensaverHandle) return;
+  if (libraryHandle) {
+    libraryHandle.navigate(direction);
+    return;
+  }
+  const applicationFilter = (): 'apps' | 'shortcuts' | 'all' =>
+    apps.length > 0 ? 'apps' : getWebTvShortcuts(catalogRegion).length > 0 ? 'shortcuts' : 'all';
+  if (homeFocus === 'epg') {
+    if (direction === 'down' || direction === 'right') {
+      homeFocus = 'ribbon';
+      openLibrary('', applicationFilter());
+      return;
+    }
+    homeFocus = 'ribbon';
+    updateRibbonFocus(focusedIndex);
+    return;
+  }
+  const count = getDockItems().length;
+  if (direction === 'down') {
+    const selected = getDockItems()[focusedIndex];
+    if (selected?.kind === 'channel') {
+      homeFocus = 'epg';
+      renderEpgStrip(epgSlot, selected.data, epgProgrammes, true, !epgLoaded);
+      focusEpgStrip(epgSlot);
+      clearLiveBackdrop();
+      return;
+    }
+    openLibrary('', applicationFilter());
+    return;
+  }
+  if (direction === 'up') {
+    homeFocus = 'ribbon';
+    updateRibbonFocus(focusedIndex);
+    return;
+  }
+  if (count === 0) return;
+  const offset = direction === 'right' ? 1 : -1;
+  const nextIndex = Math.max(0, Math.min(count - 1, focusedIndex + offset));
+  if (nextIndex !== focusedIndex) updateRibbonFocus(nextIndex);
+}
+
+function selectFocusedItem(): void {
+  if (hasPlaybackLock()) return;
+  if (homeFocus === 'epg' && !libraryHandle) {
+    openLibrary();
+    return;
+  }
+  if (libraryHandle) {
+    libraryHandle.select();
+    return;
+  }
+  if (playerHandle || settingsHandle || screensaverHandle) return;
+  const selected = getDockItems()[focusedIndex];
+  if (selected) activateItem(selected);
+}
+
+function closeTopOverlay(): void {
+  if (hasPlaybackLock()) return;
+  if (screensaverHandle) {
+    screensaverHandle.destroy();
+    screensaverHandle = null;
+  } else if (playerHandle) {
+    closePlayer();
+  } else if (libraryHandle) {
+    closeLibrary();
+  } else if (settingsHandle) {
+    settingsHandle.destroy();
+    settingsHandle = null;
+  }
+  render();
+}
+
+function goHome(): void {
+  if (hasPlaybackLock()) return;
+  if (screensaverHandle) {
+    screensaverHandle.destroy();
+    screensaverHandle = null;
+  }
+  closePlayer();
+  closeLibrary();
+  if (settingsHandle) {
+    settingsHandle.destroy();
+    settingsHandle = null;
+  }
+  focusedIndex = 0;
+  homeFocus = 'ribbon';
+  render();
+}
+
+function applyTvSyncState(state: TvSyncState): void {
+  const previousRegion = preferences.region;
+  const previousLocale = preferences.locale;
+  if (state.settings) {
+    preferences = mergePreferences(preferences, state.settings);
+    activeRegion = preferences.region;
+    if (previousRegion !== preferences.region) {
+      catalogRegion = preferences.region;
+      regionHint = undefined;
+      smartRegion = null;
+    }
+    setLocale(preferences.locale);
+    saveLocale(preferences.locale);
+    saveRegion(preferences.region);
+    savePreferences(preferences);
+    applyPreferencesToDocument(preferences);
+    applyWallpaper();
+    restartWallpaperTimer();
+  }
+
+  const nextChannels = state.channels
+    .filter(isLiveChannel)
+    .filter((channel) => !getStreamRejection(channel.streamUrl, channel))
+    .slice(0, 100);
+  const catalogChanged =
+    nextChannels.length !== channels.length ||
+    nextChannels.some((channel, index) => {
+      const current = channels[index];
+      return !current || current.id !== channel.id || current.streamUrl !== channel.streamUrl;
+    });
+  const regionChanged = previousRegion !== preferences.region;
+  tvPseudonym = state.pseudonym;
+
+  // A settings-only state update must not cancel an in-flight catalog verification.
+  if (!catalogChanged && !regionChanged && (status === 'loading' || status === 'verifying')) {
+    settingsHandle?.refresh();
+    return;
+  }
+  if (catalogChanged || regionChanged) activeAbort?.abort();
+  channels = nextChannels;
+  saveFavorites(channels.map((channel) => channel.id));
+  if (catalogChanged || regionChanged) focusedIndex = 0;
+  status = channels.length > 0 || hasApplicationContent() ? 'ready' : 'empty';
+  render();
+  settingsHandle?.refresh();
+  if (regionChanged) void loadRegionContent(preferences.region);
+  else if (previousLocale !== preferences.locale) void loadRegionContent(catalogRegion);
+}
+
+function adjustVolume(delta: number): void {
+  const video = document.querySelector<HTMLVideoElement>('.player-video') ?? liveBackdropVideo;
+  video.volume = Math.max(0, Math.min(1, video.volume + delta));
+}
+
+function toggleMute(): void {
+  const video = document.querySelector<HTMLVideoElement>('.player-video') ?? liveBackdropVideo;
+  video.muted = !video.muted;
+}
+
+async function applySmartRegion(): Promise<void> {
+  const requestedRegion = preferences.region;
+  const requestedLocale = preferences.locale;
+  const detected = await detectSmartRegion(requestedRegion, requestedLocale);
+  if (preferences.region !== requestedRegion || preferences.locale !== requestedLocale) return;
+  smartRegion = detected;
+  if (detected.source !== 'ip' || !detected.location) {
+    regionHint = undefined;
+    const shouldRestorePreference = catalogRegion !== requestedRegion;
+    catalogRegion = requestedRegion;
+    if (shouldRestorePreference) {
+      await loadRegionContent(requestedRegion);
+    } else {
+      render();
+    }
+    return;
+  }
+  regionHint = {
+    country: detected.location.country,
+    subdivision: detected.location.subdivision,
+    city: detected.location.city,
+    timezone: detected.location.timezone
+  };
+  // A coherent travel result can change the catalog country without changing
+  // the user's saved language or explicit region preference.
+  await loadRegionContent(detected.region);
+}
+
+async function loadRegionContent(regionCode: string, restoreSavedState = false): Promise<void> {
   activeAbort?.abort();
+  catalogRegion = regionCode;
   const abort = new AbortController();
   activeAbort = abort;
 
-  apps = getInstalledOrWebApps(regionCode);
+  apps = getInstalledNativeApps();
+  const savedState = restoreSavedState ? loadTvSyncState() : null;
+  if (savedState) {
+    if (savedState.settings) {
+      preferences = mergePreferences(preferences, savedState.settings);
+      activeRegion = preferences.region;
+      setLocale(preferences.locale);
+      saveLocale(preferences.locale);
+      saveRegion(preferences.region);
+      savePreferences(preferences);
+      applyPreferencesToDocument(preferences);
+      applyWallpaper();
+      restartWallpaperTimer();
+      catalogRegion = preferences.region;
+    }
+    channels = savedState.channels
+      .filter(isLiveChannel)
+      .filter((channel) => !getStreamRejection(channel.streamUrl, channel));
+    saveFavorites(channels.map((channel) => channel.id));
+    tvPseudonym = savedState.pseudonym;
+    focusedIndex = 0;
+    status = channels.length > 0 || hasApplicationContent() ? 'ready' : 'empty';
+    // Render restored favorites immediately, then refresh the filter after sync.
+    render();
+    await streamGuard.ready();
+    if (abort.signal.aborted) return;
+    const filtered = channels.filter((channel) => !getStreamRejection(channel.streamUrl, channel));
+    if (filtered.length !== channels.length) {
+      channels = filtered;
+      saveFavorites(channels.map((channel) => channel.id));
+      status = channels.length > 0 || hasApplicationContent() ? 'ready' : 'empty';
+      render();
+    }
+    if (channels.length > 0) return;
+  }
+
   channels = [];
   focusedIndex = 0;
   status = 'loading';
   render();
+  await streamGuard.ready();
+  if (abort.signal.aborted) return;
 
   try {
-    const candidates = await getCandidateChannelsByRegion(regionCode, getLocale(), 45);
+    const fetched = await getCandidateChannelsByRegion(regionCode, getLocale(), 45, regionHint);
     if (abort.signal.aborted) return;
-
+    const candidates = fetched.filter((channel) => !getStreamRejection(channel.streamUrl, channel));
     if (candidates.length === 0) {
-      status = apps.length > 0 ? 'ready' : 'empty';
+      updateLocalCatalog(channels, !restoreSavedState);
+      status = hasApplicationContent() ? 'ready' : 'empty';
       render();
       return;
     }
 
     status = 'verifying';
     render();
-
     await verifyActiveChannels(candidates, {
       concurrency: 6,
       maxActive: 18,
       signal: abort.signal,
       onActive: (live) => {
-        if (abort.signal.aborted) return;
+        if (abort.signal.aborted || getStreamRejection(live.streamUrl, live)) return;
         channels = [...channels, live];
         render();
       }
     });
-
     if (abort.signal.aborted) return;
-    status = getDockItems().length > 0 ? 'ready' : 'empty';
+    updateLocalCatalog(channels, !restoreSavedState);
+    status = channels.length > 0 || hasApplicationContent() ? 'ready' : 'empty';
     render();
   } catch {
     if (abort.signal.aborted) return;
-    status = apps.length > 0 ? 'ready' : 'error';
+    status = hasApplicationContent() ? 'ready' : 'error';
     render();
   }
 }
 
 attachDpad({
-  onLeft: () => {
-    if (playerHandle || libraryHandle) return;
-    const count = getDockItems().length;
-    if (count === 0) return;
-    focusedIndex = Math.max(0, focusedIndex - 1);
-    render();
-  },
-  onRight: () => {
-    if (playerHandle || libraryHandle) return;
-    const count = getDockItems().length;
-    if (count === 0) return;
-    focusedIndex = Math.min(count - 1, focusedIndex + 1);
-    render();
-  },
-  onDown: () => {
-    if (playerHandle || libraryHandle) return;
-    openLibrary();
-  },
-  onSelect: () => {
-    if (playerHandle || libraryHandle) return;
-    const selected = getDockItems()[focusedIndex];
-    if (selected) activateItem(selected);
-  },
-  onBack: () => {
-    if (playerHandle) {
-      closePlayer();
-    } else if (libraryHandle) {
-      closeLibrary();
-    } else if (pairingHandle) {
-      pairingHandle.destroy();
-      pairingHandle = null;
-    } else if (settingsHandle) {
-      settingsHandle.destroy();
-      settingsHandle = null;
-    }
-  }
+  onLeft: () => navigateFromRemote('left'),
+  onRight: () => navigateFromRemote('right'),
+  onUp: () => navigateFromRemote('up'),
+  onDown: () => navigateFromRemote('down'),
+  onSelect: selectFocusedItem,
+  onBack: closeTopOverlay
 });
 
-void loadRegionContent(activeRegion);
+registerServiceWorker();
+subscribeToStreamGuard(() => {
+  const nextChannels = channels.filter(
+    (channel) => !getStreamRejection(channel.streamUrl, channel)
+  );
+  if (nextChannels.length === channels.length) return;
+  channels = nextChannels;
+  saveFavorites(channels.map((channel) => channel.id));
+  updateLocalCatalog(channels, true);
+  status = channels.length > 0 || hasApplicationContent() ? 'ready' : 'empty';
+  render();
+  settingsHandle?.refresh();
+});
+startStreamGuard();
+window.addEventListener('beforeunload', () => tvPairing?.close(), { once: true });
+ensureTvPairing();
+void loadRegionContent(activeRegion, true);
+void applySmartRegion();

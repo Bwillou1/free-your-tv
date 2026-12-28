@@ -1,45 +1,52 @@
-/**
- * Dynamic client for the public iptv-org/api.
- * Fetches channels, streams, and logos dynamically.
- * No video stream URLs are hardcoded in this repository.
- */
+import { getStreamRejection } from '../streams/streamGuard';
+import {
+  fetchIptvJson,
+  IPTV_ENDPOINTS,
+  loadCatalogSnapshot,
+  type ApiChannel,
+  type ApiFeed,
+  type ApiLogo,
+  type ApiStream,
+  type CatalogSnapshot,
+  type GuideSource
+} from './iptvClient';
 
-const API_BASE = 'https://iptv-org.github.io/api';
-
-interface ApiChannel {
-  id: string;
-  name: string;
-  country: string;
-  languages?: string[];
-  categories?: string[];
-  is_nsfw?: boolean;
-  closed?: string | null;
-  logo?: string | null;
-}
-
-interface ApiStream {
-  channel: string | null;
-  url: string;
-  quality?: string | null;
-  status?: string | null;
-}
-
-interface ApiLogo {
-  channel: string;
-  url: string;
-  width?: number;
-  height?: number;
-  format?: string;
-}
-
+/** A channel enriched with the public feed metadata needed for local ranking. */
 export interface LiveChannel {
   id: string;
   name: string;
   country: string;
   category: string;
+  languages?: string[];
+  categories?: string[];
   logo: string | null;
   streamUrl: string;
   quality: string | null;
+  feed?: string;
+  broadcastArea?: string[];
+  timezones?: string[];
+}
+
+export interface RegionHint {
+  country?: string;
+  subdivision?: string;
+  city?: string;
+  timezone?: string;
+}
+
+export interface RemoteCatalogFilters {
+  country?: string;
+  language?: string;
+  category?: string;
+  query?: string;
+  limit?: number;
+  region?: RegionHint;
+}
+
+export interface RemoteFilterOptions {
+  countries: string[];
+  languages: string[];
+  categories: string[];
 }
 
 const LOCALE_TO_ISO3: Record<string, string> = {
@@ -49,109 +56,265 @@ const LOCALE_TO_ISO3: Record<string, string> = {
   de: 'deu'
 };
 
-let cachedChannels: ApiChannel[] | null = null;
-let cachedStreams: ApiStream[] | null = null;
-let cachedLogos: Map<string, string> | null = null;
+const SNAPSHOT_TTL_MS = 6 * 60 * 60 * 1000;
+let cachedSnapshot: CatalogSnapshot | null = null;
+let cachedSnapshotAt = 0;
+let catalogRequest: Promise<CatalogSnapshot> | null = null;
 
-async function fetchJson<T>(endpoint: string): Promise<T> {
-  const response = await fetch(`${API_BASE}/${endpoint}`);
-  if (!response.ok) {
-    throw new Error(`Failed to fetch ${endpoint}: ${response.status}`);
+export function getCatalogSnapshot(force = false): Promise<CatalogSnapshot> {
+  if (cachedSnapshot && !force && Date.now() - cachedSnapshotAt <= SNAPSHOT_TTL_MS) {
+    return Promise.resolve(cachedSnapshot);
   }
-  return (await response.json()) as T;
-}
-
-async function ensureCatalog(): Promise<{
-  channels: ApiChannel[];
-  streams: ApiStream[];
-  logos: Map<string, string>;
-}> {
-  if (!cachedChannels || !cachedStreams || !cachedLogos) {
-    const [channels, streams, logoEntries] = await Promise.all([
-      fetchJson<ApiChannel[]>('channels.json'),
-      fetchJson<ApiStream[]>('streams.json'),
-      fetchJson<ApiLogo[]>('logos.json').catch(() => [] as ApiLogo[])
-    ]);
-
-    const logoMap = new Map<string, string>();
-    for (const entry of logoEntries) {
-      if (!entry.channel || !entry.url) continue;
-      if (!entry.url.startsWith('https://')) continue;
-      if (!logoMap.has(entry.channel)) {
-        logoMap.set(entry.channel, entry.url);
+  if (catalogRequest && !force) return catalogRequest;
+  const request: Promise<CatalogSnapshot> = loadCatalogSnapshot(force ? { force: true } : {})
+    .then((snapshot) => {
+      if (catalogRequest === request) {
+        cachedSnapshot = snapshot;
+        cachedSnapshotAt = Date.now();
+        catalogRequest = null;
       }
-    }
-
-    cachedChannels = channels;
-    cachedStreams = streams;
-    cachedLogos = logoMap;
-  }
-  return { channels: cachedChannels, streams: cachedStreams, logos: cachedLogos };
+      return snapshot;
+    })
+    .catch((error: unknown) => {
+      if (catalogRequest === request) catalogRequest = null;
+      throw error;
+    });
+  catalogRequest = request;
+  return request;
 }
 
-function scoreChannel(ch: ApiChannel, preferredLang: string, hasLogo: boolean): number {
+function preferredLanguage(snapshot: CatalogSnapshot, locale: string, regionCode: string): string {
+  const normalized = locale.toLowerCase();
+  const match = snapshot.locales.find((entry) => {
+    const code = entry.code.toLowerCase();
+    return (
+      (code === normalized || code.startsWith(`${normalized}-`)) &&
+      (!entry.country || !regionCode || entry.country === regionCode)
+    );
+  });
+  return match?.language ?? LOCALE_TO_ISO3[normalized] ?? 'eng';
+}
+
+function streamMap(streams: ApiStream[]): Map<string, ApiStream> {
+  const result = new Map<string, ApiStream>();
+  for (const stream of streams) {
+    if (!stream.channel || !stream.url || !stream.url.startsWith('https://')) continue;
+    if (stream.status === 'error') continue;
+    if (!result.has(stream.channel)) result.set(stream.channel, stream);
+  }
+  return result;
+}
+
+function logoMap(logos: ApiLogo[]): Map<string, string> {
+  const result = new Map<string, string>();
+  for (const logo of logos) {
+    if (!logo.channel || !logo.url?.startsWith('https://')) continue;
+    if (!result.has(logo.channel)) result.set(logo.channel, logo.url);
+  }
+  return result;
+}
+
+function feedMap(feeds: ApiFeed[]): Map<string, ApiFeed> {
+  const result = new Map<string, ApiFeed>();
+  for (const feed of feeds) {
+    if (!feed.channel) continue;
+    const current = result.get(feed.channel);
+    if (!current || (feed.is_main === true && current.is_main !== true)) result.set(feed.channel, feed);
+  }
+  return result;
+}
+
+function normalizeName(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/\s*\([^)]*\)/g, '')
+    .replace(/\s+(hd|sd|uhd|4k|\+1|east|west|atlantic|pacific)$/i, '')
+    .trim();
+}
+
+function areaMatches(area: string[] | undefined, kind: 's' | 'c' | 'ct', code: string | undefined): boolean {
+  if (!code || !area) return false;
+  const normalized = code.toUpperCase();
+  return area.some((entry) => entry.toUpperCase() === `${kind}/${normalized}`);
+}
+
+function toLiveChannel(
+  channel: ApiChannel,
+  stream: ApiStream,
+  logos: Map<string, string>,
+  feeds: Map<string, ApiFeed>
+): LiveChannel {
+  const feed = feeds.get(channel.id);
+  const languages = [...new Set([...(channel.languages ?? []), ...(feed?.languages ?? [])])];
+  return {
+    id: channel.id,
+    name: channel.name,
+    country: channel.country,
+    category: channel.categories?.[0] ?? '',
+    languages,
+    categories: channel.categories ?? [],
+    logo: channel.logo || logos.get(channel.id) || null,
+    streamUrl: stream.url,
+    quality: stream.quality ?? null,
+    feed: stream.feed ?? feed?.id,
+    broadcastArea: feed?.broadcast_area ?? [],
+    timezones: feed?.timezones ?? []
+  };
+}
+
+function scoreChannel(
+  channel: LiveChannel,
+  regionCode: string,
+  language: string,
+  localeCountry: string | null,
+  region?: RegionHint
+): number {
   let score = 0;
-  if (hasLogo) score += 20;
-  if (ch.languages?.includes(preferredLang)) score += 15;
-  const cat = ch.categories?.[0] ?? '';
-  if (cat === 'news' || cat === 'general' || cat === 'public') score += 8;
+  if (channel.country === regionCode) score += 100;
+  if (region?.country && channel.country === region.country) score += 90;
+  if (language && channel.languages?.includes(language)) score += 50;
+  if (localeCountry && channel.country === localeCountry) score += 35;
+  if (areaMatches(channel.broadcastArea, 's', region?.subdivision)) score += 45;
+  if (areaMatches(channel.broadcastArea, 'c', region?.country)) score += 20;
+  if (areaMatches(channel.broadcastArea, 'ct', region?.city)) score += 35;
+  if (region?.timezone && channel.timezones?.includes(region.timezone)) score += 15;
+  if (channel.logo) score += 20;
+  if (['news', 'general', 'public'].includes(channel.category)) score += 8;
   return score;
 }
 
+function localeCountry(locale: string, regionCode: string): string | null {
+  const parts = locale.split('-');
+  if (parts.length > 1 && /^[A-Za-z]{2}$/.test(parts[1])) return parts[1].toUpperCase();
+  return regionCode || null;
+}
+
+/** Return every usable public channel with feed metadata for catalog builders. */
+export async function getAllLiveChannels(): Promise<LiveChannel[]> {
+  const snapshot = await getCatalogSnapshot();
+  const streams = streamMap(snapshot.streams);
+  const logos = logoMap(snapshot.logos);
+  const feeds = feedMap(snapshot.feeds);
+  const result: LiveChannel[] = [];
+  for (const channel of snapshot.channels) {
+    if (channel.is_nsfw || channel.closed) continue;
+    const stream = streams.get(channel.id);
+    if (!stream) continue;
+    const item = toLiveChannel(channel, stream, logos, feeds);
+    if (!getStreamRejection(item.streamUrl, item)) result.push(item);
+  }
+  return result;
+}
+
 /**
- * Returns candidate public HLS channels for the given ISO country code,
- * prioritizing channels with real logos matching the active UI language.
+ * Returns relevant public HLS candidates. Country and language are ranking
+ * signals, not hard filters, so a French-Canadian viewer also sees relevant
+ * francophone channels from other countries after the Canadian local ones.
  */
 export async function getCandidateChannelsByRegion(
   regionCode: string,
   locale = 'en',
-  limit = 45
+  limit = 45,
+  region?: RegionHint
 ): Promise<LiveChannel[]> {
-  const { channels, streams, logos } = await ensureCatalog();
-  const preferredLang = LOCALE_TO_ISO3[locale] ?? 'eng';
+  const snapshot = await getCatalogSnapshot();
+  const streams = streamMap(snapshot.streams);
+  const logos = logoMap(snapshot.logos);
+  const feeds = feedMap(snapshot.feeds);
+  const language = preferredLanguage(snapshot, locale, regionCode);
+  const countryFromLocale = localeCountry(locale, regionCode);
+  const seen = new Set<string>();
+  const scored: Array<{ score: number; index: number; item: LiveChannel }> = [];
 
-  const streamByChannel = new Map<string, ApiStream>();
-  for (const stream of streams) {
-    if (!stream.channel || !stream.url) continue;
-    if (!stream.url.startsWith('https://')) continue;
-    if (stream.status === 'error') continue;
-    if (!streamByChannel.has(stream.channel)) {
-      streamByChannel.set(stream.channel, stream);
-    }
-  }
-
-  const scored: Array<{ score: number; item: LiveChannel }> = [];
-  const seenNames = new Set<string>();
-  for (const ch of channels) {
-    if (ch.country !== regionCode) continue;
-    if (ch.is_nsfw || ch.closed) continue;
-    const stream = streamByChannel.get(ch.id);
+  for (const [index, channel] of snapshot.channels.entries()) {
+    if (channel.is_nsfw || channel.closed) continue;
+    const stream = streams.get(channel.id);
     if (!stream) continue;
-
-    // Deduplicate channels that share the same normalized name (e.g. regional CityNews duplicates).
-    const normalizedName = ch.name
-      .toLowerCase()
-      .replace(/\s*\([^)]*\)/g, '')
-      .replace(/\s+(hd|sd|uhd|4k|\+1|east|west|atlantic|pacific)$/i, '')
-      .trim();
-    if (seenNames.has(normalizedName)) continue;
-    seenNames.add(normalizedName);
-
-    const logoUrl = ch.logo || logos.get(ch.id) || null;
-    scored.push({
-      score: scoreChannel(ch, preferredLang, Boolean(logoUrl)),
-      item: {
-        id: ch.id,
-        name: ch.name,
-        country: ch.country,
-        category: ch.categories?.[0] ?? '',
-        logo: logoUrl,
-        streamUrl: stream.url,
-        quality: stream.quality ?? null
-      }
-    });
+    const item = toLiveChannel(channel, stream, logos, feeds);
+    if (getStreamRejection(item.streamUrl, item)) continue;
+    const key = `${channel.country}:${normalizeName(channel.name)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    scored.push({ score: scoreChannel(item, regionCode, language, countryFromLocale, region), index, item });
   }
 
-  scored.sort((a, b) => b.score - a.score);
-  return scored.slice(0, limit).map((s) => s.item);
+  scored.sort((a, b) => b.score - a.score || a.index - b.index);
+  return scored.slice(0, Math.max(0, limit)).map((entry) => entry.item);
+}
+
+export async function getRemoteFilterOptions(): Promise<RemoteFilterOptions> {
+  const snapshot = await getCatalogSnapshot();
+  const countries = new Set<string>();
+  const languages = new Set<string>();
+  const categories = new Set<string>();
+  for (const channel of snapshot.channels) {
+    if (channel.is_nsfw || channel.closed) continue;
+    if (channel.country) countries.add(channel.country);
+    channel.languages?.forEach((language) => languages.add(language));
+    channel.categories?.forEach((category) => categories.add(category));
+  }
+  for (const feed of snapshot.feeds) feed.languages?.forEach((language) => languages.add(language));
+  for (const locale of snapshot.locales) {
+    if (locale.country) countries.add(locale.country);
+    if (locale.language) languages.add(locale.language);
+  }
+  snapshot.categories.forEach((category) => categories.add(category.id));
+  return {
+    countries: [...countries].sort((a, b) => a.localeCompare(b)),
+    languages: [...languages].sort((a, b) => a.localeCompare(b)),
+    categories: [...categories].sort((a, b) => a.localeCompare(b))
+  };
+}
+
+/** Returns public catalog channels with a usable HTTPS stream for the remote picker. */
+export async function getRemoteChannels(filters: RemoteCatalogFilters = {}): Promise<LiveChannel[]> {
+  const snapshot = await getCatalogSnapshot();
+  const streams = streamMap(snapshot.streams);
+  const logos = logoMap(snapshot.logos);
+  const feeds = feedMap(snapshot.feeds);
+  const query = filters.query?.trim().toLowerCase() ?? '';
+  const items: LiveChannel[] = [];
+
+  for (const channel of snapshot.channels) {
+    if (channel.is_nsfw || channel.closed) continue;
+    if (filters.country && filters.country !== 'all' && channel.country !== filters.country) continue;
+    if (filters.language && filters.language !== 'all' && !channel.languages?.includes(filters.language)) {
+      // Feed languages are authoritative when channels.json does not repeat them.
+      const feed = feeds.get(channel.id);
+      if (!feed?.languages?.includes(filters.language)) continue;
+    }
+    if (filters.category && filters.category !== 'all' && !channel.categories?.includes(filters.category)) continue;
+    const stream = streams.get(channel.id);
+    if (!stream) continue;
+    const item = toLiveChannel(channel, stream, logos, feeds);
+    if (getStreamRejection(item.streamUrl, item)) continue;
+    if (
+      query &&
+      !channel.name.toLowerCase().includes(query) &&
+      !channel.country.toLowerCase().includes(query) &&
+      !item.category.toLowerCase().includes(query)
+    ) {
+      continue;
+    }
+    items.push(item);
+  }
+
+  const region = filters.region;
+  if (region) {
+    const language = preferredLanguage(snapshot, 'en', region.country ?? '');
+    items.sort(
+      (a, b) =>
+        scoreChannel(b, region.country ?? '', language, null, region) -
+          scoreChannel(a, region.country ?? '', language, null, region) ||
+        a.name.localeCompare(b.name)
+    );
+  } else {
+    items.sort((a, b) => a.name.localeCompare(b.name));
+  }
+  return items.slice(0, filters.limit ?? 500);
+}
+
+/** Guide source metadata is fetched on demand; programmes are parsed by epg.ts. */
+export async function getGuideSources(): Promise<GuideSource[]> {
+  return fetchIptvJson<GuideSource[]>(IPTV_ENDPOINTS.guides);
 }

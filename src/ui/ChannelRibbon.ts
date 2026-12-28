@@ -1,6 +1,8 @@
 import { getUniformTileColor } from '../core/tileTheme';
 import type { DockItem } from './LibraryModal';
 import { t } from '../i18n';
+import { escapeHtml } from './html';
+import { focusAndCenter, focusElement, scrollElementIntoView } from './focus';
 
 export type FeedStatus = 'loading' | 'verifying' | 'ready' | 'empty' | 'error';
 
@@ -14,12 +16,12 @@ export interface RibbonProps {
 }
 
 function buildTileStyleAndHtml(item: DockItem): { style: string; html: string; hasBanner: boolean } {
-  if (item.kind === 'app') {
+  if (item.kind === 'app' || item.kind === 'web') {
     const app = item.data;
-    if (app.banner) {
+    if (item.kind === 'app' && app.banner) {
       return {
         style: `background: #0d111a;`,
-        html: `<img class="tile-banner-img" src="${app.banner}" alt="${app.name}" loading="lazy" />`,
+        html: `<img class="tile-banner-img" src="${escapeHtml(app.banner)}" alt="${escapeHtml(app.name)}" loading="lazy" />`,
         hasBanner: true
       };
     }
@@ -30,16 +32,16 @@ function buildTileStyleAndHtml(item: DockItem): { style: string; html: string; h
         hasBanner: false
       };
     }
-    if (app.icon) {
+    if (item.kind === 'app' && app.icon) {
       return {
         style: `background: ${app.accentColor}; color: ${app.textColor ?? '#FFFFFF'};`,
-        html: `<img class="tile-logo-img" src="${app.icon}" alt="${app.name}" loading="lazy" />`,
+        html: `<img class="tile-logo-img" src="${escapeHtml(app.icon)}" alt="${escapeHtml(app.name)}" loading="lazy" />`,
         hasBanner: false
       };
     }
     return {
       style: `background: ${app.accentColor}; color: ${app.textColor ?? '#FFFFFF'};`,
-      html: `<span class="ag-tile-wordmark">${app.name}</span>`,
+      html: `<span class="ag-tile-wordmark">${escapeHtml(app.name)}</span>`,
       hasBanner: false
     };
   }
@@ -50,23 +52,31 @@ function buildTileStyleAndHtml(item: DockItem): { style: string; html: string; h
   if (ch.logo) {
     return {
       style: `background: ${bg}; color: ${textColor};`,
-      html: `<img class="tile-logo-img" src="${ch.logo}" alt="${ch.name}" loading="lazy" />`,
+      html: `<img class="tile-logo-img" src="${escapeHtml(ch.logo)}" alt="${escapeHtml(ch.name)}" loading="lazy" />`,
       hasBanner: false
     };
   }
   return {
     style: `background: ${bg}; color: ${textColor};`,
-    html: `<span class="ag-tile-wordmark">${ch.name}</span>`,
+    html: `<span class="ag-tile-wordmark">${escapeHtml(ch.name)}</span>`,
     hasBanner: false
   };
 }
 
 export function renderChannelRibbon(container: HTMLElement, props: RibbonProps): void {
   const { items, focusedIndex, status, onFocusIndex, onSelect, onRetry } = props;
+  const hadFocus =
+    container.contains(document.activeElement) &&
+    (document.activeElement as HTMLElement | null)?.classList.contains('ag-tile') === true;
+  const previousTrack = container.querySelector<HTMLElement>('[data-role="track"]');
+  const previousScrollLeft = previousTrack?.scrollLeft ?? null;
+  const previousFocusedIndex = container
+    .querySelector<HTMLElement>('.ag-tile.focused')
+    ?.dataset.index;
   const selected = items[focusedIndex] ?? null;
 
   const captionHtml = selected
-    ? `<div class="ag-active-caption"><span class="ag-active-name">${selected.data.name}</span></div>`
+    ? `<div class="ag-active-caption"><span class="ag-active-name">${escapeHtml(selected.data.name)}</span></div>`
     : `<div class="ag-active-caption"></div>`;
 
   if (status === 'error' && items.length === 0) {
@@ -76,6 +86,22 @@ export function renderChannelRibbon(container: HTMLElement, props: RibbonProps):
         <div class="ag-dock">
           <div class="ag-state-panel">
             <span>${t('channels.error')}</span>
+            <button type="button" class="retry-btn" data-role="retry-btn">${t('channels.retry')}</button>
+          </div>
+        </div>
+      </section>
+    `;
+    container.querySelector('[data-role="retry-btn"]')?.addEventListener('click', onRetry);
+    return;
+  }
+
+  if (status === 'empty' && items.length === 0) {
+    container.innerHTML = `
+      <section class="ag-bottom-zone">
+        ${captionHtml}
+        <div class="ag-dock">
+          <div class="ag-state-panel">
+            <span>${t('channels.empty')}</span>
             <button type="button" class="retry-btn" data-role="retry-btn">${t('channels.retry')}</button>
           </div>
         </div>
@@ -113,11 +139,13 @@ export function renderChannelRibbon(container: HTMLElement, props: RibbonProps):
               return `
                 <button
                   type="button"
-                  class="ag-tile ${isFocused ? 'focused' : ''} ${v.hasBanner ? 'has-banner' : ''}"
-                  style="${v.style}"
-                  data-index="${idx}"
-                  aria-label="${item.data.name}"
-                  title="${item.data.name}"
+              class="ag-tile ${item.kind === 'channel' ? 'channel-tile' : `${item.kind}-tile`} ${isFocused ? 'focused' : ''} ${v.hasBanner ? 'has-banner' : ''}"
+              style="${escapeHtml(v.style)}"
+              data-kind="${item.kind}"
+              data-source="${item.kind === 'channel' ? 'iptv' : item.data.source}"
+              data-index="${idx}"
+                  aria-label="${escapeHtml(item.data.name)}"
+                  title="${escapeHtml(item.data.name)}"
                 >
                   ${v.html}
                 </button>
@@ -146,9 +174,36 @@ export function renderChannelRibbon(container: HTMLElement, props: RibbonProps):
   container.querySelectorAll<HTMLButtonElement>('.ag-tile').forEach((card) => {
     const idx = Number(card.dataset.index);
     card.addEventListener('mouseenter', () => onFocusIndex(idx));
+    card.addEventListener('focus', () => onFocusIndex(idx));
     card.addEventListener('click', () => onSelect(items[idx]));
   });
 
   const activeCard = container.querySelector<HTMLButtonElement>('.ag-tile.focused');
-  activeCard?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  const track = container.querySelector<HTMLElement>('[data-role="track"]');
+  if (track && previousScrollLeft !== null) track.scrollLeft = previousScrollLeft;
+  if (hadFocus && activeCard) {
+    if (previousFocusedIndex !== String(focusedIndex)) {
+      focusAndCenter(activeCard);
+    } else {
+      focusElement(activeCard);
+    }
+  } else if (previousFocusedIndex !== undefined && previousFocusedIndex !== String(focusedIndex) && activeCard) {
+    scrollElementIntoView(activeCard);
+  }
+}
+
+/** Move focus without replacing the ribbon DOM or resetting its scroll position. */
+export function focusChannelRibbon(container: HTMLElement, index: number): void {
+  const cards = Array.from(container.querySelectorAll<HTMLButtonElement>('.ag-tile'));
+  const card = cards[index];
+  if (!card) return;
+  cards.forEach((item, itemIndex) => {
+    item.classList.toggle('focused', itemIndex === index);
+    if (itemIndex === index) item.setAttribute('aria-current', 'true');
+    else item.removeAttribute('aria-current');
+  });
+  const caption = container.querySelector<HTMLElement>('.ag-active-name');
+  const selected = cards[index]?.getAttribute('aria-label');
+  if (caption && selected) caption.textContent = selected;
+  focusAndCenter(card);
 }

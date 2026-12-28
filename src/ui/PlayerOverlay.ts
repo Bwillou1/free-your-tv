@@ -1,48 +1,84 @@
 import type { LiveChannel } from '../core/iptvApi';
+import { formatProgrammeTime, getProgrammeSchedule, type Programme } from '../core/epg';
 import { playHlsStream, type PlayerController } from '../player/hlsPlayer';
-import { t } from '../i18n';
+import { getLocale, t } from '../i18n';
+import type { StreamRejection } from '../streams/streamGuard';
+import { escapeHtml } from './html';
+import { focusAndCenter, focusElement } from './focus';
+import { openStreamLockScreen, type StreamLockHandle } from './StreamLockScreen';
+
+export const PLAYER_HUD_INACTIVITY_MS = 3_000;
+export const HARDWARE_ENHANCEMENT_MIN_CORES = 6;
 
 export interface PlayerOverlayHandle {
   destroy: () => void;
+  isLocked: () => boolean;
 }
+
+type FullscreenCapable = HTMLElement & {
+  requestFullscreen?: () => Promise<void>;
+  webkitRequestFullscreen?: () => Promise<void> | void;
+};
+
+type FullscreenDocument = Document & {
+  webkitFullscreenElement?: Element | null;
+  webkitExitFullscreen?: () => Promise<void> | void;
+};
 
 function padChannelNumber(index: number): string {
   return String(index + 1).padStart(2, '0');
 }
 
+function fullscreenElement(documentValue: Document): Element | null {
+  return documentValue.fullscreenElement ?? (documentValue as FullscreenDocument).webkitFullscreenElement ?? null;
+}
+
+/** Open a lightweight native-video player with a D-Pad friendly zapping guide. */
 export function openPlayerOverlay(
   initialChannel: LiveChannel,
   allChannels: LiveChannel[],
   onClose: () => void
 ): PlayerOverlayHandle {
-  const channelList = allChannels.length > 0 ? allChannels : [initialChannel];
-  let currentIndex = Math.max(
-    0,
-    channelList.findIndex((c) => c.id === initialChannel.id)
-  );
+  const channelList = allChannels.length > 0 ? [...allChannels] : [initialChannel];
+  let currentIndex = Math.max(0, channelList.findIndex((channel) => channel.id === initialChannel.id));
   let miniGuideOpen = false;
   let zapBuffer = '';
   let zapTimer: number | null = null;
+  let hudTimer: number | null = null;
   let controller: PlayerController | null = null;
+  let lockHandle: StreamLockHandle | null = null;
+  let lockPending = false;
+  let destroyed = false;
+  let guideRequest = 0;
+  let playbackRequest = 0;
+  const programmes = new Map<string, Programme[]>();
 
   const overlay = document.createElement('div');
   overlay.className = 'player-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', initialChannel.name);
+  if (typeof navigator !== 'undefined' && (navigator.hardwareConcurrency ?? 0) >= HARDWARE_ENHANCEMENT_MIN_CORES) {
+    overlay.setAttribute('data-hardware-enhancement', 'true');
+  }
   overlay.innerHTML = `
-    <video class="player-video" playsinline controls></video>
-    <div class="player-top-bar">
+    <video class="player-video" playsinline webkit-playsinline preload="auto" tabindex="0" aria-label="${escapeHtml(initialChannel.name)}"></video>
+    <div class="player-top-bar player-hud">
       <button type="button" class="player-back-btn" data-role="back-btn">← ${t('player.back')}</button>
       <span class="player-ch-num" data-role="ch-num"></span>
       <span class="live-badge">${t('hero.live')}</span>
       <span class="player-channel-title" data-role="ch-title"></span>
     </div>
-    <div class="player-zap-osd" data-role="zap-osd" style="display:none;"></div>
+    <div class="player-zap-osd player-hud" data-role="zap-osd" style="display:none;"></div>
     <div class="player-status" data-role="status">
       <span class="spinner" aria-hidden="true"></span>
       <span>${t('player.loading')}</span>
     </div>
-    <div class="player-mini-guide" data-role="mini-guide" style="display:none;"></div>
+    <div class="player-mini-guide player-hud" data-role="mini-guide" style="display:none;">
+      <div class="mini-guide-track" data-role="mini-guide-track"></div>
+      <div class="mini-guide-programme" data-role="mini-guide-programme"></div>
+    </div>
   `;
-
   document.body.appendChild(overlay);
 
   const video = overlay.querySelector<HTMLVideoElement>('video')!;
@@ -51,125 +87,292 @@ export function openPlayerOverlay(
   const chTitleEl = overlay.querySelector<HTMLElement>('[data-role="ch-title"]')!;
   const zapOsdEl = overlay.querySelector<HTMLElement>('[data-role="zap-osd"]')!;
   const miniGuideEl = overlay.querySelector<HTMLElement>('[data-role="mini-guide"]')!;
+  const miniGuideTrack = overlay.querySelector<HTMLElement>('[data-role="mini-guide-track"]')!;
+  const miniGuideProgramme = overlay.querySelector<HTMLElement>('[data-role="mini-guide-programme"]')!;
   const backBtn = overlay.querySelector<HTMLButtonElement>('[data-role="back-btn"]')!;
+  const topBar = overlay.querySelector<HTMLElement>('.player-top-bar')!;
 
-  const renderMiniGuide = () => {
-    miniGuideEl.style.display = miniGuideOpen ? 'block' : 'none';
-    if (!miniGuideOpen) return;
+  const isBusy = (): boolean => destroyed || lockPending || lockHandle !== null;
 
-    miniGuideEl.innerHTML = `
-      <div class="mini-guide-track">
-        ${channelList
-          .map(
-            (ch, idx) => `
-              <button
-                type="button"
-                class="mini-guide-item ${idx === currentIndex ? 'active' : ''}"
-                data-idx="${idx}"
-              >
-                <span class="mini-guide-num">${padChannelNumber(idx)}</span>
-                <span class="mini-guide-name">${ch.name}</span>
-              </button>
-            `
-          )
-          .join('')}
-      </div>
-    `;
+  const setHudVisible = (visible: boolean): void => {
+    overlay.classList.toggle('hud-hidden', !visible);
+    backBtn.tabIndex = visible ? 0 : -1;
+    topBar.setAttribute('aria-hidden', String(!visible));
+    if (!visible && topBar.contains(document.activeElement)) focusElement(video);
+  };
 
-    miniGuideEl.querySelectorAll<HTMLButtonElement>('.mini-guide-item').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const idx = Number(btn.dataset.idx);
-        tuneTo(idx);
-      });
-    });
+  const scheduleHudHide = (): void => {
+    if (hudTimer !== null) window.clearTimeout(hudTimer);
+    hudTimer = null;
+    if (isBusy() || miniGuideOpen) return;
+    hudTimer = window.setTimeout(() => {
+      hudTimer = null;
+      if (isBusy() || miniGuideOpen) return;
+      setHudVisible(false);
+    }, PLAYER_HUD_INACTIVITY_MS);
+  };
 
-    miniGuideEl.querySelector('.mini-guide-item.active')?.scrollIntoView({
-      behavior: 'smooth',
-      inline: 'center',
-      block: 'nearest'
+  const revealHud = (): void => {
+    if (isBusy()) return;
+    setHudVisible(true);
+    scheduleHudHide();
+  };
+
+  const exitPlayerFullscreen = (): Promise<void> => {
+    const fullscreen = fullscreenElement(document);
+    if (!fullscreen || (fullscreen !== overlay && !overlay.contains(fullscreen))) {
+      return Promise.resolve();
+    }
+    try {
+      if (document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+        return document.exitFullscreen().catch(() => undefined);
+      }
+      const webkitExit = (document as FullscreenDocument).webkitExitFullscreen;
+      if (webkitExit) return Promise.resolve(webkitExit.call(document)).catch(() => undefined);
+    } catch {
+      // Fullscreen is optional; the fixed overlay remains a full-screen fallback.
+    }
+    return Promise.resolve();
+  };
+
+  const requestPlayerFullscreen = (): void => {
+    const candidate = overlay as FullscreenCapable;
+    try {
+      let request: Promise<void> | void | undefined;
+      if (typeof candidate.requestFullscreen === 'function') {
+        request = candidate.requestFullscreen.call(overlay);
+      } else if (typeof candidate.webkitRequestFullscreen === 'function') {
+        request = candidate.webkitRequestFullscreen.call(overlay);
+      } else {
+        return;
+      }
+      if (request) void request.catch(() => undefined);
+    } catch {
+      // Fullscreen is optional; the fixed overlay remains a full-screen fallback.
+    }
+  };
+
+  const showLock = (rejection: StreamRejection): void => {
+    if (destroyed || lockHandle) return;
+    lockPending = false;
+    miniGuideOpen = false;
+    miniGuideEl.style.display = 'none';
+    statusEl.style.display = 'none';
+    setHudVisible(false);
+    overlay.classList.add('playback-replaced');
+    lockHandle = openStreamLockScreen(rejection, () => {
+      lockHandle?.destroy();
+      lockHandle = null;
+      overlay.classList.remove('playback-replaced');
+      onClose();
     });
   };
 
-  const tuneTo = (index: number) => {
-    if (channelList.length === 0) return;
-    currentIndex = (index + channelList.length) % channelList.length;
-    const ch = channelList[currentIndex];
-
-    chNumEl.textContent = padChannelNumber(currentIndex);
-    chTitleEl.textContent = ch.name;
-    statusEl.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>${t('player.loading')}</span>`;
-    statusEl.style.display = 'flex';
-
+  const rejectPlayback = (rejection: StreamRejection): void => {
+    if (isBusy()) return;
+    playbackRequest += 1;
     controller?.destroy();
-    controller = playHlsStream(video, ch.streamUrl, {
-      onReady: () => {
-        statusEl.style.display = 'none';
-      },
-      onError: () => {
-        statusEl.innerHTML = `<span>${t('player.error')}</span>`;
-        statusEl.style.display = 'flex';
-      }
-    });
+    controller = null;
+    lockPending = true;
+    // A lock appended to body must not remain outside a fullscreen element.
+    if (fullscreenElement(document)) {
+      void exitPlayerFullscreen().finally(() => showLock(rejection));
+    } else {
+      showLock(rejection);
+    }
+  };
 
+  const programmeSummary = (channel: LiveChannel): string => {
+    const items = programmes.get(channel.id) ?? [];
+    if (items.length === 0) return '';
+    const current = items[0];
+    const next = items[1];
+    const time = formatProgrammeTime(current, getLocale());
+    return `${time ? `${time} · ` : ''}${current.title}${next ? ` / ${next.title}` : ''}`;
+  };
+
+  const renderMiniGuide = (focusActive = false): void => {
+    const focusedIndex = Number(
+      (document.activeElement as HTMLElement | null)?.getAttribute('data-idx') ?? -1
+    );
+    miniGuideEl.style.display = miniGuideOpen ? 'block' : 'none';
+    if (!miniGuideOpen) return;
+    miniGuideTrack.innerHTML = channelList
+      .map((channel, index) => {
+        const summary = programmeSummary(channel);
+        return `
+          <button type="button" class="mini-guide-item ${index === currentIndex ? 'active' : ''}" data-idx="${index}">
+            <span class="mini-guide-num">${padChannelNumber(index)}</span>
+            <span class="mini-guide-name">${escapeHtml(channel.name)}${summary ? `<small>${escapeHtml(summary)}</small>` : ''}</span>
+          </button>
+        `;
+      })
+      .join('');
+    const currentSummary = programmeSummary(channelList[currentIndex]);
+    miniGuideProgramme.textContent = currentSummary || t('epg.noData');
+    miniGuideTrack.querySelectorAll<HTMLButtonElement>('.mini-guide-item').forEach((button) => {
+      button.addEventListener('click', () => tuneTo(Number(button.dataset.idx)));
+    });
+    const active = miniGuideTrack.querySelector<HTMLButtonElement>('.mini-guide-item.active');
+    if (focusActive) {
+      focusAndCenter(active);
+    } else if (focusedIndex >= 0) {
+      focusElement(miniGuideTrack.querySelector<HTMLButtonElement>(`.mini-guide-item[data-idx="${focusedIndex}"]`));
+    } else {
+      scrollActiveIntoView(active);
+    }
+  };
+
+  const scrollActiveIntoView = (active: HTMLButtonElement | null): void => {
+    if (!active) return;
+    try {
+      active.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    } catch {
+      try {
+        active.scrollIntoView();
+      } catch {
+        // Ignore unsupported scrolling on embedded TV browsers.
+      }
+    }
+  };
+
+  const loadMiniGuideProgrammes = async (): Promise<void> => {
+    const request = ++guideRequest;
+    const loaded = await Promise.all(
+      channelList.map(async (channel) => [
+        channel.id,
+        await getProgrammeSchedule(channel).catch(() => [] as Programme[])
+      ] as const)
+    );
+    if (destroyed || request !== guideRequest) return;
+    for (const [id, items] of loaded) programmes.set(id, items);
     if (miniGuideOpen) renderMiniGuide();
   };
 
-  const onKeyDown = (event: KeyboardEvent) => {
+  const openMiniGuide = (): void => {
+    miniGuideOpen = true;
+    revealHud();
+    renderMiniGuide(true);
+    void loadMiniGuideProgrammes();
+  };
+
+  const closeMiniGuide = (): void => {
+    miniGuideOpen = false;
+    renderMiniGuide();
+    revealHud();
+    focusElement(video);
+  };
+
+  const moveMiniGuideFocus = (offset: number): void => {
+    const items = Array.from(miniGuideTrack.querySelectorAll<HTMLButtonElement>('.mini-guide-item'));
+    if (items.length === 0) return;
+    const activeIndex = items.indexOf(document.activeElement as HTMLButtonElement);
+    const nextIndex = activeIndex < 0 ? 0 : (activeIndex + offset + items.length) % items.length;
+    focusAndCenter(items[nextIndex]);
+  };
+
+  const tuneTo = (index: number): void => {
+    if (isBusy() || channelList.length === 0) return;
+    currentIndex = (index + channelList.length) % channelList.length;
+    const channel = channelList[currentIndex];
+    const request = ++playbackRequest;
+    overlay.setAttribute('aria-label', channel.name);
+    video.setAttribute('aria-label', channel.name);
+    chNumEl.textContent = padChannelNumber(currentIndex);
+    chTitleEl.textContent = channel.name;
+    statusEl.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>${t('player.loading')}</span>`;
+    statusEl.style.display = 'flex';
+    controller?.destroy();
+    controller = playHlsStream(
+      video,
+      channel.streamUrl,
+      {
+        onReady: () => {
+          if (destroyed || request !== playbackRequest || lockPending || lockHandle) return;
+          statusEl.style.display = 'none';
+          scheduleHudHide();
+        },
+        onError: () => {
+          if (destroyed || request !== playbackRequest || lockPending || lockHandle) return;
+          statusEl.innerHTML = `<span>${t('player.error')}</span>`;
+          statusEl.style.display = 'flex';
+          revealHud();
+        },
+        onReject: (rejection) => {
+          if (destroyed || request !== playbackRequest) return;
+          rejectPlayback(rejection);
+        }
+      },
+      channel
+    );
+    if (miniGuideOpen) renderMiniGuide();
+  };
+
+  const onKeyDown = (event: KeyboardEvent): void => {
+    if (isBusy()) return;
+    revealHud();
     if (event.key >= '0' && event.key <= '9') {
       event.preventDefault();
       zapBuffer += event.key;
       zapOsdEl.textContent = zapBuffer;
       zapOsdEl.style.display = 'block';
-      if (zapTimer) window.clearTimeout(zapTimer);
+      if (zapTimer !== null) window.clearTimeout(zapTimer);
       zapTimer = window.setTimeout(() => {
-        const target = parseInt(zapBuffer, 10) - 1;
+        const target = Number.parseInt(zapBuffer, 10) - 1;
         zapBuffer = '';
         zapOsdEl.style.display = 'none';
-        if (!Number.isNaN(target) && target >= 0 && target < channelList.length) {
-          tuneTo(target);
-        }
+        if (!Number.isNaN(target) && target >= 0 && target < channelList.length) tuneTo(target);
       }, 900);
       return;
     }
 
-    if (event.key === 'ArrowUp') {
+    if (event.key === 'ArrowDown') {
       event.preventDefault();
-      tuneTo(currentIndex + 1);
-    } else if (event.key === 'ArrowDown') {
+      if (!miniGuideOpen) openMiniGuide();
+      else moveMiniGuideFocus(1);
+    } else if (event.key === 'ArrowUp') {
       event.preventDefault();
-      tuneTo(currentIndex - 1);
+      if (miniGuideOpen) closeMiniGuide();
+      else tuneTo(currentIndex - 1);
     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
-      if (!miniGuideOpen) {
-        miniGuideOpen = true;
-        renderMiniGuide();
-      } else {
-        const delta = event.key === 'ArrowRight' ? 1 : -1;
-        tuneTo(currentIndex + delta);
-      }
+      if (miniGuideOpen) moveMiniGuideFocus(event.key === 'ArrowRight' ? 1 : -1);
+      else tuneTo(currentIndex + (event.key === 'ArrowRight' ? 1 : -1));
     } else if (event.key === 'Escape' || event.key === 'Backspace') {
       event.preventDefault();
-      if (miniGuideOpen) {
-        miniGuideOpen = false;
-        renderMiniGuide();
-      } else {
-        onClose();
-      }
+      if (miniGuideOpen) closeMiniGuide();
+      else onClose();
     }
   };
 
   backBtn.addEventListener('click', onClose);
+  overlay.addEventListener('pointerdown', revealHud);
+  overlay.addEventListener('pointermove', revealHud);
+  overlay.addEventListener('mousemove', revealHud);
+  video.addEventListener('play', scheduleHudHide);
   window.addEventListener('keydown', onKeyDown);
-  backBtn.focus();
-
+  focusElement(backBtn);
+  scheduleHudHide();
+  requestPlayerFullscreen();
   tuneTo(currentIndex);
 
   return {
     destroy: () => {
-      if (zapTimer) window.clearTimeout(zapTimer);
+      if (destroyed) return;
+      destroyed = true;
+      guideRequest += 1;
+      playbackRequest += 1;
+      if (zapTimer !== null) window.clearTimeout(zapTimer);
+      if (hudTimer !== null) window.clearTimeout(hudTimer);
       window.removeEventListener('keydown', onKeyDown);
+      lockHandle?.destroy();
+      lockHandle = null;
+      lockPending = false;
       controller?.destroy();
+      controller = null;
+      void exitPlayerFullscreen();
       overlay.remove();
-    }
+    },
+    isLocked: () => !destroyed && (lockPending || lockHandle !== null)
   };
 }

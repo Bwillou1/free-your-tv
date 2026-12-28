@@ -1,10 +1,23 @@
 import type { LiveChannel } from './iptvApi';
+import {
+  getStreamRejection,
+  inspectHlsManifest,
+  streamGuard,
+  type StreamChannelIdentity
+} from '../streams/streamGuard';
 
 /**
  * Verifies in real time from the browser that a stream URL returns a valid #EXTM3U manifest.
- * Streams that fail CORS, time out, or return non-HLS payloads are excluded.
+ * Streams that fail CORS, time out, contain encryption keys, or match the blocklist are excluded.
  */
-export async function checkManifest(url: string, timeoutMs = 4500): Promise<boolean> {
+export async function checkManifest(
+  url: string,
+  timeoutMs = 4500,
+  channel?: StreamChannelIdentity
+): Promise<boolean> {
+  await streamGuard.ready();
+  if (getStreamRejection(url, channel)) return false;
+
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), timeoutMs);
 
@@ -16,7 +29,8 @@ export async function checkManifest(url: string, timeoutMs = 4500): Promise<bool
     });
     if (!response.ok) return false;
     const text = await response.text();
-    return text.trimStart().startsWith('#EXTM3U');
+    if (!text.trimStart().startsWith('#EXTM3U')) return false;
+    return !inspectHlsManifest(text, channel) && !getStreamRejection(url, channel);
   } catch {
     return false;
   } finally {
@@ -45,7 +59,7 @@ export async function verifyActiveChannels(
     while (cursor < candidates.length && active.length < maxActive) {
       if (signal?.aborted) return;
       const item = candidates[cursor++];
-      const isOk = await checkManifest(item.streamUrl);
+      const isOk = await checkManifest(item.streamUrl, 4500, item);
       if (signal?.aborted) return;
       if (isOk && active.length < maxActive) {
         active.push(item);

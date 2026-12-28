@@ -1,0 +1,57 @@
+name: Bug report
+description: Report a reproducible problem with the TV, remote, player, EPG, or D-Pad
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please reproduce the issue on the current development build when possible. Remove tokens, pairing links, and personal data from logs.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the user-visible problem.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the TV screen.
+        2. Press...
+        3. Observe...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and platform
+      placeholder: "Roku, Android TV, ChromeOS, desktop browser..."
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser or TV OS version (optional)
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant console output (optional)
+      description: Paste only sanitized output; never include Nostr keys, pair tokens, or stream credentials.
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I checked that the issue is not already reported.
+          required: true
+        - label: I removed credentials and private pairing data.
+          required: true

@@ -9,7 +9,7 @@ Complete architecture, design, and development guide for the open source reposit
 - **Language and geographic targets:**
   - **Source code, comments, commits, and `README.md`:** Strictly in **English** to maximize global adoption and GitHub contributions.
   - **User interface (UI):** Multilingual from day one in **4 languages** (**English**, **French**, **Spanish**, and **German**), using a flexible `i18n` translation system ready for additional languages later.
-  - **Priority regions:** **North America** (Canada / Quebec, United States, Mexico) and **Western Europe** (France, Belgium, Switzerland, United Kingdom, Germany, Austria, Spain), offering free, legitimate, ready-to-watch channel bouquets.
+  - **Priority regions:** **North America** (Canada, United States, Mexico) and **Western Europe** (France, Belgium, Switzerland, United Kingdom, Germany, Austria, Spain), offering free, legitimate, ready-to-watch channel bouquets.
 
 ## 2. Technical Principles (Zero Server, Zero DMCA, Multi-Screen Hybrid)
 
