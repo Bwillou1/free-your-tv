@@ -96,12 +96,24 @@ function preferredLanguage(snapshot: CatalogSnapshot, locale: string, regionCode
   return match?.language ?? LOCALE_TO_ISO3[normalized] ?? 'eng';
 }
 
+function streamPreference(stream: ApiStream): number {
+  const feed = (stream.feed ?? '').toUpperCase();
+  if (feed === 'CBFTDT') return 100; // ICI Tele Montreal (main QC feed)
+  if (feed === 'CBVTDT') return 90;  // ICI Tele Quebec City
+  if (feed === 'CBOFTDT') return 80; // ICI Tele Ottawa/Gatineau
+  if (feed.endsWith('MAIN')) return 70;
+  return 0;
+}
+
 function streamMap(streams: ApiStream[]): Map<string, ApiStream> {
   const result = new Map<string, ApiStream>();
   for (const stream of streams) {
     if (!stream.channel || !stream.url || !stream.url.startsWith('https://')) continue;
     if (stream.status === 'error') continue;
-    if (!result.has(stream.channel)) result.set(stream.channel, stream);
+    const existing = result.get(stream.channel);
+    if (!existing || streamPreference(stream) > streamPreference(existing)) {
+      result.set(stream.channel, stream);
+    }
   }
   return result;
 }
