@@ -194,13 +194,16 @@ export function openPlayerOverlay(
       seekInput.value = String(clamped - bounds.start);
       if (bounds.isLive) {
         const behind = Math.max(0, bounds.end - clamped);
-        timeCurrentEl.textContent = behind > 3 ? `-${formatSeconds(behind)}` : formatSeconds(span);
+        const isBehind = behind > 3;
+        timeCurrentEl.textContent = isBehind ? `-${formatSeconds(behind)}` : formatSeconds(span);
         timeTotalBtn.textContent = t('player.goLive');
         timeTotalBtn.classList.remove('is-duration');
+        timeTotalBtn.classList.toggle('is-behind', isBehind);
       } else {
         timeCurrentEl.textContent = formatSeconds(clamped);
         timeTotalBtn.textContent = formatSeconds(bounds.end);
         timeTotalBtn.classList.add('is-duration');
+        timeTotalBtn.classList.remove('is-behind');
       }
     } else {
       timeCurrentEl.textContent = formatSeconds(video.currentTime);
@@ -500,6 +503,13 @@ export function openPlayerOverlay(
       if (miniGuideOpen) closeMiniGuide();
       else tuneTo(currentIndex - 1);
     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      if (controlsBar.contains(document.activeElement)) {
+        const btns = Array.from(controlsBar.querySelectorAll<HTMLElement>('button, input[type="range"]'));
+        const idx = btns.indexOf(document.activeElement as HTMLElement);
+        const nextIdx = (idx + (event.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length;
+        focusElement(btns[nextIdx]);
+        return;
+      }
       if (miniGuideOpen) moveMiniGuideFocus(event.key === 'ArrowRight' ? 1 : -1);
       else tuneTo(currentIndex + (event.key === 'ArrowRight' ? 1 : -1));
     } else if (event.key === 'Escape' || event.key === 'Backspace') {

@@ -25,18 +25,19 @@ export function renderEpgStrip(
         <span>${t('epg.title')}</span>
       </div>
       <div class="home-epg-programmes">
-        ${loading
-          ? `<span class="epg-loading">${t('epg.loading')}</span>`
-          : programmes.length > 0
-            ? programmes
-                .map((programme, index) => `
-                  <div class="home-epg-programme ${index === 0 ? 'current' : ''}">
-                    <span>${index === 0 ? t('epg.current') : escapeHtml(formatProgrammeTime(programme, locale))}</span>
-                    <strong>${escapeHtml(programme.title)}</strong>
-                  </div>
-                `)
-                .join('')
-            : `<span>${t('epg.noData')}</span>`}
+        ${programmes.length > 0
+          ? programmes
+              .slice(0, 2)
+              .map((programme, index) => `
+                <div class="home-epg-programme ${index === 0 ? 'current' : ''}">
+                  <span>${index === 0 ? t('epg.current') : escapeHtml(formatProgrammeTime(programme, locale))}</span>
+                  <strong>${escapeHtml(programme.title)}</strong>
+                </div>
+              `)
+              .join('')
+          : loading
+            ? `<span class="epg-subtle">${t('epg.loading')}</span>`
+            : ''}
       </div>
       <button type="button" class="epg-open" data-role="epg-open">${t('epg.open')}</button>
     </section>

@@ -160,17 +160,17 @@ export async function getProgrammeSchedule(
   for (const guide of candidates) {
     programmes.push(...inlineProgrammes(guide, channelId));
     const sources = (guide.sources ?? [])
-      .filter((source) => /^https:\/\//i.test(source.url))
-      .slice(0, 2);
+      .filter((source) => /^https:\/\//i.test(source.url) && !/\.gz(?:\?|$)/i.test(source.url))
+      .slice(0, 1);
     for (const source of sources) {
       try {
         const xml = await fetchIptvText(source.url, {
           ttlMs: 30 * 60 * 1000,
-          timeoutMs: 8_000
+          timeoutMs: 3_500
         });
         programmes.push(...parseXmltvGuide(xml, channelId));
       } catch {
-        // Try the next official source for this channel.
+        // Ignore CORS-blocked or slow external EPG sources cleanly.
       }
     }
   }
