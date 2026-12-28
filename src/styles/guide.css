@@ -320,6 +320,12 @@
   font-weight: 600;
 }
 
+.tvguide-load-more {
+  display: flex;
+  justify-content: center;
+  padding: 18px;
+}
+
 .tvguide-empty {
   padding: 40px;
   color: rgba(255, 255, 255, 0.65);

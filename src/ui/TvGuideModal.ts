@@ -112,6 +112,7 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
   let destroyed = false;
   let worldLoaded = false;
   let worldChannels: LiveChannel[] = [];
+  let worldLimit = 150;
   let previewPlayer: PlayerController | null = null;
   let previewTimer: number | null = null;
   let previewChannelId: string | null = null;
@@ -136,7 +137,7 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
 
   const visibleChannels = (): LiveChannel[] => {
     if (activeFilter === 'world') {
-      return worldChannels.length > 0 ? worldChannels : channels;
+      return worldChannels.length > 0 ? worldChannels.slice(0, worldLimit) : channels;
     }
     return channels.filter((ch) => matchesFilter(ch, activeFilter, pinnedIds));
   };
@@ -256,24 +257,33 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
       return;
     }
 
-    rowsEl.innerHTML = list
-      .map((channel, idx) => {
-        const isFocused = idx === focusedChannelIdx;
-        return `
-          <div class="tvguide-row ${isFocused ? 'is-focused' : ''}" data-row-idx="${idx}">
-            <div class="tvguide-channel-cell">
-              ${channel.logo
-                ? `<img src="${escapeHtml(channel.logo)}" alt="${escapeHtml(channel.name)}" loading="lazy" />`
-                : `<span>${escapeHtml(channel.name)}</span>`}
+    rowsEl.innerHTML =
+      list
+        .map((channel, idx) => {
+          const isFocused = idx === focusedChannelIdx;
+          return `
+            <div class="tvguide-row ${isFocused ? 'is-focused' : ''}" data-row-idx="${idx}">
+              <div class="tvguide-channel-cell">
+                ${channel.logo
+                  ? `<img src="${escapeHtml(channel.logo)}" alt="${escapeHtml(channel.name)}" loading="lazy" />`
+                  : `<span>${escapeHtml(channel.name)}</span>`}
+              </div>
+              <div class="tvguide-slots-track">
+                <div class="tvguide-now-line" style="left:${nowPct.toFixed(2)}%;" aria-hidden="true"></div>
+                ${buildRowSlotsHtml(channel, isFocused)}
+              </div>
             </div>
-            <div class="tvguide-slots-track">
-              <div class="tvguide-now-line" style="left:${nowPct.toFixed(2)}%;" aria-hidden="true"></div>
-              ${buildRowSlotsHtml(channel, isFocused)}
-            </div>
-          </div>
-        `;
-      })
-      .join('');
+          `;
+        })
+        .join('') +
+      (activeFilter === 'world' && worldChannels.length > worldLimit
+        ? `<div class="tvguide-load-more"><button type="button" class="player-back-btn" data-role="load-more">+ ${Math.min(150, worldChannels.length - worldLimit)} / ${worldChannels.length}</button></div>`
+        : '');
+
+    rowsEl.querySelector('[data-role="load-more"]')?.addEventListener('click', () => {
+      worldLimit += 150;
+      renderGrid();
+    });
 
     renderPreview(list[focusedChannelIdx]);
 
@@ -321,9 +331,12 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
           void getAllLiveChannels()
             .then((all) => {
               if (destroyed) return;
-              worldChannels = all
-                .filter((c) => Boolean(c.logo))
-                .slice(0, 400);
+              worldChannels = [...all].sort(
+                (a, b) =>
+                  Number(Boolean(b.logo)) - Number(Boolean(a.logo)) ||
+                  a.country.localeCompare(b.country) ||
+                  a.name.localeCompare(b.name)
+              );
               if (activeFilter === 'world') renderGrid();
             })
             .catch(() => {
