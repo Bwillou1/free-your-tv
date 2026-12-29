@@ -36,9 +36,20 @@ Use the zero-dependency Python installer to discover your Roku via SSDP, guide D
 # Interactive mode (SSDP discovery + guided prompt)
 python3 scripts/install-roku.py
 
+# Pre-flight diagnostics (detects VPN, SSDP, ports 80/8060/8085, package health)
+python3 scripts/roku/diagnose.py --json
+
+# Offline demo / dry-run mode (works with no TV or VPN enabled)
+python3 scripts/roku/demo.py
+
+# Read BrightScript debug logs & official beacons (port 8085)
+python3 scripts/roku/logs.py --ip 192.168.1.50 --json
+
 # Non-interactive mode (CI / AI agents)
 ROKU_DEV_PASSWORD="your-password" python3 scripts/install-roku.py --ip 192.168.1.50
 ```
+
+See [scripts/roku/AI_INSTALL_PROMPT.md](../scripts/roku/AI_INSTALL_PROMPT.md) for a ready-to-use prompt with the full error-handling decision tree for AI agents.
 
 ## Manual Sideload Installation
 
