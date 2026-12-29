@@ -42,6 +42,7 @@ import { focusEpgStrip, renderEpgStrip } from './ui/EpgStrip';
 import { openStreamLockScreen, type StreamLockHandle } from './ui/StreamLockScreen';
 import { type PlayerController } from './player/hlsPlayer';
 import { getActiveWallpapers } from './config/wallpapers';
+import { subscribeRemoteGate } from './core/remoteGate';
 import { registerServiceWorker } from './pwa/registerServiceWorker';
 import { handleTvSyncMessage } from './sync/TvCommandHandler';
 import { isLiveChannel, type RemoteCommand, type SyncMessage } from './sync/protocol';
@@ -1055,7 +1056,7 @@ attachDpad({
 });
 
 registerServiceWorker();
-subscribeToStreamGuard(() => {
+const pruneBlockedChannels = (): void => {
   const nextChannels = channels.filter(
     (channel) => !getStreamRejection(channel.streamUrl, channel)
   );
@@ -1066,7 +1067,9 @@ subscribeToStreamGuard(() => {
   status = channels.length > 0 || hasApplicationContent() ? 'ready' : 'empty';
   render();
   settingsHandle?.refresh();
-});
+};
+subscribeToStreamGuard(pruneBlockedChannels);
+subscribeRemoteGate(pruneBlockedChannels);
 startStreamGuard();
 window.addEventListener('beforeunload', () => tvPairing?.close(), { once: true });
 ensureTvPairing();
