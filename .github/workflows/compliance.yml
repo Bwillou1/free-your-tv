@@ -1,0 +1,106 @@
+name: Compliance and Blocklist Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compliance:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate site/blocklist.json and check for hardcoded stream URLs
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys
+
+          # 1. Validate site/blocklist.json
+          with open("site/blocklist.json", encoding="utf-8") as f:
+              raw = f.read()
+          data = json.loads(raw)
+          if not isinstance(data, list):
+              raise SystemExit("site/blocklist.json must be a JSON array")
+
+          domains = set()
+          channels = set()
+          for idx, entry in enumerate(data):
+              if not isinstance(entry, dict):
+                  raise SystemExit(f"Entry {idx} must be an object")
+              has_domain = isinstance(entry.get("domain"), str) and bool(entry["domain"].strip())
+              has_channel = isinstance(entry.get("channel"), str) and bool(entry["channel"].strip())
+              if not (has_domain or has_channel):
+                  raise SystemExit(f"Entry {idx} must specify a domain or channel")
+              if has_domain:
+                  d = entry["domain"].strip().lower()
+                  if "://" in d or "/" in d:
+                      raise SystemExit(f"Entry {idx} domain must be a bare hostname: {d}")
+                  if d in domains:
+                      raise SystemExit(f"Duplicate domain in blocklist.json: {d}")
+                  domains.add(d)
+              if has_channel:
+                  c = entry["channel"].strip().lower()
+                  if "://" in c or "/" in c:
+                      raise SystemExit(f"Entry {idx} channel must be an ID/name, not a URL: {c}")
+                  if c in channels:
+                      raise SystemExit(f"Duplicate channel in blocklist.json: {c}")
+                  channels.add(c)
+
+          for forbidden in (".m3u8", ".m3u", ".mpd"):
+              if forbidden in raw.lower():
+                  raise SystemExit(f"Forbidden playlist/manifest reference in blocklist.json: {forbidden}")
+
+          # 2. Scan code/config directories for hardcoded stream URLs
+          stream_url_re = re.compile(r"https?://[^\s'\"`<>]+\.(?:m3u8|m3u|mpd)(?:[?#][^\s'\"`<>]*)?", re.I)
+          roots = ["src", "site", "remote", "packaging"]
+          allowed_exts = {".ts", ".js", ".json", ".html", ".css", ".brs", ".xml", ".kt", ".java", ".gradle"}
+          hits = []
+          for root in roots:
+              if not os.path.isdir(root):
+                  continue
+              for dirpath, _, filenames in os.walk(root):
+                  for fn in filenames:
+                      if os.path.splitext(fn)[1].lower() not in allowed_exts:
+                          continue
+                      fpath = os.path.join(dirpath, fn)
+                      with open(fpath, encoding="utf-8", errors="ignore") as f:
+                          for lineno, line in enumerate(f, 1):
+                              for m in stream_url_re.finditer(line):
+                                  url = m.group(0)
+                                  lower = url.lower()
+                                  if "example.org/" in lower or "example.com/" in lower:
+                                      continue
+                                  if "raw.githubusercontent.com/iptv-org/iptv/master/streams/${" in url:
+                                      continue
+                                  hits.append(f"{fpath}:{lineno}: {line.strip()[:120]}")
+
+          if hits:
+              print("Hardcoded stream URLs detected:")
+              for h in hits:
+                  print(f"  {h}")
+              sys.exit(1)
+
+          print(f"Compliance OK: {len(data)} blocklist entries ({len(domains)} domains, {len(channels)} channels), 0 hardcoded stream URLs.")
+          PY
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build

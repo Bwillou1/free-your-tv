@@ -71,7 +71,12 @@ function parsePublicM3u(
     if (!line) continue;
     if (line.startsWith('#EXTINF')) {
       pendingInfo = line;
-      pendingSkip = false;
+      pendingSkip = /\blicense_(?:type|key)\b/i.test(line);
+      continue;
+    }
+    if (line.startsWith('#KODIPROP') || /\blicense_(?:type|key)\b/i.test(line)) {
+      // Skip entries declaring DRM or external license directives.
+      pendingSkip = true;
       continue;
     }
     if (line.startsWith('#EXTVLCOPT')) {

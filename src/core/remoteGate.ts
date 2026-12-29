@@ -51,12 +51,16 @@ function isLocalDev(): boolean {
   return host === 'localhost' || host === '127.0.0.1' || host === '';
 }
 
-function getHostname(rawUrl: string): string {
+function isSecureHttpsUrl(rawUrl: string): boolean {
   try {
-    return new URL(rawUrl).hostname.toLowerCase();
+    return new URL(rawUrl).protocol === 'https:';
   } catch {
-    return '';
+    return false;
   }
+}
+
+function safeHttpsString(value: unknown, fallback: string): string {
+  return typeof value === 'string' && isSecureHttpsUrl(value) ? value : fallback;
 }
 
 function parseRemoteBlocklist(value: unknown): {
@@ -180,6 +184,9 @@ function notify(): void {
 }
 
 async function fetchNoStore(url: string): Promise<Response> {
+  if (!isSecureHttpsUrl(url)) {
+    throw new Error('Refusing non-HTTPS remote gate URL');
+  }
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
@@ -263,11 +270,11 @@ export function syncRemoteGate(): Promise<void> {
                 ? parsed.syncIntervalMinutes
                 : 5,
             message: typeof parsed.message === 'string' ? parsed.message : '',
-            apiBase: typeof parsed.apiBase === 'string' ? parsed.apiBase : 'https://iptv-org.github.io/api',
-            epgTemplate: typeof parsed.epgTemplate === 'string' ? parsed.epgTemplate : '',
-            wallpaperBaseUrl: typeof parsed.wallpaperBaseUrl === 'string' ? parsed.wallpaperBaseUrl : '',
+            apiBase: safeHttpsString(parsed.apiBase, 'https://iptv-org.github.io/api'),
+            epgTemplate: safeHttpsString(parsed.epgTemplate, ''),
+            wallpaperBaseUrl: safeHttpsString(parsed.wallpaperBaseUrl, ''),
             blocklistUrls: Array.isArray(parsed.blocklistUrls)
-              ? parsed.blocklistUrls.filter((u): u is string => typeof u === 'string')
+              ? parsed.blocklistUrls.filter((u): u is string => typeof u === 'string' && isSecureHttpsUrl(u))
               : [REMOTE_BLOCKLIST_URL],
             defaultCountry: typeof parsed.defaultCountry === 'string' ? parsed.defaultCountry : 'CA'
           };
@@ -345,9 +352,17 @@ export function isChannelBlockedByGate(values: Array<string | undefined>): boole
 
 export function isUrlBlockedByGate(url: string): boolean {
   if (!enabled || killSwitch) return true;
-  if (!url || blockedDomains.size === 0) return false;
-  const host = getHostname(url);
-  if (!host) return false;
+  if (!url) return false;
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return true;
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return true;
+  if (blockedDomains.size === 0) return false;
+  const host = parsed.hostname.toLowerCase();
+  if (!host) return true;
   for (const domain of blockedDomains) {
     if (host === domain || host.endsWith(`.${domain}`)) return true;
   }

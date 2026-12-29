@@ -159,24 +159,95 @@ export function parseBlocklist(value: unknown): BlocklistEntry[] {
   return entries;
 }
 
-/** Inspect every key tag; only the explicit METHOD=NONE exemption is allowed. */
+const PRIVATE_TOKEN_AUTH_PARAMS = new Set([
+  'hdnea',
+  'hdnts',
+  'edgeauth',
+  'k_sig',
+  'key-pair-id',
+  'policy',
+  'signature'
+]);
+
+const DRM_DIRECTIVE_PATTERN = /^#KODIPROP\s*:|\blicense_(?:type|key)\b/i;
+const SESSION_DATA_DRM_PATTERN =
+  /\b(?:drm|license|widevine|playready|fairplay|clearkey|streamingkeydelivery)\b/i;
+
+/** Detect signed private CDN token-auth query parameters without flagging anonymous session tokens. */
+export function hasPrivateTokenAuth(rawUrl: string): boolean {
+  if (!rawUrl) return false;
+  try {
+    const parsed = new URL(rawUrl);
+    for (const key of parsed.searchParams.keys()) {
+      if (PRIVATE_TOKEN_AUTH_PARAMS.has(key.toLowerCase())) return true;
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
+/**
+ * Inspect every line of an HLS manifest for encryption/DRM indicators.
+ * Rejects `#EXT-X-KEY`, `#EXT-X-SESSION-KEY` (except explicit `METHOD=NONE`
+ * without a `skd://` URI), `METHOD=AES-128`, `METHOD=SAMPLE-AES`, `skd://`,
+ * M3U license directives (`#KODIPROP`, `license_type`, `license_key`), and
+ * `#EXT-X-SESSION-DATA` entries referencing DRM/license systems.
+ */
 export function inspectHlsManifest(
   manifest: string,
   channel?: StreamChannelIdentity
 ): StreamRejection | null {
   for (const rawLine of manifest.split(/\r?\n/)) {
     const line = rawLine.trim();
-    const match = line.match(/^#EXT-X-(?:SESSION-)?KEY\s*:\s*(.*)$/i);
-    if (!match) continue;
-    const attributes = match[1];
-    const methodMatch = attributes.match(/(?:^|,)\s*METHOD\s*=\s*(?:"([^"]*)"|([^,]*))/i);
-    const method = (methodMatch?.[1] ?? methodMatch?.[2] ?? '').trim().toUpperCase();
-    if (method === 'NONE') continue;
-    return {
-      reason: method === 'AES-128' || method === 'AES-256' ? 'encrypted' : 'drm',
-      channel: channel?.name,
-      method: method || 'UNKNOWN'
-    };
+    if (!line) continue;
+
+    if (DRM_DIRECTIVE_PATTERN.test(line)) {
+      return {
+        reason: 'drm',
+        channel: channel?.name,
+        method: 'LICENSE_DIRECTIVE'
+      };
+    }
+
+    if (/^#EXT-X-SESSION-DATA\s*:/i.test(line) && SESSION_DATA_DRM_PATTERN.test(line)) {
+      return {
+        reason: 'drm',
+        channel: channel?.name,
+        method: 'SESSION_DATA_DRM'
+      };
+    }
+
+    if (/skd:\/\//i.test(line)) {
+      return {
+        reason: 'drm',
+        channel: channel?.name,
+        method: 'FAIRPLAY'
+      };
+    }
+
+    const explicitMethodMatch = line.match(/METHOD\s*=\s*"?(AES-128|AES-256|SAMPLE-AES(?:-[A-Z0-9]+)?)"?/i);
+    const keyTagMatch = line.match(/^#EXT-X-(?:SESSION-)?KEY\s*:\s*(.*)$/i);
+    if (keyTagMatch) {
+      const attributes = keyTagMatch[1];
+      const methodMatch = attributes.match(/(?:^|,)\s*METHOD\s*=\s*(?:"([^"]*)"|([^,]*))/i);
+      const method = (methodMatch?.[1] ?? methodMatch?.[2] ?? '').trim().toUpperCase();
+      if (method === 'NONE') continue;
+      return {
+        reason: method === 'AES-128' || method === 'AES-256' ? 'encrypted' : 'drm',
+        channel: channel?.name,
+        method: method || 'UNKNOWN'
+      };
+    }
+
+    if (explicitMethodMatch) {
+      const method = explicitMethodMatch[1].toUpperCase();
+      return {
+        reason: method === 'AES-128' || method === 'AES-256' ? 'encrypted' : 'drm',
+        channel: channel?.name,
+        method
+      };
+    }
   }
   return null;
 }
@@ -475,6 +546,9 @@ export class StreamGuard {
     }
     if (isUrlBlockedByGate(url)) {
       return { reason: 'blocklist', channel: channel?.name };
+    }
+    if (hasPrivateTokenAuth(url)) {
+      return { reason: 'drm', channel: channel?.name, method: 'TOKEN_AUTH' };
     }
     if (!this.isChannelBlocked(channel)) return null;
     return { reason: 'blocklist', channel: channel?.name };

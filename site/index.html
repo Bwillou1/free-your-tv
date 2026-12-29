@@ -5,6 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#09090b" />
     <title>free-your-tv</title>
+    <style id="antiClickjack">body{display:none !important;}</style>
+    <script>
+      // OWASP Clickjacking Defense fallback for static hosts without custom HTTP headers.
+      if (self === top) {
+        const acj = document.getElementById('antiClickjack');
+        if (acj) acj.remove();
+      } else {
+        try {
+          top.location = self.location;
+        } catch {
+          document.documentElement.replaceChildren();
+        }
+      }
+    </script>
     <link rel="canonical" href="https://bwillou1.github.io/free-your-tv/" />
     <meta
       name="description"
