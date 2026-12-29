@@ -4,8 +4,10 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/log"
 )
 
@@ -15,9 +17,17 @@ const (
 	viewMenu viewState = iota
 	viewDevices
 	viewIPInput
+	viewPairAddrInput
+	viewPairCodeInput
 	viewWorking
 	viewResult
 )
+
+type tickMsg time.Time
+
+type remoteStatusMsg struct {
+	status remoteStatus
+}
 
 type doneMsg struct {
 	title string
@@ -26,32 +36,32 @@ type doneMsg struct {
 }
 
 type model struct {
-	cursor   int
-	choices  []string
-	state    viewState
-	adbPath  string
-	adbErr   error
-	devices  []adbDevice
-	ipInput  string
-	status   string
-	result   doneMsg
-	logger   *log.Logger
-	quitting bool
+	locale      Locale
+	cursor      int
+	state       viewState
+	adbPath     string
+	adbErr      error
+	devices     []adbDevice
+	remote      remoteStatus
+	remoteReady bool
+	ipInput     string
+	pairAddr    string
+	pairCode    string
+	workingMsg  string
+	frame       int
+	result      doneMsg
+	logger      *log.Logger
+	quitting    bool
 }
 
-func initialModel(logger *log.Logger) model {
+func initialModel(logger *log.Logger, locale Locale) model {
 	adb, err := findADB()
 	var devs []adbDevice
 	if err == nil {
 		devs, _ = listADBDevices(adb)
 	}
 	return model{
-		choices: []string{
-			"Install / Update on Android TV / Google TV / Fire TV",
-			"Connect a TV by IP address (ADB :5555)",
-			"Check connected TVs & local tools",
-			"Quit",
-		},
+		locale:  locale,
 		state:   viewMenu,
 		adbPath: adb,
 		adbErr:  err,
@@ -60,9 +70,36 @@ func initialModel(logger *log.Logger) model {
 	}
 }
 
-func (m model) Init() tea.Cmd { return nil }
+func tickCmd() tea.Cmd {
+	return tea.Tick(90*time.Millisecond, func(t time.Time) tea.Msg {
+		return tickMsg(t)
+	})
+}
 
-func runInstallCmd(adb, serial string) tea.Cmd {
+func fetchRemoteCmd(locale Locale) tea.Cmd {
+	return func() tea.Msg {
+		return remoteStatusMsg{status: fetchRemoteStatus(locale)}
+	}
+}
+
+func (m model) Init() tea.Cmd {
+	return tea.Batch(tickCmd(), fetchRemoteCmd(m.locale))
+}
+
+func (m model) menuItems() []string {
+	s := getStrings(m.locale)
+	return []string{
+		s.MenuInstall,
+		s.MenuConnect,
+		s.MenuPair,
+		s.MenuRemoteCheck,
+		s.MenuLanguage,
+		s.MenuDiag,
+		s.MenuQuit,
+	}
+}
+
+func runInstallCmd(adb, serial string, s Strings) tea.Cmd {
 	return func() tea.Msg {
 		lines := []string{}
 		apkPath := hasLocalAPK()
@@ -70,49 +107,90 @@ func runInstallCmd(adb, serial string) tea.Cmd {
 		if apkPath == "" {
 			url, err := fetchLatestAPKURL()
 			if err != nil {
-				return doneMsg{title: "Download failed", err: err}
+				return doneMsg{title: s.ErrTitle, err: err}
 			}
 			tmp, err := os.CreateTemp("", "freeyourtv-*.apk")
 			if err != nil {
-				return doneMsg{title: "Temp file error", err: err}
+				return doneMsg{title: s.ErrTitle, err: err}
 			}
 			apkPath = tmp.Name()
 			tmp.Close()
 			cleanup = true
 			if err := downloadFile(url, apkPath); err != nil {
 				os.Remove(apkPath)
-				return doneMsg{title: "APK download failed", err: err}
+				return doneMsg{title: s.ErrTitle, err: err}
 			}
-			lines = append(lines, "Downloaded latest APK from GitHub Releases.")
+			lines = append(lines, "APK: "+url)
 		} else {
-			lines = append(lines, fmt.Sprintf("Using local build: %s", apkPath))
+			lines = append(lines, "APK: "+apkPath)
 		}
 		if cleanup {
 			defer os.Remove(apkPath)
 		}
 		if err := installAndLaunchAPK(adb, serial, apkPath); err != nil {
-			return doneMsg{title: "Install failed", lines: lines, err: err}
+			return doneMsg{title: s.ErrTitle, lines: lines, err: err}
 		}
-		lines = append(lines,
-			fmt.Sprintf("Installed %s on %s (settings kept).", androidPkg, serial),
-			"Launched FreeYourTV on your TV.",
-		)
-		return doneMsg{title: "Ready to watch!", lines: lines}
+		lines = append(lines, fmt.Sprintf("%s -> %s", androidPkg, serial))
+		return doneMsg{title: s.DoneTitle, lines: lines}
 	}
 }
 
-func runConnectCmd(adb, ip string) tea.Cmd {
+func runConnectCmd(adb, ip string, s Strings) tea.Cmd {
 	return func() tea.Msg {
 		out, err := connectADB(adb, ip)
 		if err != nil {
-			return doneMsg{title: "Connection failed", lines: []string{out}, err: err}
+			return doneMsg{title: s.ErrTitle, lines: []string{out}, err: err}
 		}
-		return doneMsg{title: "Connected to TV", lines: []string{out}}
+		return doneMsg{title: s.DoneTitle, lines: []string{out}}
 	}
 }
 
+func runPairCmd(adb, addr, code string, s Strings) tea.Cmd {
+	return func() tea.Msg {
+		out, err := pairADB(adb, addr, code)
+		if err != nil {
+			return doneMsg{title: s.ErrTitle, lines: []string{out}, err: err}
+		}
+		return doneMsg{title: s.DoneTitle, lines: []string{out}}
+	}
+}
+
+func (m model) buildRemoteReport() doneMsg {
+	s := getStrings(m.locale)
+	if !m.remote.Online {
+		return doneMsg{
+			title: s.RemoteTitle,
+			err:   fmt.Errorf("could not reach %s", remoteConfigURL),
+		}
+	}
+	lines := []string{
+		fmt.Sprintf("%s: v%s", s.CurrentVersion, version),
+		fmt.Sprintf("%s: v%s", s.LatestVersion, m.remote.LatestVersion),
+		fmt.Sprintf("%s: %s", s.ReleaseLabel, m.remote.ReleaseURL),
+		fmt.Sprintf("%s: %v", s.BlocklistLabel, m.remote.BlocklistOK),
+	}
+	if m.remote.Reason != "" {
+		lines = append(lines, fmt.Sprintf("%s: %s", s.ReasonLabel, m.remote.Reason))
+	}
+	return doneMsg{title: s.RemoteTitle, lines: lines}
+}
+
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	s := getStrings(m.locale)
 	switch msg := msg.(type) {
+	case tickMsg:
+		m.frame++
+		return m, tickCmd()
+
+	case remoteStatusMsg:
+		m.remote = msg.status
+		m.remoteReady = true
+		if m.state == viewWorking && m.workingMsg == s.WorkingRemote {
+			m.state = viewResult
+			m.result = m.buildRemoteReport()
+		}
+		return m, nil
+
 	case doneMsg:
 		m.state = viewResult
 		m.result = msg
@@ -129,24 +207,34 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyMsg:
 		switch m.state {
 		case viewMenu:
+			choices := m.menuItems()
 			switch msg.String() {
 			case "ctrl+c", "q":
 				m.quitting = true
 				return m, tea.Quit
+			case "l", "L":
+				m.locale = nextLocale(m.locale)
+				return m, fetchRemoteCmd(m.locale)
+			case "r", "R":
+				m.remoteReady = false
+				if m.adbErr == nil {
+					m.devices, _ = listADBDevices(m.adbPath)
+				}
+				return m, fetchRemoteCmd(m.locale)
 			case "up", "k":
 				if m.cursor > 0 {
 					m.cursor--
 				}
 			case "down", "j":
-				if m.cursor < len(m.choices)-1 {
+				if m.cursor < len(choices)-1 {
 					m.cursor++
 				}
 			case "enter":
 				switch m.cursor {
-				case 0:
+				case 0: // Install / Update
 					if m.adbErr != nil {
 						m.state = viewResult
-						m.result = doneMsg{title: "adb missing", err: m.adbErr}
+						m.result = doneMsg{title: s.ErrTitle, err: m.adbErr}
 						return m, nil
 					}
 					m.devices, _ = listADBDevices(m.adbPath)
@@ -157,32 +245,48 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					}
 					m.cursor = 0
 					m.state = viewDevices
-				case 1:
+				case 1: // Connect IP
 					if m.adbErr != nil {
 						m.state = viewResult
-						m.result = doneMsg{title: "adb missing", err: m.adbErr}
+						m.result = doneMsg{title: s.ErrTitle, err: m.adbErr}
 						return m, nil
 					}
 					m.state = viewIPInput
 					m.ipInput = ""
-				case 2:
+				case 2: // Wireless Pair
+					if m.adbErr != nil {
+						m.state = viewResult
+						m.result = doneMsg{title: s.ErrTitle, err: m.adbErr}
+						return m, nil
+					}
+					m.state = viewPairAddrInput
+					m.pairAddr = ""
+					m.pairCode = ""
+				case 3: // Remote check
+					m.state = viewWorking
+					m.workingMsg = s.WorkingRemote
+					return m, fetchRemoteCmd(m.locale)
+				case 4: // Switch language
+					m.locale = nextLocale(m.locale)
+					return m, fetchRemoteCmd(m.locale)
+				case 5: // Diagnostics
 					lines := []string{}
 					if m.adbErr != nil {
-						lines = append(lines, "adb: NOT FOUND (brew install android-platform-tools)")
+						lines = append(lines, s.ADBMissing)
 					} else {
-						lines = append(lines, "adb: "+m.adbPath)
+						lines = append(lines, s.ADBFound+": "+m.adbPath)
 						m.devices, _ = listADBDevices(m.adbPath)
 						if len(m.devices) == 0 {
-							lines = append(lines, "Devices: none connected yet")
+							lines = append(lines, s.NoDevices)
 						} else {
 							for _, d := range m.devices {
-								lines = append(lines, fmt.Sprintf("Device: %s (%s)", d.Serial, d.State))
+								lines = append(lines, fmt.Sprintf("%s (%s)", d.Serial, d.State))
 							}
 						}
 					}
 					m.state = viewResult
-					m.result = doneMsg{title: "Diagnostics", lines: lines}
-				case 3:
+					m.result = doneMsg{title: s.DiagTitle, lines: lines}
+				case 6: // Quit
 					m.quitting = true
 					return m, tea.Quit
 				}
@@ -208,8 +312,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				if len(m.devices) > 0 {
 					target := m.devices[m.cursor].Serial
 					m.state = viewWorking
-					m.status = fmt.Sprintf("Installing FreeYourTV on %s...", target)
-					return m, runInstallCmd(m.adbPath, target)
+					m.workingMsg = fmt.Sprintf(s.WorkingInstall, target)
+					return m, runInstallCmd(m.adbPath, target, s)
 				}
 			}
 
@@ -229,12 +333,57 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				addr := strings.TrimSpace(m.ipInput)
 				if addr != "" {
 					m.state = viewWorking
-					m.status = fmt.Sprintf("Connecting to %s...", addr)
-					return m, runConnectCmd(m.adbPath, addr)
+					m.workingMsg = fmt.Sprintf(s.WorkingConnect, addr)
+					return m, runConnectCmd(m.adbPath, addr, s)
 				}
 			default:
 				if len(msg.Runes) == 1 {
 					m.ipInput += string(msg.Runes)
+				}
+			}
+
+		case viewPairAddrInput:
+			switch msg.String() {
+			case "ctrl+c":
+				m.quitting = true
+				return m, tea.Quit
+			case "esc":
+				m.state = viewMenu
+				m.cursor = 0
+			case "backspace":
+				if len(m.pairAddr) > 0 {
+					m.pairAddr = m.pairAddr[:len(m.pairAddr)-1]
+				}
+			case "enter":
+				if strings.TrimSpace(m.pairAddr) != "" {
+					m.state = viewPairCodeInput
+				}
+			default:
+				if len(msg.Runes) == 1 {
+					m.pairAddr += string(msg.Runes)
+				}
+			}
+
+		case viewPairCodeInput:
+			switch msg.String() {
+			case "ctrl+c":
+				m.quitting = true
+				return m, tea.Quit
+			case "esc":
+				m.state = viewPairAddrInput
+			case "backspace":
+				if len(m.pairCode) > 0 {
+					m.pairCode = m.pairCode[:len(m.pairCode)-1]
+				}
+			case "enter":
+				if strings.TrimSpace(m.pairCode) != "" {
+					m.state = viewWorking
+					m.workingMsg = fmt.Sprintf(s.WorkingPair, strings.TrimSpace(m.pairAddr))
+					return m, runPairCmd(m.adbPath, strings.TrimSpace(m.pairAddr), strings.TrimSpace(m.pairCode), s)
+				}
+			default:
+				if len(msg.Runes) == 1 {
+					m.pairCode += string(msg.Runes)
 				}
 			}
 
@@ -252,53 +401,128 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+func (m model) renderDashboardCards(s Strings) string {
+	cfgVal := warnStyle.Render(s.StatusChecking)
+	if m.remoteReady {
+		if m.remote.Online {
+			cfgVal = okStyle.Render(s.StatusOnline)
+		} else {
+			cfgVal = errStyle.Render(s.StatusOffline)
+		}
+	}
+
+	verVal := subtitleStyle.Render("v" + version)
+	if m.remoteReady && m.remote.Online {
+		if m.remote.Forced {
+			verVal = errStyle.Render(s.StatusForced)
+		} else if m.remote.HasUpdate {
+			verVal = warnStyle.Render("v" + m.remote.LatestVersion)
+		} else {
+			verVal = okStyle.Render(s.StatusUpToDate)
+		}
+	}
+
+	devVal := warnStyle.Render("0")
+	if len(m.devices) > 0 {
+		devVal = okStyle.Render(fmt.Sprintf("%d TV", len(m.devices)))
+	}
+
+	adbVal := errStyle.Render(s.StatusMissing)
+	if m.adbErr == nil {
+		adbVal = okStyle.Render(s.StatusReady)
+	}
+
+	c1 := cardStyle.Render(cardLabelStyle.Render(s.CardConfig) + "\n" + cfgVal)
+	c2 := cardStyle.Render(cardLabelStyle.Render(s.CardVersion) + "\n" + verVal)
+	c3 := cardStyle.Render(cardLabelStyle.Render(s.CardDevices) + "\n" + devVal)
+	c4 := cardStyle.Render(cardLabelStyle.Render(s.CardADB) + "\n" + adbVal)
+	return lipgloss.JoinHorizontal(lipgloss.Top, c1, " ", c2, " ", c3, " ", c4)
+}
+
 func (m model) View() string {
 	if m.quitting {
 		return ""
 	}
+	s := getStrings(m.locale)
+	spin := spinnerFrames[m.frame%len(spinnerFrames)]
+	langBadge := badgeCyanStyle.Render(strings.ToUpper(string(m.locale)))
+	verBadge := badgeLiveStyle.Render("v" + version)
+
 	header := headerBoxStyle.Render(
-		titleStyle.Render("FreeYourTV") + "  " + badgeStyle.Render("CLI") + "\n" +
-			subtitleStyle.Render("Android TV / Google TV / Fire TV  ·  No AI required"),
+		titleStyle.Render("FreeYourTV") + "  " + verBadge + "  " + langBadge + "\n" +
+			subtitleStyle.Render(s.Tagline),
 	)
+
+	cards := m.renderDashboardCards(s)
+
+	banner := ""
+	if m.remoteReady && m.remote.Online && m.remote.HasUpdate {
+		badge := badgeWarnStyle.Render(s.UpdateBanner)
+		box := updateBannerStyle
+		if m.remote.Forced {
+			badge = badgeDangerStyle.Render(s.UpdateForced)
+			box = forcedBannerStyle
+		}
+		line := badge + "  " + titleStyle.Render(fmt.Sprintf("v%s  ->  v%s", version, m.remote.LatestVersion))
+		if m.remote.Reason != "" {
+			line += "\n" + hintStyle.Render(m.remote.Reason)
+		}
+		banner = "\n" + box.Render(line)
+	}
 
 	var body string
 	switch m.state {
 	case viewMenu:
 		var b strings.Builder
-		for i, c := range m.choices {
+		for i, c := range m.menuItems() {
 			if m.cursor == i {
-				b.WriteString(selectedItemStyle.Render("> " + c))
+				b.WriteString(selectedItemStyle.Render("▸ " + c))
 			} else {
 				b.WriteString(menuItemStyle.Render("  " + c))
 			}
 			b.WriteString("\n")
 		}
 		body = panelStyle.Render(strings.TrimRight(b.String(), "\n")) +
-			"\n" + hintStyle.Render("↑/↓ move  ·  enter select  ·  q quit")
+			"\n" + hintStyle.Render(s.HintMenu)
 
 	case viewDevices:
 		var b strings.Builder
-		b.WriteString(titleStyle.Render("Select a connected TV:") + "\n\n")
+		b.WriteString(titleStyle.Render(s.SelectTV) + "\n\n")
 		for i, d := range m.devices {
 			label := fmt.Sprintf("%s  (%s)", d.Serial, d.State)
 			if m.cursor == i {
-				b.WriteString(selectedItemStyle.Render("> " + label))
+				b.WriteString(selectedItemStyle.Render("▸ " + label))
 			} else {
 				b.WriteString(menuItemStyle.Render("  " + label))
 			}
 			b.WriteString("\n")
 		}
 		body = panelStyle.Render(strings.TrimRight(b.String(), "\n")) +
-			"\n" + hintStyle.Render("↑/↓ move  ·  enter install & launch  ·  esc back")
+			"\n" + hintStyle.Render(s.HintDevices)
 
 	case viewIPInput:
 		body = panelStyle.Render(
-			titleStyle.Render("Enter TV IP address (port :5555 added automatically):") + "\n\n" +
+			titleStyle.Render(s.EnterIP) + "\n\n" +
 				subtitleStyle.Render("› ") + m.ipInput + "▌",
-		) + "\n" + hintStyle.Render("enter connect  ·  esc back")
+		) + "\n" + hintStyle.Render(s.HintInput)
+
+	case viewPairAddrInput:
+		body = panelStyle.Render(
+			titleStyle.Render(s.EnterPairAddr) + "\n\n" +
+				subtitleStyle.Render("› ") + m.pairAddr + "▌",
+		) + "\n" + hintStyle.Render(s.HintInput)
+
+	case viewPairCodeInput:
+		body = panelStyle.Render(
+			titleStyle.Render(s.EnterPairCode) + "\n\n" +
+				subtitleStyle.Render("› ") + m.pairCode + "▌",
+		) + "\n" + hintStyle.Render(s.HintInput)
 
 	case viewWorking:
-		body = panelStyle.Render(subtitleStyle.Render("● ") + m.status)
+		body = panelStyle.Render(
+			subtitleStyle.Render(spin+" ") + titleStyle.Render(m.workingMsg) + "\n\n" +
+				renderProgressBar(m.frame, 44),
+		)
 
 	case viewResult:
 		var b strings.Builder
@@ -312,8 +536,8 @@ func (m model) View() string {
 			b.WriteString("  " + line + "\n")
 		}
 		body = panelStyle.Render(strings.TrimRight(b.String(), "\n")) +
-			"\n" + hintStyle.Render("enter back to menu  ·  q quit")
+			"\n" + hintStyle.Render(s.HintResult)
 	}
 
-	return "\n" + header + "\n" + body + "\n"
+	return "\n" + header + "\n" + cards + banner + "\n" + body + "\n"
 }
