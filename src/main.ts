@@ -38,7 +38,7 @@ import { openLibraryModal, type DockItem, type LibraryModalHandle } from './ui/L
 import { openTvGuideModal, type TvGuideModalHandle } from './ui/TvGuideModal';
 import { openPlayerOverlay, type PlayerOverlayHandle } from './ui/PlayerOverlay';
 import { openScreensaver, type ScreensaverHandle } from './ui/Screensaver';
-import { renderEpgStrip } from './ui/EpgStrip';
+import { focusEpgStrip, renderEpgStrip } from './ui/EpgStrip';
 import { openStreamLockScreen, type StreamLockHandle } from './ui/StreamLockScreen';
 import { type PlayerController } from './player/hlsPlayer';
 import { getActiveWallpapers } from './config/wallpapers';
@@ -159,7 +159,7 @@ let previewTimer: number | null = null;
 let previewLockHandle: StreamLockHandle | null = null;
 let wallpaperTimer: number | null = null;
 let tvPseudonym = initialTvState?.pseudonym ?? '';
-let homeFocus: 'ribbon' | 'epg' = 'ribbon';
+let homeFocus: 'ribbon' | 'epg' | 'settings' = 'ribbon';
 let epgChannelId: string | null = null;
 let epgRequest = 0;
 let epgLoading = false;
@@ -742,13 +742,35 @@ function navigateFromRemote(direction: 'left' | 'right' | 'up' | 'down'): void {
   }
   const applicationFilter = (): 'apps' | 'shortcuts' | 'all' =>
     apps.length > 0 ? 'apps' : getWebTvShortcuts(catalogRegion).length > 0 ? 'shortcuts' : 'all';
+  if (homeFocus === 'settings') {
+    if (direction === 'down') {
+      homeFocus = 'epg';
+      epgSlot.querySelector('.home-epg')?.classList.add('is-focused');
+      headerSlot.querySelector<HTMLElement>('[data-role="settings-btn"]')?.blur();
+      focusEpgStrip(epgSlot);
+    }
+    return;
+  }
   if (homeFocus === 'epg') {
-    if (direction === 'down' || direction === 'right') {
+    if (direction === 'up') {
+      homeFocus = 'settings';
+      epgSlot.querySelector('.home-epg')?.classList.remove('is-focused');
+      headerSlot.querySelector<HTMLElement>('[data-role="settings-btn"]')?.focus();
+      return;
+    }
+    if (direction === 'down') {
+      homeFocus = 'ribbon';
+      epgSlot.querySelector('.home-epg')?.classList.remove('is-focused');
+      updateRibbonFocus(focusedIndex);
+      return;
+    }
+    if (direction === 'right') {
       homeFocus = 'ribbon';
       openLibrary('', applicationFilter());
       return;
     }
     homeFocus = 'ribbon';
+    epgSlot.querySelector('.home-epg')?.classList.remove('is-focused');
     updateRibbonFocus(focusedIndex);
     return;
   }
@@ -758,8 +780,15 @@ function navigateFromRemote(direction: 'left' | 'right' | 'up' | 'down'): void {
     return;
   }
   if (direction === 'up') {
-    homeFocus = 'ribbon';
-    updateRibbonFocus(focusedIndex);
+    const epgVisible = !epgSlot.hidden && Boolean(epgSlot.querySelector('[data-role="epg-card"]'));
+    if (epgVisible) {
+      homeFocus = 'epg';
+      epgSlot.querySelector('.home-epg')?.classList.add('is-focused');
+      focusEpgStrip(epgSlot);
+    } else {
+      homeFocus = 'settings';
+      headerSlot.querySelector<HTMLElement>('[data-role="settings-btn"]')?.focus();
+    }
     return;
   }
   if (count === 0) return;
@@ -772,6 +801,10 @@ function selectFocusedItem(): void {
   if (hasPlaybackLock()) return;
   if (guideHandle) {
     guideHandle.select();
+    return;
+  }
+  if (homeFocus === 'settings' && !libraryHandle) {
+    openSettings();
     return;
   }
   if (homeFocus === 'epg' && !libraryHandle) {

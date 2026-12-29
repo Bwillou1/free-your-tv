@@ -104,9 +104,13 @@ export function playHlsStream(
     const playerPolicy = getPlayerPolicy();
     const highPerfDevice =
       typeof navigator !== 'undefined' && (navigator.hardwareConcurrency ?? 0) >= 6;
+    const isPackagedWebView =
+      typeof window !== 'undefined' &&
+      (window.location.protocol === 'file:' || 'tizen' in window);
     hls = new Hls({
-      enableWorker: true,
-      lowLatencyMode: true,
+      // Disable Blob Web Workers inside file:// packaged TV WebViews (Samsung Tizen 9.0).
+      enableWorker: !isPackagedWebView,
+      lowLatencyMode: !isPackagedWebView,
       capLevelToPlayerSize: !highPerfDevice,
       maxBufferLength: playerPolicy.maxBufferLength,
       liveSyncDurationCount: playerPolicy.liveSyncDurationCount,
