@@ -36,7 +36,7 @@ sub init()
     m.selectedCategoryKey = "all"
     m.selectedRow = 0
     m.scrollOffset = 0
-    m.visibleRows = 7
+    m.visibleRows = 6
     m.rowNodes = []
 
     m.categoryList.observeField("itemFocused", "onCategoryFocused")
@@ -323,10 +323,10 @@ sub renderGuideGrid()
 
         isSelected = (m.focusZone = "grid" and idx = m.selectedRow)
 
-        ' Primary live programme block
+        ' Primary live programme block (stays within x=1824 safe margin)
         blk = CreateObject("roSGNode", "Rectangle")
-        blk.translation = [256, 6]
-        blk.width = 860
+        blk.translation = [252, 6]
+        blk.width = 796
         blk.height = 92
         if isSelected then
             blk.color = "0xFFFFFFFF"
@@ -337,8 +337,8 @@ sub renderGuideGrid()
 
         blkTitle = CreateObject("roSGNode", "Label")
         blkTitle.text = ch.title
-        blkTitle.translation = [282, 22]
-        blkTitle.width = 800
+        blkTitle.translation = [278, 22]
+        blkTitle.width = 744
         blkTitle.maxLines = 1
         blkTitle.wrap = false
         if isSelected then
@@ -355,8 +355,8 @@ sub renderGuideGrid()
             catText = "General"
         end if
         blkSub.text = t("hero.live") + "  ·  " + catText + "  ·  " + m.region
-        blkSub.translation = [282, 60]
-        blkSub.width = 800
+        blkSub.translation = [278, 60]
+        blkSub.width = 744
         blkSub.maxLines = 1
         blkSub.wrap = false
         if isSelected then
@@ -367,18 +367,18 @@ sub renderGuideGrid()
         blkSub.font = "font:SmallestSystemFont"
         rowGrp.appendChild(blkSub)
 
-        ' Secondary upcoming block (clean visual timeline card)
+        ' Secondary upcoming block (clean visual timeline card, right edge <= 1824)
         blk2 = CreateObject("roSGNode", "Rectangle")
-        blk2.translation = [1128, 6]
-        blk2.width = 480
+        blk2.translation = [1062, 6]
+        blk2.width = 410
         blk2.height = 92
         blk2.color = "0x111115FF"
         rowGrp.appendChild(blk2)
 
         blk2Lbl = CreateObject("roSGNode", "Label")
         blk2Lbl.text = m.tSlot1.text + "  " + ch.title
-        blk2Lbl.translation = [1152, 36]
-        blk2Lbl.width = 432
+        blk2Lbl.translation = [1084, 36]
+        blk2Lbl.width = 366
         blk2Lbl.maxLines = 1
         blk2Lbl.wrap = false
         blk2Lbl.color = "0x71717AFF"
@@ -388,7 +388,7 @@ sub renderGuideGrid()
         ' Hairline row divider
         div = CreateObject("roSGNode", "Rectangle")
         div.translation = [0, 102]
-        div.width = 1640
+        div.width = 1472
         div.height = 1
         div.color = "0x27272AFF"
         rowGrp.appendChild(div)

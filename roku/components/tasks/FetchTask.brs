@@ -454,30 +454,32 @@ sub run()
         end if
     end for
 
-    ' 10. Live-verify top priority candidates (fail-closed) so the Home dock
-    '     populates within seconds, then append ALL remaining non-blocked
-    '     HTTPS candidates (verified lazily by ManifestCheckTask on playback).
-    results = []
+    ' 10. Publish ALL valid non-blocked regional candidates immediately so the
+    '     Guide & Catalogue show 100% of available channels right away (e.g. ~100+
+    '     in CA instead of 3-35 while live-checking). Then verify top priority
+    '     candidates and prune any dead/DRM streams from the top of the list.
+    if count > 0 then
+        m.top.channels = candidates
+        m.top.status = "ready"
+    end if
+
+    verifiedTop = []
     maxToCheck = 24
     if count < maxToCheck then
         maxToCheck = count
     end if
-    lastPublishedCount = 0
     for i = 0 to maxToCheck - 1
         cand = candidates[i]
         idKey = LCase(cand.id)
         if getStreamRejection(cand.url, idKey, cand.title, "", blockedChannels, m.blockedDomains) = invalid then
-            results.Push(cand)
-            n = results.Count()
-            if n = 1 or n = 3 or (n - lastPublishedCount >= 4) then
-                m.top.channels = results
-                m.top.status = "ready"
-                lastPublishedCount = n
-            end if
+            verifiedTop.Push(cand)
         end if
     end for
 
-    ' Append remaining valid non-blocked candidates (no arbitrary 35-channel cap).
+    results = []
+    for each vc in verifiedTop
+        results.Push(vc)
+    end for
     if count > maxToCheck then
         for i = maxToCheck to count - 1
             cand = candidates[i]
