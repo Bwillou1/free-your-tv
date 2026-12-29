@@ -6,7 +6,7 @@ interface PlaylistCacheEntry {
   channels: LiveChannel[];
 }
 
-const PLAYLIST_CACHE_MS = 30 * 60 * 1000;
+const PLAYLIST_CACHE_MS = 5 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 8_000;
 
 const playlistCache = new Map<string, PlaylistCacheEntry>();
@@ -170,7 +170,9 @@ export async function getSupplementalPublicChannels(countryCode: string): Promis
   if (!/^[A-Z]{2}$/.test(code)) return [];
 
   const cached = playlistCache.get(code);
-  if (cached && Date.now() - cached.at <= PLAYLIST_CACHE_MS) return cached.channels;
+  if (cached && Date.now() - cached.at <= PLAYLIST_CACHE_MS) {
+    return cached.channels.filter((ch) => !getStreamRejection(ch.streamUrl, ch));
+  }
 
   const existing = playlistRequests.get(code);
   if (existing) return existing;

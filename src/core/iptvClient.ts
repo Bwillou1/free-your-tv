@@ -103,7 +103,7 @@ interface CacheEnvelope<T> {
 
 import { isGateEnabled } from './remoteGate';
 
-const DEFAULT_TTL_MS = 6 * 60 * 60 * 1000;
+const DEFAULT_TTL_MS = 5 * 60 * 1000;
 const DB_NAME = 'free-your-tv-client';
 const DB_VERSION = 1;
 const DB_STORE = 'snapshots';

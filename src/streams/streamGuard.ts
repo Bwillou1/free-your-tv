@@ -13,7 +13,7 @@ import { mergeBlocklistEntries, normalizeBlocklistChannel } from './customBlockl
 export const BLOCKLIST_URL = `https://iptv-org.github.io/api/${IPTV_ENDPOINTS.blocklist}`;
 export const BLOCKLIST_CSV_URL =
   'https://raw.githubusercontent.com/iptv-org/database/master/data/blocklist.csv';
-export const BLOCKLIST_SYNC_INTERVAL_MS = 12 * 60 * 60 * 1000;
+export const BLOCKLIST_SYNC_INTERVAL_MS = 2 * 60 * 1000;
 
 const BLOCKLIST_CACHE_KEY = 'fytv_blocklist_cache_v1';
 const MAX_BLOCKLIST_ENTRIES = 10_000;
