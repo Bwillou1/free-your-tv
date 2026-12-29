@@ -1,0 +1,99 @@
+name: Sensitive Data Guard
+
+on:
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created, edited]
+
+permissions:
+  issues: write
+
+jobs:
+  redact-sensitive:
+    name: Mask confidential data in issues and comments
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check and redact secrets, emails, phones, and private keys
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          BODY_TEXT: ${{ github.event_name == 'issue_comment' && github.event.comment.body || github.event.issue.body }}
+          SENDER_LOGIN: ${{ github.event.sender.login }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request
+
+          sender = os.environ.get("SENDER_LOGIN", "")
+          if sender == "github-actions[bot]":
+              print("Skipping bot's own message.")
+              raise SystemExit(0)
+
+          body = os.environ.get("BODY_TEXT") or ""
+          if "[REDACTED_BY_BOT]" in body:
+              raise SystemExit(0)
+
+          patterns = [
+              ("private_key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
+              ("nostr_nsec", re.compile(r"\bnsec1[a-z0-9]{20,}\b", re.I)),
+              ("github_token", re.compile(r"\b(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b")),
+              ("api_key", re.compile(r"\b(?:AIza[0-9A-Za-z\-_]{20,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9]{20,})\b")),
+              ("email", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")),
+              ("phone", re.compile(r"(?<!\w)(?:\+?\d{1,3}[\s.-]?)?(?:\(\d{3}\)|\d{3})[\s.-]\d{3}[\s.-]\d{4}(?!\w)")),
+          ]
+
+          matched = []
+          for name, rx in patterns:
+              if rx.search(body):
+                  # Ignore GitHub noreply addresses
+                  if name == "email" and "users.noreply.github.com" in body.lower():
+                      continue
+                  matched.append(name)
+
+          if not matched:
+              print("No sensitive data detected.")
+              raise SystemExit(0)
+
+          token = os.environ["GH_TOKEN"]
+          repo = os.environ["REPO"]
+          event_name = os.environ["EVENT_NAME"]
+          issue_number = os.environ["ISSUE_NUMBER"]
+          comment_id = os.environ.get("COMMENT_ID", "")
+
+          headers = {
+              "Accept": "application/vnd.github+json",
+              "Authorization": f"Bearer {token}",
+              "User-Agent": "free-your-tv-sensitive-guard",
+              "Content-Type": "application/json",
+          }
+
+          def api(method, url, payload=None):
+              data = json.dumps(payload).encode("utf-8") if payload is not None else None
+              req = urllib.request.Request(url, data=data, method=method, headers=headers)
+              with urllib.request.urlopen(req, timeout=20) as resp:
+                  raw = resp.read().decode("utf-8", errors="ignore")
+                  return json.loads(raw) if raw else {}
+
+          notice = (
+              "[REDACTED_BY_BOT]\n\n"
+              "This message was automatically hidden because it appeared to contain sensitive or "
+              "personal information (`" + ", ".join(matched) + "`).\n\n"
+              "Do **not** post legal notices, private keys, tokens, emails, or phone numbers in public GitHub issues. "
+              "Use the private notice channel documented in `LEGAL.md` instead.\n\n"
+              "If a secret or private key was exposed, revoke/rotate it immediately."
+          )
+
+          if event_name == "issue_comment" and comment_id:
+              # Deleting a comment also removes its edit history.
+              api("DELETE", f"https://api.github.com/repos/{repo}/issues/comments/{comment_id}")
+              api("POST", f"https://api.github.com/repos/{repo}/issues/{issue_number}/comments", {"body": notice})
+              print(f"Deleted comment {comment_id} and posted redaction notice.")
+          else:
+              # Replace issue body, close, and lock. Note: edit history on issues requires manual deletion by repo owner.
+              api("PATCH", f"https://api.github.com/repos/{repo}/issues/{issue_number}", {"body": notice, "state": "closed"})
+              api("PUT", f"https://api.github.com/repos/{repo}/issues/{issue_number}/lock", {"lock_reason": "spam"})
+              print(f"Redacted, closed, and locked issue #{issue_number}. Owner should delete it manually to erase edit history.")
+          PY
