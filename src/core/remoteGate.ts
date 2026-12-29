@@ -743,7 +743,7 @@ export function syncRemoteGate(): Promise<void> {
             blocklistUrls: Array.isArray(parsed.blocklistUrls)
               ? parsed.blocklistUrls.filter((u): u is string => typeof u === 'string' && isSecureHttpsUrl(u))
               : [REMOTE_BLOCKLIST_URL],
-            defaultCountry: typeof parsed.defaultCountry === 'string' ? parsed.defaultCountry : 'CA'
+            defaultCountry: typeof parsed.defaultCountry === 'string' ? parsed.defaultCountry : 'US'
           };
           scheduleInterval(config.syncIntervalMinutes * 60 * 1000);
           const customUrl = config.blocklistUrls.find((u) => u.includes('free-your-tv'));

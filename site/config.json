@@ -233,6 +233,6 @@
     "https://iptv-org.github.io/api/blocklist.json",
     "https://bwillou1.github.io/free-your-tv/blocklist.json"
   ],
-  "defaultCountry": "CA",
+  "defaultCountry": "US",
   "supportedLocales": ["en", "fr", "es", "de"]
 }

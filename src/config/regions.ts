@@ -24,4 +24,4 @@ export const PRIORITY_REGIONS: readonly RegionConfig[] = [
   { code: 'ES', labelKey: 'regions.ES', continent: 'western_europe', defaultLocale: 'es' }
 ];
 
-export const DEFAULT_REGION_CODE = 'CA';
+export const DEFAULT_REGION_CODE = 'US';
