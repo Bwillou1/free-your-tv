@@ -401,10 +401,49 @@
   background: rgba(255, 255, 255, 0.045);
 }
 
+.settings-credits-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.settings-repo-qr {
+  flex: 0 0 112px;
+  width: 112px;
+  height: 112px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.settings-repo-qr img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.settings-credits-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.settings-credits-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .settings-credits-link {
-  color: #a7f3d0;
-  font-size: 13px;
+  color: #22c55e;
+  font-family: var(--font-mono);
+  font-size: 12px;
   text-decoration: none;
+  word-break: break-all;
 }
 
 .settings-credits-link:hover,

@@ -64,7 +64,7 @@
     "syncShield": "Synchronize blocklist now",
     "disclaimer": "This app hosts no video, circumvents no DRM, and indexes only public community-directory streams.",
     "legalSection": "License & credits",
-    "licenseText": "free-your-tv is available under the MIT License.",
+    "licenseText": "free-your-tv (© 2026 William Guindon) is available under the MIT License.",
     "creditsText": "Wallpapers are CC0; channel metadata and the blocklist come from the iptv-org community directory. See CREDITS.md for sources.",
     "creditsLink": "iptv-org/database"
   },
