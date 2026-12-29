@@ -8,31 +8,80 @@
       height="1080"
       color="0x09090BFF" />
 
+    <Poster
+      id="wallpaper"
+      width="1920"
+      height="1080"
+      loadDisplayMode="scaleToFill"
+      uri="https://bwillou1.github.io/free-your-tv/app/wallpapers/06-osorezan-lake-usoriyama.jpg" />
+
+    <Rectangle
+      id="scrimTop"
+      width="1920"
+      height="340"
+      color="0x09090B88" />
+    <Rectangle
+      id="scrimBottom"
+      translation="[0, 440]"
+      width="1920"
+      height="640"
+      color="0x09090BCC" />
+
     <Label
-      id="header"
-      text="free-your-tv"
-      translation="[80, 54]"
-      width="900"
-      color="0xF4F4F5FF"
+      id="greeting"
+      text="FREE-YOUR-TV"
+      translation="[88, 62]"
+      width="500"
+      color="0xD4D4D8FF"
+      font="font:SmallestSystemFont" />
+
+    <Label
+      id="clock"
+      text="00:00"
+      translation="[88, 92]"
+      width="420"
+      color="0xFFFFFFFF"
       font="font:LargeBoldSystemFont" />
 
     <Label
-      id="status"
-      text="Syncing blocklist and public directory..."
-      translation="[80, 120]"
-      width="1200"
-      color="0x8E8E93FF"
+      id="meta"
+      text="CA  /  v1.0.1"
+      translation="[1440, 74]"
+      width="392"
+      horizAlign="right"
+      color="0xD4D4D8FF"
       font="font:SmallSystemFont" />
 
-    <LabelList
-      id="channelList"
-      translation="[80, 190]"
-      itemSize="[640, 62]"
-      numRows="12"
-      color="0xF4F4F5FF"
-      focusedColor="0x09090BFF"
-      focusRowColor="0xFFFFFFFF"
-      vertFocusAnimationStyle="fixedFocusWrap" />
+    <Label
+      id="focusedTitle"
+      text="Chargement des chaines..."
+      translation="[88, 420]"
+      width="1400"
+      color="0xFFFFFFFF"
+      font="font:LargeBoldSystemFont" />
+
+    <Label
+      id="focusedMeta"
+      text="Synchronisation de la blocklist et des flux publics"
+      translation="[88, 492]"
+      width="1400"
+      color="0xA1A1AAFF"
+      font="font:SmallSystemFont" />
+
+    <RowList
+      id="channelRows"
+      translation="[88, 560]"
+      itemComponentName="ChannelCard"
+      numRows="2"
+      itemSize="[1744, 246]"
+      rowItemSize="[[324, 194]]"
+      rowItemSpacing="[[22, 0]]"
+      rowLabelOffset="[[0, 12]]"
+      showRowLabel="[true]"
+      rowLabelColor="0xA1A1AAFF"
+      rowFocusAnimationStyle="floatingFocus"
+      drawFocusFeedback="false"
+      focusXOffset="[0]" />
 
     <Video
       id="videoPlayer"

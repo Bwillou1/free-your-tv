@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="ChannelCard" extends="Group">
+  <interface>
+    <field id="itemContent" type="node" onChange="onContentChanged" />
+    <field id="focusPercent" type="float" onChange="onFocusChanged" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/ChannelCard.brs" />
+  <children>
+    <Rectangle
+      id="border"
+      width="324"
+      height="194"
+      color="0xFFFFFF00" />
+    <Rectangle
+      id="cardBg"
+      translation="[2, 2]"
+      width="320"
+      height="190"
+      color="0x111113EE" />
+    <Label
+      id="numBadge"
+      translation="[16, 12]"
+      width="60"
+      color="0x8E8E93FF"
+      font="font:SmallestSystemFont" />
+    <Rectangle
+      id="liveDot"
+      translation="[290, 18]"
+      width="10"
+      height="10"
+      color="0x22C55EFF" />
+    <Poster
+      id="logo"
+      translation="[60, 44]"
+      width="200"
+      height="92"
+      loadDisplayMode="scaleToFit" />
+    <Label
+      id="fallbackTitle"
+      translation="[16, 72]"
+      width="288"
+      height="50"
+      horizAlign="center"
+      vertAlign="center"
+      wrap="true"
+      color="0xF4F4F5FF"
+      font="font:SmallBoldSystemFont" />
+    <Label
+      id="title"
+      translation="[16, 152]"
+      width="288"
+      horizAlign="left"
+      color="0xD4D4D8FF"
+      font="font:SmallestSystemFont" />
+  </children>
+</component>
