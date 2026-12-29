@@ -432,7 +432,7 @@ document.querySelectorAll('.region-link').forEach((btn) => {
         // Ignore storage restrictions.
       }
     }
-    window.location.href = './app/';
+    window.location.href = `./app/?lang=${encodeURIComponent(activeLang)}&region=${encodeURIComponent(region || 'CA')}`;
   });
 });
 

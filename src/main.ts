@@ -56,6 +56,38 @@ import {
 
 const initialTvState = loadTvSyncState();
 let preferences = initialTvState?.settings ?? loadPreferences();
+
+// Apply optional shareable launch parameters (?lang=fr&region=CA&category=news)
+// and immediately strip them from the address bar so the URL stays clean.
+let initialGuideCategory: string | null = null;
+try {
+  const launchParams = new URLSearchParams(window.location.search);
+  let consumed = false;
+  const urlLang = launchParams.get('lang')?.toLowerCase();
+  if (urlLang && ['en', 'fr', 'es', 'de'].includes(urlLang)) {
+    preferences = mergePreferences(preferences, { locale: urlLang as 'en' | 'fr' | 'es' | 'de' });
+    saveLocale(preferences.locale);
+    consumed = true;
+  }
+  const urlRegion = launchParams.get('region')?.toUpperCase();
+  if (urlRegion && /^[A-Z]{2}$/.test(urlRegion)) {
+    preferences = mergePreferences(preferences, { region: urlRegion });
+    saveRegion(preferences.region);
+    consumed = true;
+  }
+  const urlCategory = launchParams.get('category')?.toLowerCase();
+  if (urlCategory && ['all', 'favorites', 'news', 'general', 'movies', 'docs', 'sports', 'music', 'kids', 'world'].includes(urlCategory)) {
+    initialGuideCategory = urlCategory;
+    consumed = true;
+  }
+  if (consumed) {
+    savePreferences(preferences);
+    window.history.replaceState({}, '', window.location.pathname);
+  }
+} catch {
+  // Ignore URL API restrictions.
+}
+
 setLocale(preferences.locale);
 applyPreferencesToDocument(preferences);
 
@@ -214,7 +246,7 @@ function updateRibbonFocus(index: number): void {
   void updateHomeEpg(items[index]);
 }
 
-function openTvGuide(): void {
+function openTvGuide(initialFilter?: string): void {
   if (hasPlaybackLock() || guideHandle || libraryHandle || playerHandle || settingsHandle || screensaverHandle) return;
   clearLiveBackdrop();
   guideHandle = openTvGuideModal({
@@ -230,6 +262,14 @@ function openTvGuide(): void {
       render();
     }
   });
+  if (initialFilter) {
+    window.setTimeout(() => {
+      const btn = document.querySelector<HTMLButtonElement>(
+        `.tvguide-filter-btn[data-filter="${initialFilter}"]`
+      );
+      btn?.click();
+    }, 50);
+  }
 }
 
 function bindEpgHandlers(): void {
@@ -918,4 +958,10 @@ startStreamGuard();
 window.addEventListener('beforeunload', () => tvPairing?.close(), { once: true });
 ensureTvPairing();
 void loadRegionContent(activeRegion, true);
+if (initialGuideCategory) {
+  const cat = initialGuideCategory;
+  initialGuideCategory = null;
+  window.setTimeout(() => openTvGuide(cat), 250);
+}
+
 void applySmartRegion();
