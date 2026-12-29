@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="OsdBar" extends="Group">
+  <interface>
+    <field id="text" type="string" value="" onChange="onTextChanged" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/utils/theme.brs" />
+  <script type="text/brightscript" uri="pkg:/components/ui/OsdBar.brs" />
+  <children>
+    <Poster
+      id="bg"
+      width="360"
+      height="80"
+      uri="pkg:/images/pairing_box.png"
+      visible="false" />
+    <Label
+      id="label"
+      text=""
+      translation="[0, 0]"
+      width="360"
+      height="80"
+      horizAlign="center"
+      vertAlign="center"
+      color="0xFFFFFFFF"
+      font="font:LargeBoldSystemFont"
+      visible="false" />
+  </children>
+</component>

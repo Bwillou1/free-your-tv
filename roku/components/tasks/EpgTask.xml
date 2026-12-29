@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="EpgTask" extends="Task">
+  <interface>
+    <field id="country" type="string" value="CA" />
+    <field id="channelId" type="string" value="" />
+    <field id="nowTitle" type="string" value="" />
+    <field id="nextTitle" type="string" value="" />
+    <field id="nextTime" type="string" value="" />
+    <field id="status" type="string" value="loading" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/utils/theme.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/strings.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/i18n.brs" />
+  <script type="text/brightscript" uri="pkg:/components/tasks/EpgTask.brs" />
+</component>

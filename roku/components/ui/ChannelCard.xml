@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="ChannelCard" extends="Group">
+  <interface>
+    <field id="itemContent" type="node" onChange="onContentChanged" />
+    <field id="focusPercent" type="float" onChange="onFocusChanged" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/utils/theme.brs" />
+  <script type="text/brightscript" uri="pkg:/components/ui/ChannelCard.brs" />
+  <children>
+    <Group
+      id="cardGroup"
+      scaleRotateCenter="[154, 86.5]"
+      scale="[1.0, 1.0]">
+      <Poster
+        id="bgPoster"
+        width="308"
+        height="173"
+        uri="pkg:/images/card_bg.png" />
+      <Rectangle
+        id="brandBg"
+        width="308"
+        height="173"
+        color="0x111113FF"
+        visible="false" />
+      <Group id="focusBorder" visible="false">
+        <Rectangle translation="[0, 0]" width="308" height="4" color="0xFFFFFFFF" />
+        <Rectangle translation="[0, 169]" width="308" height="4" color="0xFFFFFFFF" />
+        <Rectangle translation="[0, 0]" width="4" height="173" color="0xFFFFFFFF" />
+        <Rectangle translation="[304, 0]" width="4" height="173" color="0xFFFFFFFF" />
+      </Group>
+      <Label
+        id="favBadge"
+        text="FAV"
+        translation="[230, 10]"
+        width="62"
+        horizAlign="right"
+        color="0x22C55EFF"
+        font="font:SmallestSystemFont"
+        visible="false" />
+      <Poster
+        id="logo"
+        translation="[42, 26]"
+        width="224"
+        height="84"
+        loadDisplayMode="scaleToFit"
+        visible="false" />
+      <Label
+        id="fallbackTitle"
+        translation="[16, 50]"
+        width="276"
+        height="56"
+        horizAlign="center"
+        vertAlign="center"
+        wrap="true"
+        color="0xF4F4F5FF"
+        font="font:SmallBoldSystemFont"
+        visible="false" />
+      <Label
+        id="wordmark"
+        translation="[16, 70]"
+        width="276"
+        height="60"
+        horizAlign="center"
+        vertAlign="center"
+        wrap="true"
+        color="0xFFFFFFFF"
+        font="font:SmallBoldSystemFont"
+        visible="false" />
+      <Label
+        id="title"
+        translation="[16, 128]"
+        width="276"
+        horizAlign="center"
+        color="0xA1A1AAFF"
+        font="font:SmallestSystemFont"
+        visible="false" />
+    </Group>
+  </children>
+</component>

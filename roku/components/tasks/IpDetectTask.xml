@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="IpDetectTask" extends="Task">
+  <interface>
+    <field id="result" type="associativearray" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/utils/strings.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/storage.brs" />
+  <script type="text/brightscript" uri="pkg:/components/tasks/IpDetectTask.brs" />
+</component>

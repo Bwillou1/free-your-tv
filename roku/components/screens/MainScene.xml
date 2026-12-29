@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="MainScene" extends="Scene">
+  <interface>
+    <field id="exitApp" type="boolean" value="false" />
+    <field id="safeZone" type="boolean" value="false" />
+    <field id="deepLink" type="associativearray" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/utils/theme.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/strings.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/i18n.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/storage.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/wallpapers.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/apps.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/safezone.brs" />
+  <script type="text/brightscript" uri="pkg:/components/screens/MainScene.brs" />
+  <children>
+    <HomeScreen
+      id="home" />
+    <TvGuideScene
+      id="tvGuide"
+      visible="false" />
+    <PlayerScene
+      id="player"
+      visible="false" />
+    <SettingsScene
+      id="settings"
+      visible="false" />
+    <WallpaperPickerScene
+      id="wallpaperPicker"
+      visible="false" />
+    <PairingScene
+      id="pairing"
+      visible="false" />
+    <Group
+      id="exitDialog"
+      visible="false"
+      translation="[0, 0]">
+      <Rectangle
+        color="0xB0000000"
+        width="1920"
+        height="1080" />
+      <Rectangle
+        color="0x121216FF"
+        width="720"
+        height="360"
+        translation="[600, 360]" />
+      <Label
+        id="exitDialogTitle"
+        text=""
+        translation="[600, 390]"
+        width="720"
+        horizAlign="center"
+        font="font:LargeBoldSystemFont"
+        color="0xF4F4F5FF" />
+      <Label
+        id="exitDialogMsg"
+        text=""
+        translation="[600, 460]"
+        width="720"
+        horizAlign="center"
+        wrap="true"
+        font="font:SmallSystemFont"
+        color="0x8E8E93FF" />
+      <Button
+        id="exitOkBtn"
+        text=""
+        translation="[660, 560]"
+        minWidth="260"
+        height="72"
+        textColor="0xF4F4F5FF"
+        focusedTextColor="0x09090BFF"
+        showFocusFootprint="true" />
+      <Button
+        id="exitCancelBtn"
+        text=""
+        translation="[1000, 560]"
+        minWidth="260"
+        height="72"
+        textColor="0xF4F4F5FF"
+        focusedTextColor="0x09090BFF"
+        showFocusFootprint="true" />
+    </Group>
+  </children>
+</component>

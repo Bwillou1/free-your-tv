@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="FetchTask" extends="Task">
+  <interface>
+    <field id="country" type="string" value="CA" />
+    <field id="channels" type="array" />
+    <field id="weatherText" type="string" value="" />
+    <field id="errorMessage" type="string" value="" />
+    <field id="status" type="string" value="loading" />
+    <field id="configSource" type="string" value="" />
+    <field id="syncIntervalMinutes" type="integer" value="2" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/utils/theme.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/strings.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/security.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/i18n.brs" />
+  <script type="text/brightscript" uri="pkg:/components/tasks/FetchTask.brs" />
+</component>

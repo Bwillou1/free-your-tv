@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="SettingsScene" extends="Group">
+  <interface>
+    <field id="prefs" type="associativearray" />
+    <field id="requestClose" type="boolean" value="false" />
+    <field id="regionChanged" type="boolean" value="false" />
+    <field id="wallpaperChanged" type="boolean" value="false" />
+    <field id="openWallpaperPicker" type="boolean" value="false" />
+    <field id="openPairing" type="boolean" value="false" />
+    <field id="openGithubQr" type="boolean" value="false" />
+    <field id="headerRefresh" type="boolean" value="false" />
+    <function name="open" />
+    <function name="handleKey" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/utils/theme.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/strings.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/i18n.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/storage.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/wallpapers.brs" />
+  <script type="text/brightscript" uri="pkg:/components/screens/SettingsScene.brs" />
+  <children>
+    <Rectangle
+      id="overlay"
+      width="1920"
+      height="1080"
+      color="0x05070CA0"
+      visible="false" />
+
+    <Poster
+      id="panel"
+      translation="[500, 140]"
+      width="920"
+      height="810"
+      uri="pkg:/images/settings_glass.png"
+      visible="false" />
+
+    <Label
+      id="title"
+      text=""
+      translation="[570, 180]"
+      width="780"
+      color="0xFFFFFFFF"
+      font="font:LargeBoldSystemFont"
+      visible="false" />
+
+    <LabelList
+      id="list"
+      translation="[570, 250]"
+      itemSize="[780, 56]"
+      numRows="8"
+      color="0xF4F4F5FF"
+      focusedColor="0xFFFFFFFF"
+      visible="false" />
+
+    <Label
+      id="statusLabel"
+      text=""
+      translation="[570, 720]"
+      width="780"
+      horizAlign="center"
+      wrap="true"
+      color="0xFFD966FF"
+      font="font:SmallestSystemFont"
+      visible="false" />
+
+    <Label
+      id="footer"
+      text=""
+      translation="[570, 775]"
+      width="780"
+      horizAlign="center"
+      color="0xA1A1AAFF"
+      font="font:SmallestSystemFont"
+      visible="false" />
+
+    <Label
+      id="legalLabel"
+      text=""
+      translation="[570, 818]"
+      width="780"
+      horizAlign="center"
+      wrap="true"
+      color="0x8E8E93FF"
+      font="font:SmallestSystemFont"
+      visible="false" />
+  </children>
+</component>

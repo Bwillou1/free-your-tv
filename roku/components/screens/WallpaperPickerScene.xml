@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="WallpaperPickerScene" extends="Group">
+  <interface>
+    <field id="selectedIdx" type="integer" value="0" />
+    <field id="intervalMin" type="integer" value="0" />
+    <field id="changed" type="boolean" value="false" />
+    <field id="requestClose" type="boolean" value="false" />
+    <function name="open" />
+    <function name="handleKey" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/utils/theme.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/strings.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/i18n.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/wallpapers.brs" />
+  <script type="text/brightscript" uri="pkg:/components/screens/WallpaperPickerScene.brs" />
+  <children>
+    <Rectangle
+      width="1920"
+      height="1080"
+      color="0x05070CD9" />
+
+    <Poster
+      translation="[120, 76]"
+      width="1680"
+      height="928"
+      uri="pkg:/images/settings_glass.png" />
+
+    <!-- Header -->
+    <Label
+      id="title"
+      text="Fond d'écran"
+      translation="[176, 114]"
+      width="900"
+      color="0xFFFFFFFF"
+      font="font:LargeBoldSystemFont" />
+
+    <!-- Auto-change toggle pill (top-right) -->
+    <Poster
+      id="autoBtnBg"
+      translation="[1200, 112]"
+      width="370"
+      height="54"
+      uri="pkg:/images/pill_btn.png" />
+    <Label
+      id="autoBtnLabel"
+      text=""
+      translation="[1200, 112]"
+      width="370"
+      height="54"
+      horizAlign="center"
+      vertAlign="center"
+      color="0xFFFFFFFF"
+      font="font:SmallestSystemFont" />
+
+    <Poster
+      id="closeBtnBg"
+      translation="[1588, 112]"
+      width="160"
+      height="54"
+      uri="pkg:/images/pill_btn.png" />
+    <Label
+      id="closeBtnLabel"
+      text="Fermer"
+      translation="[1588, 112]"
+      width="160"
+      height="54"
+      horizAlign="center"
+      vertAlign="center"
+      color="0xFFFFFFFF"
+      font="font:SmallestSystemFont" />
+
+    <!-- Selected wallpaper caption -->
+    <Label
+      id="captionLabel"
+      text=""
+      translation="[176, 184]"
+      width="1560"
+      color="0xA1A1AAFF"
+      font="font:SmallSystemFont" />
+
+    <!-- Visual thumbnail grid (populated dynamically in .brs) -->
+    <Group id="gridGroup" translation="[176, 240]" />
+
+    <!-- Bottom navigation hint -->
+    <Label
+      id="hintLabel"
+      text=""
+      translation="[176, 946]"
+      width="1568"
+      horizAlign="center"
+      color="0x8E8E93FF"
+      font="font:SmallestSystemFont" />
+  </children>
+</component>

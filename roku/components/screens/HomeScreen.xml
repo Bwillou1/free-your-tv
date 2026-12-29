@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="HomeScreen" extends="Group">
+  <interface>
+    <field id="prefs" type="associativearray" />
+    <field id="allChannels" type="array" />
+    <field id="playChannel" type="associativearray" />
+    <field id="openShortcut" type="associativearray" />
+    <field id="openGuide" type="boolean" value="false" />
+    <field id="openSettings" type="boolean" value="false" />
+    <function name="onPrefsReady" />
+    <function name="setHomeFocusZone" />
+    <function name="startFetch" />
+    <function name="applyWallpaper" />
+    <function name="updateHeader" />
+    <function name="handleKey" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/utils/theme.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/strings.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/i18n.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/storage.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/wallpapers.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/apps.brs" />
+  <script type="text/brightscript" uri="pkg:/components/screens/HomeScreen.brs" />
+  <children>
+    <Rectangle
+      id="bg"
+      width="1920"
+      height="1080"
+      color="0x09090BFF" />
+
+    <Poster
+      id="wallpaper"
+      width="1920"
+      height="1080"
+      loadDisplayMode="scaleToFill" />
+
+    <!-- Header: greeting / clock / divider / date / divider / weather (top-left) -->
+    <Group id="header">
+      <Label
+        id="greeting"
+        text=""
+        translation="[88, 52]"
+        width="420"
+        color="0xFFFFFFE8"
+        font="font:SmallestSystemFont" />
+      <Label
+        id="clock"
+        text=""
+        translation="[88, 76]"
+        width="220"
+        color="0xFFFFFFFF"
+        font="font:LargeBoldSystemFont" />
+      <Rectangle
+        translation="[312, 84]"
+        width="2"
+        height="38"
+        color="0xFFFFFF8C" />
+      <Label
+        id="date"
+        text=""
+        translation="[330, 92]"
+        width="240"
+        color="0xF4F4F5F2"
+        font="font:SmallestSystemFont" />
+      <Rectangle
+        id="weatherDivider"
+        translation="[580, 84]"
+        width="2"
+        height="38"
+        color="0xFFFFFF8C" />
+      <Label
+        id="weather"
+        text=""
+        translation="[598, 92]"
+        width="160"
+        color="0xF4F4F5F2"
+        font="font:SmallestSystemFont" />
+
+      <!-- Right column: wallpaper caption + settings gear -->
+      <Label
+        id="wallpaperCaption"
+        text=""
+        translation="[1300, 56]"
+        width="456"
+        horizAlign="right"
+        color="0xF4F4F5E8"
+        font="font:SmallestSystemFont" />
+      <Poster
+        id="gear"
+        translation="[1772, 48]"
+        width="60"
+        height="60"
+        uri="pkg:/images/gear_btn.png" />
+    </Group>
+
+    <!-- Selected channel title ABOVE the TV guide strip -->
+    <Label
+      id="focusedTitle"
+      text="free-your-tv"
+      translation="[138, 636]"
+      width="1400"
+      color="0xFFFFFFFF"
+      font="font:LargeBoldSystemFont" />
+
+    <!-- Guide strip BELOW the selected channel title, above dock -->
+    <GuideStrip
+      id="guideStrip"
+      translation="[132, 718]"
+      nowTitle=""
+      nextTitle=""
+      nextTime=""
+      focused="false" />
+
+    <!-- Frosted dock container -->
+    <Poster
+      id="dockGlass"
+      translation="[132, 816]"
+      width="1656"
+      height="212"
+      uri="pkg:/images/dock_glass.png" />
+
+    <RowList
+      id="dock"
+      translation="[150, 835]"
+      itemComponentName="ChannelCard"
+      numRows="1"
+      itemSize="[1620, 173]"
+      rowItemSize="[[308, 173]]"
+      rowItemSpacing="[[20, 0]]"
+      showRowLabel="[false]"
+      rowFocusAnimationStyle="floatingFocus"
+      drawFocusFeedback="false"
+      focusXOffset="[0]" />
+
+    <!-- State panel (loading / error / empty) -->
+    <Group id="statePanel" visible="false">
+      <Label
+        id="stateText"
+        text=""
+        translation="[132, 880]"
+        width="1656"
+        horizAlign="center"
+        color="0xFFFFFFFF"
+        font="font:MediumSystemFont" />
+    </Group>
+
+    <!-- Full TV Guide overlay (opened from GuideStrip OK) -->
+    <Group id="guideOverlay" visible="false">
+      <Rectangle
+        width="1920"
+        height="1080"
+        color="0x05070CC0" />
+      <Poster
+        translation="[460, 140]"
+        width="1000"
+        height="800"
+        uri="pkg:/images/settings_glass.png" />
+      <Label
+        id="guideOverlayTitle"
+        text=""
+        translation="[520, 185]"
+        width="880"
+        color="0xFFFFFFFF"
+        font="font:LargeBoldSystemFont" />
+      <LabelList
+        id="guideList"
+        translation="[520, 260]"
+        itemSize="[880, 56]"
+        numRows="9"
+        color="0xF4F4F5FF"
+        focusedColor="0xFFFFFFFF" />
+      <Label
+        id="guideOverlayHint"
+        text=""
+        translation="[520, 868]"
+        width="880"
+        horizAlign="center"
+        color="0x8E8E93FF"
+        font="font:SmallestSystemFont" />
+    </Group>
+
+    <!-- Non-affiliation notice moved into Settings to keep Home clean -->
+    <Label
+      id="nonAffiliation"
+      text=""
+      visible="false"
+      translation="[88, 1034]"
+      width="1744"
+      horizAlign="left"
+      color="0xFFFFFF88"
+      font="font:SmallestSystemFont" />
+  </children>
+</component>

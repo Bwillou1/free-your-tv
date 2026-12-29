@@ -1,0 +1,48 @@
+# free-your-tv for Roku (SceneGraph / BrightScript)
+
+Native Roku TV app for **free-your-tv**: a clean, ad-free, open source TV experience with zero subscriptions, zero clutter, and zero tracking.
+
+Tested on real **Roku Streaming Stick 4K (Roku OS 16.1.4)** and built against **`rsg_version=1.3`** (passes Roku Developer Dashboard Static Analysis with **0 errors**).
+
+## Screenshots (Native Roku TV)
+
+All screenshots below are real captures from a Roku Streaming Stick 4K. Background third-party channel logos are blurred for copyright hygiene.
+
+| Settings | Wallpaper Gallery (13 CC0 + Auto-rotate) |
+| :---: | :---: |
+| ![Settings](screenshots/settings.png) | ![Wallpaper Gallery](screenshots/wallpapers.jpg) |
+
+| Catalogue (Category Rows) | Phone Pairing QR | GitHub Project QR |
+| :---: | :---: | :---: |
+| ![Catalogue](screenshots/catalogue.png) | ![Phone Pairing QR](screenshots/pairing-qr.png) | ![GitHub Project QR](screenshots/github-qr.png) |
+
+## Key Features
+
+- **Zero hardcoded stream URLs**: dynamically fetches public streams from `iptv-org/api` client-side and verifies live `#EXTM3U` manifests before displaying channels.
+- **Remote security & blocklist sync**: loads `config.json` and `blocklist.json` from GitHub Pages (remote-first, fail-closed) supporting `domain`, `channel`, and `killSwitch` entries. Automatically re-checks every `syncIntervalMinutes` (default: 2 minutes).
+- **Native TV Guide & Catalogue**: full-screen dark timeline grid (`TvGuideScene`) and multi-row category catalogue toggleable with the `*` (options) button.
+- **Minimalist HLS Video Player**: auto-hiding top and bottom bars (4s timeout), center `OK` / `Play` to pause/resume, `Left` / `Right` for -10s / +10s seek, `Up` / `Down` for next/previous channel, and numeric zap (`0-9`).
+- **Visual Wallpaper Gallery**: displays all 13 CC0 wallpapers in a 5x3 grid with a persisted auto-change interval (`Off`, `5 min`, `15 min`, `30 min`).
+- **QR Code Pairing & GitHub Modal**: displays scannable QR codes for Nostr mobile pairing and the official GitHub repository.
+- **Device-based Privacy**: uses only the Roku device's own locale and country (`roDeviceInfo`), with no external IP geolocation requests.
+- **4 UI Languages**: synchronized `en`, `fr`, `es`, and `de` locales.
+- **Deep Linking Ready**: supports both launch arguments (`sub Main(args)`) and runtime `roInputEvent` (`supports_input_launch=1`), including neutral screen routes (`contentId=settings`, `contentId=guide`) and channel IDs.
+
+## Sideload Installation
+
+1. Enable **Developer Mode** on your Roku device (Home x3, Up x2, Right, Left, Right, Left, Right).
+2. Download `free-your-tv-roku-v1.0.1.zip` from the [GitHub Releases](https://github.com/Bwillou1/free-your-tv/releases) page.
+3. Open `http://<ROKU_IP>` in your browser, sign in as `rokudev`, upload the zip, and click **Install**.
+
+## Building the Zip Package
+
+Always zip the **contents** of `roku/` so `manifest` is at the archive root:
+
+```bash
+cd roku
+zip -r -X ../free-your-tv-roku.zip manifest source components data images locale -x "*.DS_Store" "*__MACOSX*"
+```
+
+## License
+
+MIT License. See the repository root `LICENSE` and `LEGAL.md` files for details.

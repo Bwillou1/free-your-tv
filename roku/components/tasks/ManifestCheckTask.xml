@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="ManifestCheckTask" extends="Task">
+  <interface>
+    <field id="url" type="string" value="" />
+    <field id="channelName" type="string" value="" />
+    <field id="ok" type="boolean" value="false" />
+    <field id="reason" type="string" value="" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/utils/theme.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/strings.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/security.brs" />
+  <script type="text/brightscript" uri="pkg:/components/tasks/ManifestCheckTask.brs" />
+</component>

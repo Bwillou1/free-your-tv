@@ -1,0 +1,29 @@
+# ============================================================
+# manifest - free-your-tv Roku TV app
+# 1:1 TV-side port. Compatible with brs-desktop (FHD 1920x1080).
+# ============================================================
+
+# Channel Details
+title=free-your-tv
+major_version=1
+minor_version=0
+build_version=00003
+
+# Main Menu Icons
+mm_icon_focus_hd=pkg:/images/mm_icon_focus_hd.png
+mm_icon_focus_fhd=pkg:/images/mm_icon_focus_fhd.png
+
+# Splash Screen
+splash_screen_hd=pkg:/images/splash_screen_hd.png
+splash_screen_fhd=pkg:/images/splash_screen_fhd.png
+splash_color=#09090B
+splash_min_time=500
+
+# UI Resolution
+ui_resolutions=fhd
+
+# SceneGraph version (required by Roku Store Static Analysis)
+rsg_version=1.3
+
+# Deep linking without relaunch (certification req 5.2: roInputEvent)
+supports_input_launch=1

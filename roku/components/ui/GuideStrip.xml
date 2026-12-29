@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="GuideStrip" extends="Group">
+  <interface>
+    <field id="nowTitle" type="string" value="" />
+    <field id="nextTitle" type="string" value="" />
+    <field id="nextTime" type="string" value="" />
+    <field id="focused" type="boolean" value="false" onChange="onFocusedChanged" />
+    <function name="applyData" />
+    <function name="setGuideLocale" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/utils/theme.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/strings.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/i18n.brs" />
+  <script type="text/brightscript" uri="pkg:/components/ui/GuideStrip.brs" />
+  <children>
+    <Poster
+      id="bg"
+      width="1656"
+      height="82"
+      uri="pkg:/images/guide_strip.png" />
+    <Label
+      id="badge"
+      text="GUIDE TV"
+      translation="[24, 22]"
+      width="140"
+      color="0xE4E4E7FF"
+      font="font:SmallestSystemFont" />
+    <Label
+      id="nowTag"
+      text=""
+      translation="[178, 14]"
+      width="260"
+      color="0x22C55EFF"
+      font="font:SmallestSystemFont" />
+    <Label
+      id="nowTitle"
+      text=""
+      translation="[178, 42]"
+      width="900"
+      color="0xFFFFFFFF"
+      font="font:SmallSystemFont" />
+    <Label
+      id="nextTime"
+      text=""
+      translation="[1100, 14]"
+      width="120"
+      color="0xA1A1AAFF"
+      font="font:SmallestSystemFont" />
+    <Label
+      id="nextTitle"
+      text=""
+      translation="[1230, 14]"
+      width="400"
+      color="0xA1A1AAFF"
+      font="font:SmallestSystemFont" />
+    <Poster
+      id="pill"
+      translation="[1412, 18]"
+      width="232"
+      height="46"
+      uri="pkg:/images/pill_btn.png" />
+    <Label
+      id="pillLabel"
+      text=""
+      translation="[1412, 18]"
+      width="232"
+      height="46"
+      horizAlign="center"
+      vertAlign="center"
+      color="0xFFFFFFFF"
+      font="font:SmallestSystemFont" />
+  </children>
+</component>

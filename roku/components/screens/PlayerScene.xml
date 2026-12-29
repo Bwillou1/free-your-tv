@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="PlayerScene" extends="Group">
+  <interface>
+    <field id="requestClose" type="boolean" value="false" />
+    <function name="play" />
+    <function name="handleKey" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/utils/theme.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/strings.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/i18n.brs" />
+  <script type="text/brightscript" uri="pkg:/components/screens/PlayerScene.brs" />
+  <children>
+    <Rectangle
+      id="bg"
+      width="1920"
+      height="1080"
+      color="0x000000FF" />
+
+    <Video
+      id="video"
+      width="1920"
+      height="1080"
+      enableUI="false"
+      enableTrickPlay="false"
+      visible="false" />
+
+    <!-- Top bar: < Retour · channel number · LIVE badge · title (auto-hides) -->
+    <Group id="topBar" visible="false">
+      <Poster
+        id="backBtn"
+        translation="[48, 32]"
+        width="170"
+        height="52"
+        uri="pkg:/images/pill_btn.png" />
+      <Label
+        id="backLabel"
+        text="&lt; Retour"
+        translation="[48, 32]"
+        width="170"
+        height="52"
+        horizAlign="center"
+        vertAlign="center"
+        color="0xFFFFFFFF"
+        font="font:SmallestSystemFont" />
+      <Rectangle
+        translation="[238, 42]"
+        width="44"
+        height="32"
+        color="0x18181BCC" />
+      <Label
+        id="chNum"
+        text=""
+        translation="[238, 42]"
+        width="44"
+        height="32"
+        horizAlign="center"
+        vertAlign="center"
+        color="0xF4F4F5FF"
+        font="font:SmallestSystemFont" />
+      <Rectangle
+        translation="[298, 42]"
+        width="172"
+        height="32"
+        color="0x18181BCC" />
+      <Label
+        id="liveBadge"
+        text="EN DIRECT"
+        translation="[298, 42]"
+        width="172"
+        height="32"
+        horizAlign="center"
+        vertAlign="center"
+        color="0x22C55EFF"
+        font="font:SmallestSystemFont" />
+      <Label
+        id="chTitle"
+        text=""
+        translation="[490, 36]"
+        width="1200"
+        height="44"
+        vertAlign="center"
+        color="0xFFFFFFFF"
+        font="font:MediumBoldSystemFont" />
+    </Group>
+
+    <!-- Bottom sleek control bar matching web player (-10s · Pause/Play · +10s) -->
+    <Group id="bottomBar" visible="false">
+      <Rectangle
+        translation="[0, 976]"
+        width="1920"
+        height="104"
+        color="0x09090BD9" />
+
+      <!-- -10s pill -->
+      <Poster
+        id="rewBtnBg"
+        translation="[48, 1002]"
+        width="104"
+        height="52"
+        uri="pkg:/images/pill_btn.png" />
+      <Label
+        id="rewBtnLbl"
+        text="-10s"
+        translation="[48, 1002]"
+        width="104"
+        height="52"
+        horizAlign="center"
+        vertAlign="center"
+        color="0xFFFFFFFF"
+        font="font:SmallestSystemFont" />
+
+      <!-- Center Pause / Play pill -->
+      <Poster
+        id="playBtnBg"
+        translation="[168, 1002]"
+        width="120"
+        height="52"
+        uri="pkg:/images/pill_btn_focus.png" />
+      <Label
+        id="playBtnLbl"
+        text="PAUSE"
+        translation="[168, 1002]"
+        width="120"
+        height="52"
+        horizAlign="center"
+        vertAlign="center"
+        color="0x09090BFF"
+        font="font:SmallestSystemFont" />
+
+      <!-- +10s pill -->
+      <Poster
+        id="fwdBtnBg"
+        translation="[304, 1002]"
+        width="104"
+        height="52"
+        uri="pkg:/images/pill_btn.png" />
+      <Label
+        id="fwdBtnLbl"
+        text="+10s"
+        translation="[304, 1002]"
+        width="104"
+        height="52"
+        horizAlign="center"
+        vertAlign="center"
+        color="0xFFFFFFFF"
+        font="font:SmallestSystemFont" />
+
+      <!-- Status badge -->
+      <Label
+        id="playbackStateLbl"
+        text=""
+        translation="[438, 1002]"
+        width="260"
+        height="52"
+        vertAlign="center"
+        color="0x22C55EFF"
+        font="font:SmallestSystemFont" />
+
+      <!-- Right subtle D-Pad hint -->
+      <Label
+        id="controlsHint"
+        text=""
+        translation="[760, 1002]"
+        width="1112"
+        height="52"
+        horizAlign="right"
+        vertAlign="center"
+        color="0xA1A1AAFF"
+        font="font:SmallestSystemFont" />
+    </Group>
+
+    <!-- Status overlay (connecting / error) -->
+    <Group id="statusOverlay" visible="false">
+      <Label
+        id="statusText"
+        text=""
+        translation="[0, 0]"
+        width="1920"
+        height="1080"
+        horizAlign="center"
+        vertAlign="center"
+        color="0xE5E7EBFF"
+        font="font:MediumSystemFont" />
+    </Group>
+
+    <!-- Numeric zap OSD -->
+    <OsdBar
+      id="zapOsd"
+      translation="[1520, 28]"
+      text=""
+      visible="false" />
+  </children>
+</component>

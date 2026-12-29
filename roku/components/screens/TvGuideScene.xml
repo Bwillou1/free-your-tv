@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="TvGuideScene" extends="Group">
+  <interface>
+    <field id="channels" type="array" />
+    <field id="favorites" type="array" />
+    <field id="region" type="string" value="CA" />
+    <field id="locale" type="string" value="fr" />
+    <field id="requestClose" type="boolean" value="false" />
+    <field id="playChannel" type="associativearray" />
+    <function name="open" />
+    <function name="handleKey" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/utils/theme.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/strings.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/i18n.brs" />
+  <script type="text/brightscript" uri="pkg:/components/screens/TvGuideScene.brs" />
+  <children>
+    <!-- Dark clean Apple TV backdrop -->
+    <Rectangle
+      width="1920"
+      height="1080"
+      color="0x09090BFF" />
+
+    <!-- Top Header Area -->
+    <Group id="headerGroup">
+      <!-- Preview card (top-left) -->
+      <Rectangle
+        translation="[48, 36]"
+        width="260"
+        height="146"
+        color="0x141418FF" />
+      <Poster
+        id="previewLogo"
+        translation="[68, 56]"
+        width="220"
+        height="106"
+        loadDisplayMode="scaleToFit" />
+
+      <!-- Selected channel / show metadata -->
+      <Label
+        id="heroTitle"
+        text="Guide TV"
+        translation="[340, 44]"
+        width="1080"
+        color="0xFFFFFFFF"
+        font="font:LargeBoldSystemFont" />
+
+      <Label
+        id="liveBadge"
+        text="EN DIRECT"
+        translation="[340, 108]"
+        width="160"
+        color="0x22C55EFF"
+        font="font:SmallestSystemFont" />
+      <Label
+        id="heroMeta"
+        text=""
+        translation="[500, 108]"
+        width="760"
+        color="0xA1A1AAFF"
+        font="font:SmallestSystemFont" />
+      <Label
+        id="heroDesc"
+        text=""
+        translation="[340, 144]"
+        width="1060"
+        wrap="true"
+        maxLines="2"
+        color="0x8E8E93FF"
+        font="font:SmallestSystemFont" />
+
+      <!-- Mode toggle pills (top-right) -->
+      <Poster
+        id="modeBtnBg"
+        translation="[1440, 42]"
+        width="210"
+        height="54"
+        uri="pkg:/images/pill_btn.png" />
+      <Label
+        id="modeBtnLabel"
+        text="Catalogue"
+        translation="[1440, 42]"
+        width="210"
+        height="54"
+        horizAlign="center"
+        vertAlign="center"
+        color="0xFFFFFFFF"
+        font="font:SmallSystemFont" />
+
+      <Poster
+        id="closeBtnBg"
+        translation="[1668, 42]"
+        width="190"
+        height="54"
+        uri="pkg:/images/pill_btn.png" />
+      <Label
+        id="closeBtnLabel"
+        text="Fermer"
+        translation="[1668, 42]"
+        width="190"
+        height="54"
+        horizAlign="center"
+        vertAlign="center"
+        color="0xFFFFFFFF"
+        font="font:SmallSystemFont" />
+
+      <Label
+        id="clockLabel"
+        text=""
+        translation="[1668, 112]"
+        width="190"
+        horizAlign="right"
+        color="0xA1A1AAFF"
+        font="font:SmallSystemFont" />
+    </Group>
+
+    <!-- Thin hairline divider -->
+    <Rectangle
+      translation="[0, 210]"
+      width="1920"
+      height="2"
+      color="0x27272AFF" />
+
+    <!-- Left Category Sidebar -->
+    <Group id="sidebarGroup">
+      <Rectangle
+        translation="[0, 212]"
+        width="280"
+        height="868"
+        color="0x050507FF" />
+      <LabelList
+        id="categoryList"
+        translation="[20, 236]"
+        itemSize="[240, 62]"
+        numRows="10"
+        color="0xA1A1AAFF"
+        focusedColor="0xFFFFFFFF"
+        focusBitmapUri="" />
+    </Group>
+
+    <!-- VIEW 1: Native TV Guide Grid -->
+    <Group id="guideView">
+      <!-- Timeline Header -->
+      <Label
+        id="timelineDate"
+        text=""
+        translation="[310, 226]"
+        width="210"
+        color="0xA1A1AAFF"
+        font="font:SmallestSystemFont" />
+      <Label
+        id="tSlot0"
+        text=""
+        translation="[540, 226]"
+        width="280"
+        color="0xA1A1AAFF"
+        font="font:SmallestSystemFont" />
+      <Label
+        id="tSlot1"
+        text=""
+        translation="[970, 226]"
+        width="280"
+        color="0xA1A1AAFF"
+        font="font:SmallestSystemFont" />
+      <Label
+        id="tSlot2"
+        text=""
+        translation="[1400, 226]"
+        width="280"
+        color="0xA1A1AAFF"
+        font="font:SmallestSystemFont" />
+
+      <Rectangle
+        translation="[280, 262]"
+        width="1640"
+        height="2"
+        color="0x27272AFF" />
+
+      <!-- Vertical green "NOW" timeline indicator (behind text blocks) -->
+      <Rectangle
+        id="nowLine"
+        translation="[620, 262]"
+        width="3"
+        height="760"
+        color="0x22C55EFF" />
+
+      <!-- Visible grid rows (created dynamically in TvGuideScene.brs) -->
+      <Group id="gridRows" translation="[280, 274]" />
+    </Group>
+
+    <!-- VIEW 2: Native Catalogue Grid (by category rows) -->
+    <Group id="catalogueView" visible="false">
+      <RowList
+        id="catalogueRows"
+        translation="[316, 240]"
+        itemComponentName="ChannelCard"
+        numRows="3"
+        itemSize="[1560, 236]"
+        rowItemSize="[[308, 173]]"
+        rowItemSpacing="[[20, 0]]"
+        showRowLabel="[true]"
+        rowLabelOffset="[[0, 8]]"
+        rowLabelColor="0xF4F4F5FF"
+        rowFocusAnimationStyle="floatingFocus"
+        drawFocusFeedback="false"
+        focusXOffset="[0]" />
+    </Group>
+
+    <!-- Discreet bottom navigation hint -->
+    <Label
+      id="hintLabel"
+      text=""
+      translation="[300, 1034]"
+      width="1560"
+      horizAlign="right"
+      color="0x71717AFF"
+      font="font:SmallestSystemFont" />
+  </children>
+</component>
