@@ -60,11 +60,32 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
   let pairingOpen = false;
   let androidSection: AndroidSection = 'tv';
   let androidNotice = '';
+  let pairingStarted = false;
   let pairingStatus: PairingStatus = 'connecting';
   let qrDataUrl = '';
   let repoQrDataUrl = '';
   let shieldStatus = props.getShieldStatus();
   let destroyed = false;
+
+  const startPairingIfNeeded = (): void => {
+    if (pairingStarted) return;
+    pairingStarted = true;
+    void toDataURL(pairingUrl, {
+      width: 260,
+      margin: 2,
+      errorCorrectionLevel: 'M',
+      color: { dark: '#05070c', light: '#ffffff' }
+    })
+      .then((dataUrl) => {
+        qrDataUrl = dataUrl;
+        updatePairing();
+      })
+      .catch(() => {
+        qrDataUrl = '';
+        updatePairing();
+      });
+    void props.pairing.start();
+  };
 
   const shortPairCode = (): string => {
     const clean = props.pairing.payload.pairToken.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6);
@@ -112,7 +133,7 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
             </select>
           </div>
 
-          <button type="button" class="settings-action" data-role="toggle-pairing">${pairingOpen ? t('settings.close') : t('nav.pair')}</button>
+          <button type="button" class="settings-action settings-action-quiet" data-role="toggle-pairing">${pairingOpen ? t('settings.close') : t('nav.pair')}</button>
           <div class="settings-pairing" data-role="pairing" ${pairingOpen ? '' : 'hidden'}>
             <div class="settings-pairing-heading">
               <span class="settings-section-title">${t('pairing.title')}</span>
@@ -268,6 +289,7 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
     });
     overlay.querySelector('[data-role="toggle-pairing"]')?.addEventListener('click', () => {
       pairingOpen = !pairingOpen;
+      if (pairingOpen) startPairingIfNeeded();
       render();
     });
     overlay.querySelector('[data-role="stop-pairing"]')?.addEventListener('click', props.onStopPairing);
@@ -375,20 +397,6 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
     updateShield();
   });
 
-  void toDataURL(pairingUrl, {
-    width: 260,
-    margin: 2,
-    errorCorrectionLevel: 'M',
-    color: { dark: '#05070c', light: '#ffffff' }
-  })
-    .then((dataUrl) => {
-      qrDataUrl = dataUrl;
-      updatePairing();
-    })
-    .catch(() => {
-      qrDataUrl = '';
-      updatePairing();
-    });
   void toDataURL('https://github.com/Bwillou1/free-your-tv', {
     width: 112,
     margin: 1,
@@ -402,7 +410,6 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
     .catch(() => {
       repoQrDataUrl = '';
     });
-  void props.pairing.start();
 
   render();
   focusElement(overlay.querySelector<HTMLElement>('[data-role="close"]'));
