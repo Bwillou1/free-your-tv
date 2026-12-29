@@ -27,8 +27,8 @@ WGT_PATH = OUT_DIR / "FreeYourTV.wgt"
 
 STREAM_URL_RE = re.compile(r"https?://[^\s\"'<>]+\.(?:m3u8|m3u|mpd|ts)(?:\?[^\s\"'<>]*)?", re.IGNORECASE)
 INJECT_SNIPPET = (
-    '    <script src="../js/tizen-platform.js"></script>\n'
-    '    <script src="../js/tizen-keys.js"></script>\n'
+    '    <script src="./js/tizen-platform.js"></script>\n'
+    '    <script src="./js/tizen-keys.js"></script>\n'
 )
 
 
@@ -82,13 +82,15 @@ def validate_config_xml(config_path: Path) -> dict[str, str]:
 
 def inject_tizen_bridge(app_index: Path) -> None:
     html = app_index.read_text(encoding="utf-8")
-    if "tizen-keys.js" in html:
-        return
-    if "</body>" in html:
-        html = html.replace("</body>", INJECT_SNIPPET + "  </body>", 1)
-    else:
-        html = html + "\n" + INJECT_SNIPPET
-    # Remove anti-clickjacking script that can interfere inside packaged TV widgets if needed.
+    # Strip crossorigin on local file:// asset tags for Samsung Tizen WebView compatibility.
+    html = re.sub(r'\s+crossorigin(?:="[^"]*")?', "", html)
+    # Remove anti-clickjacking hidden body fallback inside packaged native widget.
+    html = re.sub(r'<style id="antiClickjack">.*?</style>', "", html, flags=re.DOTALL)
+    if "tizen-keys.js" not in html:
+        if "</body>" in html:
+            html = html.replace("</body>", INJECT_SNIPPET + "  </body>", 1)
+        else:
+            html = html + "\n" + INJECT_SNIPPET
     app_index.write_text(html, encoding="utf-8")
 
 
@@ -121,9 +123,9 @@ def main() -> int:
         shutil.rmtree(STAGING_DIR)
     STAGING_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Copy Tizen shell files (exclude README.md from package).
+    # Copy Tizen shell metadata & native JS bridge (exclude README.md and shell index.html).
     for item in TIZEN_SRC.iterdir():
-        if item.name.lower() == "readme.md":
+        if item.name.lower() in {"readme.md", "index.html"}:
             continue
         dest = STAGING_DIR / item.name
         if item.is_dir():
@@ -131,10 +133,16 @@ def main() -> int:
         else:
             shutil.copy2(item, dest)
 
-    # Copy self-contained compiled web app under app/.
-    app_dest = STAGING_DIR / "app"
-    shutil.copytree(DIST_SRC, app_dest)
-    inject_tizen_bridge(app_dest / "index.html")
+    # Copy self-contained compiled web app directly to .wgt root (no redirect wrapper).
+    for item in DIST_SRC.iterdir():
+        dest = STAGING_DIR / item.name
+        if item.is_dir():
+            if dest.exists():
+                shutil.rmtree(dest)
+            shutil.copytree(item, dest)
+        else:
+            shutil.copy2(item, dest)
+    inject_tizen_bridge(STAGING_DIR / "index.html")
 
     # Safety check: zero hardcoded stream URLs in staged Tizen package.
     stream_hits = check_no_hardcoded_streams(STAGING_DIR)

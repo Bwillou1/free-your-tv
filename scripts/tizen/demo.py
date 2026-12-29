@@ -100,7 +100,7 @@ def main() -> int:
             wgt_info["entries"] = len(names)
             wgt_info["size_kb"] = round(WGT_PATH.stat().st_size / 1024, 1)
             wgt_info["has_config"] = "config.xml" in names
-            wgt_info["has_app_bundle"] = "app/index.html" in names
+            wgt_info["has_app_bundle"] = "index.html" in names and "js/tizen-keys.js" in names
     else:
         warnings.append("dist-tizen/FreeYourTV.wgt not built yet. Run: python3 scripts/tizen/package-wgt.py --build")
 
