@@ -11,7 +11,13 @@ import { setLocale, t } from '../i18n';
 import { registerServiceWorker } from '../pwa/registerServiceWorker';
 import { getAppBaseUrl } from '../pwa/paths';
 import type { PairingStatus } from '../sync/PairingTypes';
-import { parsePairingPayload, type RemoteCommand, type SyncMessage } from '../sync/protocol';
+import {
+  loadPhonePairing,
+  parsePairingPayload,
+  savePhonePairing,
+  type RemoteCommand,
+  type SyncMessage
+} from '../sync/protocol';
 import { RemotePairingController } from '../sync/RemotePairingController';
 import { renderChannelPicker, type ChannelPickerHandle } from './ChannelPicker';
 import { renderRemoteControls, type RemoteControlsHandle } from './RemoteControls';
@@ -20,7 +26,11 @@ export function startRemoteApp(root: HTMLElement): void {
   setLocale(loadPreferences().locale);
   registerServiceWorker();
 
-  const payload = parsePairingPayload(new URLSearchParams(window.location.search));
+  const fromUrl = parsePairingPayload(new URLSearchParams(window.location.search));
+  if (fromUrl) {
+    savePhonePairing(fromUrl);
+  }
+  const payload = fromUrl ?? loadPhonePairing();
   if (!payload) {
     root.innerHTML = `
       <main class="remote-shell remote-missing">

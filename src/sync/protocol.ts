@@ -153,8 +153,92 @@ export function isPairToken(value: string): boolean {
   return PAIR_TOKEN_PATTERN.test(value);
 }
 
+const TV_PAIR_TOKEN_STORAGE_KEY = 'fytv_tv_pair_token_v1';
+const PHONE_PAIRING_STORAGE_KEY = 'fytv_phone_pairing_v1';
+
 export function createPairToken(): string {
   return bytesToBase64Url(crypto.getRandomValues(new Uint8Array(32)));
+}
+
+/** Load or create a persistent TV pairing token so already-paired phones reconnect automatically. */
+export function loadOrCreatePairToken(): string {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const existing = localStorage.getItem(TV_PAIR_TOKEN_STORAGE_KEY);
+      if (existing && isPairToken(existing)) return existing;
+      const created = createPairToken();
+      localStorage.setItem(TV_PAIR_TOKEN_STORAGE_KEY, created);
+      return created;
+    }
+  } catch {
+    // Fall back to an in-memory session token if storage is unavailable.
+  }
+  return createPairToken();
+}
+
+/** Rotate and persist a fresh TV pairing token, revoking previously paired phones. */
+export function resetPairToken(): string {
+  const created = createPairToken();
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(TV_PAIR_TOKEN_STORAGE_KEY, created);
+    }
+  } catch {
+    // Ignore storage errors.
+  }
+  return created;
+}
+
+/** Persist a scanned pairing payload on the phone for one-time setup. */
+export function savePhonePairing(payload: PairingPayload): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(
+        PHONE_PAIRING_STORAGE_KEY,
+        JSON.stringify({ tvPublicKey: payload.tvPublicKey, pairToken: payload.pairToken })
+      );
+    }
+  } catch {
+    // Ignore storage errors.
+  }
+}
+
+/** Restore a previously paired TV session on the phone. */
+export function loadPhonePairing(): PairingPayload | null {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    const raw = localStorage.getItem(PHONE_PAIRING_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { tvPublicKey?: unknown; pairToken?: unknown };
+    if (
+      typeof parsed.tvPublicKey === 'string' &&
+      typeof parsed.pairToken === 'string' &&
+      isPublicKey(parsed.tvPublicKey) &&
+      isPairToken(parsed.pairToken)
+    ) {
+      return { tvPublicKey: parsed.tvPublicKey, pairToken: parsed.pairToken, relays: [...activeRelays()] };
+    }
+  } catch {
+    // Ignore corrupt cache entries.
+  }
+  return null;
+}
+
+/** Clear the remembered TV session on the phone. */
+export function clearPhonePairing(): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem(PHONE_PAIRING_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage errors.
+  }
+}
+
+/** Format a short 8-character human-readable session code (XXXX-XXXX). */
+export function formatShortPairCode(pairToken: string): string {
+  const clean = pairToken.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 8);
+  return clean.length === 8 ? `${clean.slice(0, 4)}-${clean.slice(4)}` : clean || 'TV';
 }
 
 export function createPairingPayload(
@@ -162,8 +246,7 @@ export function createPairingPayload(
   relays: readonly string[] = activeRelays()
 ): PairingPayload {
   if (!isPublicKey(tvPublicKey)) throw new Error('Invalid TV public key');
-  // Pair tokens are session capabilities and are deliberately not persisted.
-  return { tvPublicKey, pairToken: createPairToken(), relays: [...relays] };
+  return { tvPublicKey, pairToken: loadOrCreatePairToken(), relays: [...relays] };
 }
 
 /** QR/link format: /remote/?tv=<tvPubkey>&token=<pairToken>. */

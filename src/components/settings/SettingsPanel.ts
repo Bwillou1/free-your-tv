@@ -11,7 +11,7 @@ import { getLocale, SUPPORTED_LOCALES, t, type Locale } from '../../i18n';
 import { getRemoteUrl } from '../../pwa/paths';
 import type { PairingStatus } from '../../sync/PairingTypes';
 import type { RemoteCommand } from '../../sync/protocol';
-import { buildPairingUrl } from '../../sync/protocol';
+import { buildPairingUrl, formatShortPairCode, resetPairToken } from '../../sync/protocol';
 import type { TvPairingController } from '../../sync/TvPairingController';
 import {
   addCustomStream,
@@ -105,10 +105,7 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
     void props.pairing.start();
   };
 
-  const shortPairCode = (): string => {
-    const clean = props.pairing.payload.pairToken.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6);
-    return clean.length === 6 ? `${clean.slice(0, 3)}-${clean.slice(3)}` : clean || 'TV';
-  };
+  const shortPairCode = (): string => formatShortPairCode(props.pairing.payload.pairToken);
 
   const template = (): string => {
     const activeLocale = getLocale();
@@ -433,7 +430,10 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
       render();
       updatePairing();
     });
-    overlay.querySelector('[data-role="stop-pairing"]')?.addEventListener('click', props.onStopPairing);
+    overlay.querySelector('[data-role="stop-pairing"]')?.addEventListener('click', () => {
+      resetPairToken();
+      props.onStopPairing();
+    });
     overlay.querySelector('[data-role="copy-link"]')?.addEventListener('click', () => {
       if (!navigator.clipboard) return;
       void navigator.clipboard.writeText(pairingUrl).then(() => {
