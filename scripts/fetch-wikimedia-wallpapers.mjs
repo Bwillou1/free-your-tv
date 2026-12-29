@@ -44,7 +44,15 @@ async function searchCommons(query) {
       title: page.title,
       url: info.url,
       license,
-      author: (info?.extmetadata?.Artist?.value ?? 'Unknown').replace(/<[^>]+>/g, '').trim()
+      author: (() => {
+        let out = info?.extmetadata?.Artist?.value ?? 'Unknown';
+        let prev = '';
+        while (out !== prev) {
+          prev = out;
+          out = out.replace(/<[^>]+>/g, '');
+        }
+        return out.replace(/[<>]/g, '').trim();
+      })()
     };
   }
   return null;

@@ -171,7 +171,13 @@ export function launchApp(app: LauncherApp): void {
 
 export function launchWebShortcut(shortcut: WebTvShortcut): void {
   if (typeof window === 'undefined' || shortcut.source !== 'web') return;
-  if (!shortcut.url.startsWith('https://')) return;
+  let safeUrl: URL;
+  try {
+    safeUrl = new URL(shortcut.url);
+  } catch {
+    return;
+  }
+  if (safeUrl.protocol !== 'https:') return;
 
   const platform = detectTvPlatform();
   if (platform === 'androidtv' || platform === 'firetv') {
@@ -180,10 +186,10 @@ export function launchWebShortcut(shortcut: WebTvShortcut): void {
       return;
     }
     if (shortcut.androidPackage && /^[a-z0-9_.]+$/i.test(shortcut.androidPackage)) {
-      const fallback = encodeURIComponent(shortcut.url);
+      const fallback = encodeURIComponent(safeUrl.href);
       window.location.href = `intent://#Intent;package=${shortcut.androidPackage};S.browser_fallback_url=${fallback};end`;
       return;
     }
   }
-  window.open(shortcut.url, '_blank', 'noopener,noreferrer');
+  window.open(safeUrl.href, '_blank', 'noopener,noreferrer');
 }

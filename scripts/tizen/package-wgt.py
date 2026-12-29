@@ -32,6 +32,14 @@ INJECT_SNIPPET = (
 )
 
 
+from urllib.parse import urlparse
+
+
+def _is_example_host(raw_url: str) -> bool:
+    host = (urlparse(raw_url).hostname or "").lower()
+    return host in {"example.org", "www.example.org", "example.com", "www.example.com"}
+
+
 def check_no_hardcoded_streams(folder: Path) -> list[str]:
     hits: list[str] = []
     text_exts = {".html", ".js", ".css", ".json", ".xml", ".md"}
@@ -43,7 +51,7 @@ def check_no_hardcoded_streams(folder: Path) -> list[str]:
         except OSError:
             continue
         for match in STREAM_URL_RE.findall(content):
-            if "example.org/" in match.lower() or "example.com/" in match.lower():
+            if _is_example_host(match):
                 continue
             hits.append(f"{path.relative_to(ROOT)}: {match}")
     return hits

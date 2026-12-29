@@ -53,6 +53,14 @@ def find_android_sdk() -> str | None:
     return None
 
 
+from urllib.parse import urlparse
+
+
+def _is_example_host(raw_url: str) -> bool:
+    host = (urlparse(raw_url).hostname or "").lower()
+    return host in {"example.org", "www.example.org", "example.com", "www.example.com"}
+
+
 def check_no_hardcoded_streams(folder: Path) -> list[str]:
     hits: list[str] = []
     for path in folder.rglob("*"):
@@ -60,7 +68,7 @@ def check_no_hardcoded_streams(folder: Path) -> list[str]:
             continue
         text = path.read_text(encoding="utf-8", errors="ignore")
         for match in STREAM_URL_RE.findall(text):
-            if "example.org/" in match.lower() or "example.com/" in match.lower():
+            if _is_example_host(match):
                 continue
             hits.append(f"{path.relative_to(ROOT)}: {match}")
     return hits

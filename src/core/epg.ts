@@ -30,10 +30,19 @@ const CHANNEL_ALIASES: Record<string, string[]> = {
   'cbc news network': ['cbc news network', 'cbc news']
 };
 
+function stripXmlTags(input: string): string {
+  let out = input;
+  let prev = '';
+  while (out !== prev) {
+    prev = out;
+    out = out.replace(/<[^>]*>/g, '');
+  }
+  return out.replace(/[<>]/g, '');
+}
+
 function decodeXml(value: string): string {
-  return value
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/<[^>]*>/g, '')
+  const withoutCdata = value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
+  return stripXmlTags(withoutCdata)
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')

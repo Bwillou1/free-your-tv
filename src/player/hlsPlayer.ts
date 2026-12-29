@@ -194,7 +194,20 @@ export function playHlsStream(
       video.removeEventListener('loadedmetadata', onLoaded);
       video.removeEventListener('error', onErr);
     };
-    video.src = url;
+    let safeHref = '';
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+        safeHref = parsed.href;
+      }
+    } catch {
+      safeHref = '';
+    }
+    if (!safeHref) {
+      callbacks.onError?.();
+      return;
+    }
+    video.src = safeHref;
   };
 
   // The guard emits an immediate status snapshot; defer it so callers can finish

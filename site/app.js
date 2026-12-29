@@ -435,7 +435,7 @@ function updateInternalLinks(lang) {
     const [pathPart, hashPart] = rawHref.split('#');
     const url = new URL(pathPart || './', window.location.href);
     url.searchParams.set('lang', lang);
-    link.setAttribute('href', `${url.pathname.replace(/^\//, '/')}${url.search}${hashPart ? `#${hashPart}` : ''}`);
+    link.setAttribute('href', `${url.pathname}${url.search}${hashPart ? `#${hashPart}` : ''}`);
   });
 }
 
@@ -443,7 +443,16 @@ function updateCompatResult(deviceKey, lang) {
   const box = document.getElementById('compat-result');
   if (!box) return;
   const entry = DEVICE_INFO[deviceKey] || DEVICE_INFO.androidtv;
-  box.innerHTML = `<div class="compat-status"><span class="live-dot" aria-hidden="true"></span>${entry.status}</div><p>${entry[lang] || entry.en}</p>`;
+  const statusEl = document.createElement('div');
+  statusEl.className = 'compat-status';
+  const dot = document.createElement('span');
+  dot.className = 'live-dot';
+  dot.setAttribute('aria-hidden', 'true');
+  statusEl.appendChild(dot);
+  statusEl.appendChild(document.createTextNode(String(entry.status || '')));
+  const desc = document.createElement('p');
+  desc.textContent = String(entry[lang] || entry.en || '');
+  box.replaceChildren(statusEl, desc);
 }
 
 let activeLang = detectLang();
@@ -491,7 +500,8 @@ document.querySelectorAll('.gallery-tab').forEach((tab) => {
     const capKey = tab.getAttribute('data-caption-key') || 'shotGuide';
     const img = document.getElementById('gallery-img');
     const cap = document.getElementById('gallery-caption');
-    if (img && src) img.setAttribute('src', src);
+    const ALLOWED_SHOT_RE = /^\.\/images\/[a-z0-9._-]+\.(?:jpg|jpeg|png|webp)$/i;
+    if (img && src && ALLOWED_SHOT_RE.test(src)) img.setAttribute('src', src);
     activeCaptionKey = capKey;
     if (cap && COPY[activeLang][capKey]) cap.textContent = COPY[activeLang][capKey];
     document.querySelectorAll('.gallery-tab').forEach((item) => {
