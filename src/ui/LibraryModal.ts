@@ -1,5 +1,6 @@
 import type { CatalogCategoryId, CatalogItem, CatalogRow } from '../core/catalogBuilder';
 import { formatProgrammeTime, getProgrammeSchedule } from '../core/epg';
+import { isFeatureEnabled } from '../core/remoteGate';
 import { getUniformTileColor } from '../core/tileTheme';
 import { getLocale, t } from '../i18n';
 import { escapeHtml, setSafeHtml } from './html';
@@ -124,7 +125,9 @@ export function openLibraryModal(
     if (!tabsEl) return;
     const availableIds = new Set(rows.map((r) => r.id));
     const pills = FILTER_PILLS.filter(
-      (pill) => pill === 'all' || (pill !== 'apps' && pill !== 'shortcuts') || availableIds.has(pill)
+      (pill) =>
+        (pill !== 'world' || isFeatureEnabled('worldRow')) &&
+        (pill === 'all' || (pill !== 'apps' && pill !== 'shortcuts') || availableIds.has(pill))
     );
     setSafeHtml(tabsEl, pills
       .map(

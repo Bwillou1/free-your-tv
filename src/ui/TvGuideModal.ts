@@ -1,5 +1,6 @@
 import { getAllLiveChannels, type LiveChannel } from '../core/iptvApi';
 import { formatProgrammeTime, getProgrammeSchedule, type Programme } from '../core/epg';
+import { isFeatureEnabled } from '../core/remoteGate';
 import { playHlsStream, type PlayerController } from '../player/hlsPlayer';
 import { getLocale, t } from '../i18n';
 import { escapeHtml, setSafeHtml } from './html';
@@ -136,10 +137,10 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
   document.body.appendChild(overlay);
 
   const visibleChannels = (): LiveChannel[] => {
-    if (activeFilter === 'world') {
+    if (activeFilter === 'world' && isFeatureEnabled('worldRow')) {
       return worldChannels.length > 0 ? worldChannels.slice(0, worldLimit) : channels;
     }
-    return channels.filter((ch) => matchesFilter(ch, activeFilter, pinnedIds));
+    return channels.filter((ch) => matchesFilter(ch, activeFilter === 'world' ? 'all' : activeFilter, pinnedIds));
   };
 
   const renderPreview = (channel: LiveChannel | undefined): void => {
@@ -338,7 +339,10 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
   const renderSidebar = (): void => {
     const sidebar = overlay.querySelector<HTMLElement>('[data-role="guide-sidebar"]');
     if (!sidebar) return;
-    setSafeHtml(sidebar, SIDEBAR_FILTERS.map(
+    const filters = isFeatureEnabled('worldRow')
+      ? SIDEBAR_FILTERS
+      : SIDEBAR_FILTERS.filter((item) => item.id !== 'world');
+    setSafeHtml(sidebar, filters.map(
       (item) => `
         <button type="button" class="tvguide-filter-btn ${item.id === activeFilter ? 'active' : ''}" data-filter="${item.id}">
           ${escapeHtml(filterLabel(item.id))}
@@ -353,7 +357,7 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
         renderSidebar();
         renderGrid();
         focusElement(overlay);
-        if (activeFilter === 'world' && !worldLoaded) {
+        if (activeFilter === 'world' && isFeatureEnabled('worldRow') && !worldLoaded) {
           worldLoaded = true;
           void getAllLiveChannels()
             .then((all) => {
