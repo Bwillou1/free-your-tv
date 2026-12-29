@@ -71,7 +71,8 @@
     "geolocation": false,
     "reminders": true,
     "numericZap": true,
-    "tvGuide": true
+    "tvGuide": true,
+    "worldRow": false
   },
   "security": {
     "blockDrm": true,
@@ -107,7 +108,7 @@
   },
   "catalog": {
     "cacheTtlHours": 6,
-    "maxChannelsPerRegion": 500,
+    "maxChannelsPerRegion": 0,
     "healthCheckConcurrency": 4,
     "healthCheckTimeoutMs": 6000
   },

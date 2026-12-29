@@ -41,6 +41,7 @@ export interface RemoteFeatures {
   reminders: boolean;
   numericZap: boolean;
   tvGuide: boolean;
+  worldRow: boolean;
 }
 
 export interface RemoteSecurityPolicy {
@@ -116,7 +117,8 @@ export const DEFAULT_REMOTE_FEATURES: Readonly<RemoteFeatures> = {
   geolocation: false,
   reminders: true,
   numericZap: true,
-  tvGuide: true
+  tvGuide: true,
+  worldRow: false
 };
 
 export const DEFAULT_SECURITY_POLICY: Readonly<RemoteSecurityPolicy> = {
@@ -334,7 +336,8 @@ function parseRemoteFeatures(value: unknown): RemoteFeatures {
     geolocation: parseBool(rec.geolocation, DEFAULT_REMOTE_FEATURES.geolocation),
     reminders: parseBool(rec.reminders, DEFAULT_REMOTE_FEATURES.reminders),
     numericZap: parseBool(rec.numericZap, DEFAULT_REMOTE_FEATURES.numericZap),
-    tvGuide: parseBool(rec.tvGuide, DEFAULT_REMOTE_FEATURES.tvGuide)
+    tvGuide: parseBool(rec.tvGuide, DEFAULT_REMOTE_FEATURES.tvGuide),
+    worldRow: parseBool(rec.worldRow, DEFAULT_REMOTE_FEATURES.worldRow)
   };
 }
 
@@ -396,7 +399,7 @@ function parseCatalogPolicy(value: unknown): RemoteCatalogPolicy {
     maxChannelsPerRegion: parsePositiveNumber(
       rec.maxChannelsPerRegion,
       DEFAULT_CATALOG_POLICY.maxChannelsPerRegion,
-      10,
+      0,
       5000
     ),
     healthCheckConcurrency: parsePositiveNumber(

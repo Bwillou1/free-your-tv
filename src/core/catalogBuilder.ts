@@ -4,7 +4,7 @@ import {
   type WebTvShortcut
 } from './appProvider';
 import { getAllLiveChannels, getCatalogSnapshot, type LiveChannel } from './iptvApi';
-import { getSecurityPolicy } from './remoteGate';
+import { getSecurityPolicy, isFeatureEnabled } from './remoteGate';
 import { getStreamRejection } from '../streams/streamGuard';
 
 export type CatalogCategoryId =
@@ -72,7 +72,7 @@ export async function buildMegaCatalog(
   apps: LauncherApp[],
   activeRegion: string,
   locale: string,
-  maxPerRow = 30,
+  maxPerRow = 0,
   shortcuts: WebTvShortcut[] = getWebTvShortcuts(activeRegion)
 ): Promise<CatalogRow[]> {
   const [snapshot, channels] = await Promise.all([getCatalogSnapshot(), getAllLiveChannels()]);
@@ -130,11 +130,12 @@ export async function buildMegaCatalog(
       if (seen.has(key)) continue;
       seen.add(key);
       items.push({ kind: 'channel', data: entry.item });
-      if (items.length >= maxPerRow) break;
+      if (maxPerRow > 0 && items.length >= maxPerRow) break;
     }
     return { id, titleKey: `library.categories.${id}`, items };
   };
 
+  const showWorldRow = isFeatureEnabled('worldRow');
   const rows: CatalogRow[] = [
     buildChannelRow('news'),
     buildChannelRow('general'),
@@ -143,7 +144,7 @@ export async function buildMegaCatalog(
     buildChannelRow('sports'),
     buildChannelRow('music'),
     buildChannelRow('kids'),
-    buildChannelRow('world'),
+    ...(showWorldRow ? [buildChannelRow('world')] : []),
     {
       id: 'apps',
       titleKey: 'library.categories.apps',
