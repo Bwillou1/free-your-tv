@@ -218,7 +218,7 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
     const inWindow = progs.filter((p) => p.stop > windowStart && p.start < windowEnd);
     if (inWindow.length === 0) {
       return `
-        <button type="button" class="tvguide-slot ${isRowFocused ? 'is-active' : ''}" style="left:0%;width:100%;" data-channel-id="${escapeHtml(channel.id)}">
+        <button type="button" class="tvguide-slot ${isRowFocused ? 'is-active' : ''}" data-left="0" data-width="100" data-channel-id="${escapeHtml(channel.id)}">
           <span class="tvguide-slot-title">${escapeHtml(channel.name)}</span>
         </button>
       `;
@@ -234,7 +234,8 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
           <button
             type="button"
             class="tvguide-slot ${active ? 'is-active' : ''}"
-            style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%;"
+            data-left="${left.toFixed(2)}"
+            data-width="${width.toFixed(2)}"
             data-channel-id="${escapeHtml(channel.id)}"
             title="${escapeHtml(prog.title)}"
           >
@@ -268,7 +269,7 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
                   : `<span>${escapeHtml(channel.name)}</span>`}
               </div>
               <div class="tvguide-slots-track">
-                <div class="tvguide-now-line" style="left:${nowPct.toFixed(2)}%;" aria-hidden="true"></div>
+                <div class="tvguide-now-line" data-left="${nowPct.toFixed(2)}" aria-hidden="true"></div>
                 ${buildRowSlotsHtml(channel, isFocused)}
               </div>
             </div>
@@ -278,6 +279,15 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
       (activeFilter === 'world' && worldChannels.length > worldLimit
         ? `<div class="tvguide-load-more"><button type="button" class="player-back-btn" data-role="load-more">+ ${Math.min(150, worldChannels.length - worldLimit)} / ${worldChannels.length}</button></div>`
         : ''));
+
+    rowsEl.querySelectorAll<HTMLElement>('[data-left]').forEach((el) => {
+      const leftVal = Number(el.dataset.left);
+      if (Number.isFinite(leftVal)) el.style.left = `${leftVal}%`;
+      if (el.dataset.width !== undefined) {
+        const widthVal = Number(el.dataset.width);
+        if (Number.isFinite(widthVal)) el.style.width = `${widthVal}%`;
+      }
+    });
 
     rowsEl.querySelector('[data-role="load-more"]')?.addEventListener('click', () => {
       worldLimit += 150;
@@ -365,7 +375,7 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
             <div class="tvguide-date-cell">${escapeHtml(dateLabel)}</div>
             <div class="tvguide-time-slots">
               ${timeLabels.map((label) => `<span>${escapeHtml(label)}</span>`).join('')}
-              <div class="tvguide-now-marker" style="left:${nowPct.toFixed(2)}%;" aria-hidden="true"></div>
+              <div class="tvguide-now-marker" data-left="${nowPct.toFixed(2)}" aria-hidden="true"></div>
             </div>
           </div>
           <div class="tvguide-rows" data-role="guide-rows"></div>
@@ -373,6 +383,12 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
       </div>
     </div>
   `);
+
+  const markerEl = overlay.querySelector<HTMLElement>('.tvguide-now-marker[data-left]');
+  if (markerEl) {
+    const mLeft = Number(markerEl.dataset.left);
+    if (Number.isFinite(mLeft)) markerEl.style.left = `${mLeft}%`;
+  }
 
   overlay.querySelector('[data-role="guide-close"]')?.addEventListener('click', onClose);
   overlay.querySelector('[data-role="guide-catalog"]')?.addEventListener('click', () => {
