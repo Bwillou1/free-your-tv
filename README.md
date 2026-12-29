@@ -132,6 +132,7 @@ cd roku && zip -r -X ../free-your-tv-roku.zip manifest source components data im
 
 - **Automated repository guards (`.github/workflows/`):** Every push and release runs dedicated compliance checks (`compliance.yml`), DMCA/blocklist monitoring (`dmca-watch.yml`), sensitive-file guards (`sensitive-guard.yml`), static Pages deployment (`pages.yml`), and multi-platform release packaging (`release.yml`).
 - **How to contribute:** Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for local setup, PR guidelines, translation rules, and how to help port new platforms (such as LG webOS).
+- **Ideas & future versions:** Browse or propose upcoming ports and features in [`IDEAS.md`](IDEAS.md).
 - **Compatibility reports:** Open a PR or Issue following [`COMPATIBILITY.md`](COMPATIBILITY.md). Never include personal IP addresses, Wi-Fi names, certificates, DUIDs, or stream URLs.
 - **Takedown / blocklist requests:** Use the GitHub Issues / DMCA template or the private Security tab.
 - **Credits & sources:** [`CREDITS.md`](CREDITS.md)

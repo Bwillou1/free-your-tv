@@ -5,6 +5,7 @@ Thank you for helping make `free-your-tv` cleaner, faster, and compatible with m
 ## Ways to Contribute
 
 1. **Test a TV model:** Run `free-your-tv` on your TV and open a Pull Request or Issue updating [`COMPATIBILITY.md`](COMPATIBILITY.md).
+2. **Pick a future port or feature:** Check [`IDEAS.md`](IDEAS.md) for open platform ideas (such as LG webOS, Apple TV, Raspberry Pi kiosk, or new languages).
 2. **Help port LG webOS:** `packaging/webos/` is currently an untested starter template and is intentionally excluded from GitHub Releases. If you own an LG webOS TV and want to build, test, and document a proper `.ipk` package, you are very welcome to claim it via an Issue or PR.
 3. **Improve UI translations:** Keep all 4 locale files in sync across Web (`src/i18n/`) and Roku (`roku/locale/`): `en.json`, `fr.json`, `es.json`, and `de.json`.
 4. **Fix bugs or polish the 10-foot UX:** Improve D-Pad spatial focus, EPG rendering, accessibility, or player performance.
