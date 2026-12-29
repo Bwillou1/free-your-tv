@@ -42,4 +42,4 @@ npm run typecheck
 npm run build
 ```
 
-See `CREDITS.md` for data and media sources and `.github/` for community issue and pull-request templates.
+See `PROMPT.md` for AI-assisted TV installation over your local network, `packaging/README.md` for webOS, Tizen, Android TV, and Roku templates, `CREDITS.md` for data and media sources, and `.github/` for community issue and pull-request templates.

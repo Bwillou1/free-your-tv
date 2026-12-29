@@ -108,13 +108,34 @@ All bundled images are resized or compressed copies for TV delivery, with dimens
 
 Live public channel, stream, logo, feed, category, locale, guide-source, and blocklist metadata is queried dynamically client-side from [`iptv-org/api`](https://github.com/iptv-org/api) (`https://iptv-org.github.io/api`). No video stream URLs or directory snapshots are stored in this repository. Browser-local IndexedDB and Cache API snapshots are used only for offline resilience.
 
+## Public playlist directories
+
+In addition to the JSON API above, `src/core/publicPlaylists.ts` fetches public regional and FAST playlist feeds dynamically client-side (zero static playlists or stream URLs are stored in this repository):
+
+- [`iptv-org/iptv`](https://github.com/iptv-org/iptv): public country playlists (for example `ca.m3u`, `fr.m3u`, `us.m3u`, `uk.m3u`, `de.m3u`, `es.m3u`, `be.m3u`, `ch.m3u`, `at.m3u`, `mx.m3u`) read dynamically in the browser to discover public channels that lack a `tvg-id` mapping.
+- [`BuddyChewChew/app-m3u-generator`](https://github.com/BuddyChewChew/app-m3u-generator): public generated FAST directory lists (such as Canadian Pluto TV and Samsung TV Plus feeds) fetched dynamically client-side where CORS allows.
+
+Each stream remains subject to its original broadcaster or provider terms and is filtered against the active blocklist before playback.
+
 ## EPG sources
 
-The official [`guides.json`](https://iptv-org.github.io/api/guides.json) endpoint identifies XMLTV programme sources. Those source documents are fetched and parsed by the TV client on demand; no programme guide is bundled in Git. Each source remains subject to its original broadcaster or provider terms.
+- [`epg.pw`](https://epg.pw/): CORS-enabled XMLTV programme guides (`epg_{CC}.xml`) fetched and parsed on demand by `src/core/epg.ts` for supported countries (`CA`, `US`, `FR`, `GB`, `DE`).
+- [`iptv-org/api guides.json`](https://iptv-org.github.io/api/guides.json): official endpoint catalog of community XMLTV programme sources.
+
+No programme guide snapshot is bundled in Git. Each source remains subject to its original broadcaster or provider terms.
 
 ## Stream shield blocklist
 
-The shield synchronizes the official [`iptv-org/api blocklist.json`](https://iptv-org.github.io/api/blocklist.json) (`channel`, `reason`, and `ref` fields), merges the small project-owned rules in `src/streams/customBlocklist.ts`, caches the result locally, and refreshes it at startup and every 12 hours. The legacy official CSV endpoint is only a fallback. DRM-protected, encrypted, and access-restricted HLS streams are rejected rather than decrypted or circumvented.
+The shield synchronizes the official [`iptv-org/api blocklist.json`](https://iptv-org.github.io/api/blocklist.json) (`channel`, `reason`, and `ref` fields), merges the small project-owned rules in `src/streams/customBlocklist.ts` and the repository remote list `site/blocklist.json` (`https://bwillou1.github.io/free-your-tv/blocklist.json`), caches the result locally, and refreshes it at startup and every 12 hours. The legacy official CSV endpoint is only a fallback. DRM-protected, encrypted, and access-restricted HLS streams are rejected rather than decrypted or circumvented.
+
+## Decentralized remote pairing (Nostr)
+
+Phone-to-TV pairing uses the open [Nostr protocol](https://github.com/nostr-protocol/nips) with ephemeral keys and [NIP-44](https://github.com/nostr-protocol/nips/blob/master/44.md) encrypted payloads over public relays. No user account, password, or central application server is required.
+
+## Inspiration and community acknowledgments
+
+- [`Gathin23/cleanyourtv`](https://github.com/Gathin23/cleanyourtv): inspiration for the minimalist, clutter-free TV launcher aesthetic, modular add-on philosophy, and the AI-assisted local-network TV setup workflow (`PROMPT.md`).
+- [`free-your-tv` shared config](https://bwillou1.github.io/free-your-tv/config.json) (`site/config.json`): shared JSON configuration allowing web and native TV packages (including the Roku BrightScript channel) to stay synchronized with repository settings and blocklists.
 
 ## Approximate IP region
 
