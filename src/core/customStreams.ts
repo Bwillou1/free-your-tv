@@ -1,4 +1,4 @@
-import { isFeatureEnabled } from './remoteGate';
+import { getSecurityPolicy, isFeatureEnabled } from './remoteGate';
 import { getStreamRejection } from '../streams/streamGuard';
 
 const CUSTOM_STREAMS_KEY = 'fytv_custom_streams_v1';
@@ -38,11 +38,31 @@ function isPrivateOrLocalHost(hostname: string): boolean {
   return false;
 }
 
+const VOD_EXTENSION_RE = /\.(?:mp4|mkv|avi|mov|wmv|flv|webm|m4v)(?:$|[?#])/i;
+const STORAGE_HOST_SUFFIXES: readonly string[] = [
+  'drive.google.com',
+  'mega.nz',
+  'dropbox.com',
+  'mediafire.com',
+  'gofile.io',
+  '1fichier.com',
+  'pixeldrain.com',
+  'rapidgator.net'
+];
+
+function isBlockedVodOrStorageUrl(parsed: URL): boolean {
+  if (!getSecurityPolicy().blockVodFiles) return false;
+  if (VOD_EXTENSION_RE.test(parsed.pathname)) return true;
+  const host = parsed.hostname.toLowerCase();
+  return STORAGE_HOST_SUFFIXES.some((suffix) => host === suffix || host.endsWith(`.${suffix}`));
+}
+
 function isAllowedCustomStreamUrl(rawUrl: string): boolean {
   try {
     const parsed = new URL(rawUrl);
     if (parsed.protocol !== 'https:') return false;
     if (isPrivateOrLocalHost(parsed.hostname)) return false;
+    if (isBlockedVodOrStorageUrl(parsed)) return false;
     return true;
   } catch {
     return false;
@@ -101,6 +121,9 @@ export function addCustomStream(
     }
     if (isPrivateOrLocalHost(parsed.hostname)) {
       return { ok: false, error: 'Private or local network URLs are not allowed.' };
+    }
+    if (isBlockedVodOrStorageUrl(parsed)) {
+      return { ok: false, error: 'Static video files and cloud storage links are not allowed.' };
     }
   } catch {
     return { ok: false, error: 'Invalid URL.' };

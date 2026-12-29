@@ -47,6 +47,7 @@ export interface RemoteSecurityPolicy {
   blockDrm: boolean;
   blockTokenAuth: boolean;
   blockLicenseDirectives: boolean;
+  blockVodFiles: boolean;
   blockGeoBlocked: boolean;
   blockNot24x7: boolean;
   requireHttpsStreams: boolean;
@@ -122,6 +123,7 @@ export const DEFAULT_SECURITY_POLICY: Readonly<RemoteSecurityPolicy> = {
   blockDrm: true,
   blockTokenAuth: true,
   blockLicenseDirectives: true,
+  blockVodFiles: true,
   blockGeoBlocked: false,
   blockNot24x7: false,
   requireHttpsStreams: false,
@@ -345,6 +347,7 @@ function parseSecurityPolicy(value: unknown): RemoteSecurityPolicy {
       rec.blockLicenseDirectives,
       DEFAULT_SECURITY_POLICY.blockLicenseDirectives
     ),
+    blockVodFiles: parseBool(rec.blockVodFiles, DEFAULT_SECURITY_POLICY.blockVodFiles),
     blockGeoBlocked: parseBool(rec.blockGeoBlocked, DEFAULT_SECURITY_POLICY.blockGeoBlocked),
     blockNot24x7: parseBool(rec.blockNot24x7, DEFAULT_SECURITY_POLICY.blockNot24x7),
     requireHttpsStreams: parseBool(
