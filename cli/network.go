@@ -78,6 +78,7 @@ func scanLocalTVs(timeout time.Duration) []discoveredTV {
 		detail string
 	}{
 		{5555, "Android TV / Fire TV", "ADB TCP"},
+		{8008, "Google TV / Cast", "Cast API"},
 		{8001, "Samsung Tizen", "Smart TV API"},
 		{26101, "Samsung Tizen", "SDB Dev Mode"},
 		{8060, "Roku", "ECP API"},
@@ -110,7 +111,7 @@ func scanLocalTVs(timeout time.Duration) []discoveredTV {
 
 	out := make([]discoveredTV, 0, len(seen))
 	for _, tv := range seen {
-		out = append(out, tv)
+		out = append(out, enrichTV(tv))
 	}
 	sort.Slice(out, func(i, j int) bool {
 		if out[i].IP != out[j].IP {

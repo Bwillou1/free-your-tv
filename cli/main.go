@@ -12,7 +12,7 @@ import (
 	"github.com/charmbracelet/log"
 )
 
-var version = "1.0.4"
+var version = "1.0.5"
 
 func printJSON(v any) {
 	enc := json.NewEncoder(os.Stdout)
@@ -29,7 +29,9 @@ func printHelp(locale Locale) {
 	cmds := [][2]string{
 		{"freeyourtv [-fr|-en|-es|-de]", "Interactive full-screen dashboard"},
 		{"freeyourtv auto", "Auto-detect, connect, install & launch on all TVs"},
-		{"freeyourtv scan [--json]", "Scan LAN (Roku, Android/Fire TV, Samsung, LG)"},
+		{"freeyourtv scan [--json]", "Scan LAN & fingerprint TVs (name, model, OS)"},
+		{"freeyourtv guide <brand> [IP]", "Show Markdown setup guide (roku/tizen/android)"},
+		{"freeyourtv open [IP|URL]", "Open TV dev page or FreeYourTV Web in browser"},
 		{"freeyourtv status [--json]", "Live config.json, version, force & blocklist"},
 		{"freeyourtv update [--json]", "Check for newer CLI/app version"},
 		{"freeyourtv cert [--json]", "Inspect TLS certs & local Samsung cert profiles"},
@@ -147,6 +149,32 @@ func runCLI(mode string, pos []string, locale Locale, asJSON bool, logger *log.L
 
 	case "auto":
 		runAutoMode(locale, asJSON, logger)
+
+	case "guide":
+		brand := "web"
+		ip := ""
+		if len(pos) >= 1 {
+			brand = pos[0]
+		}
+		if len(pos) >= 2 {
+			ip = pos[1]
+		}
+		fmt.Println(panelStyle.Render(renderMarkdownGuide(brand, ip, locale)))
+
+	case "open":
+		target := "https://bwillou1.github.io/free-your-tv/app/"
+		if len(pos) >= 1 {
+			arg := pos[0]
+			if strings.HasPrefix(arg, "http://") || strings.HasPrefix(arg, "https://") {
+				target = arg
+			} else {
+				target = "http://" + arg + "/"
+			}
+		}
+		if err := openBrowser(target); err != nil {
+			logger.Fatal("failed to open browser", "url", target, "err", err)
+		}
+		logger.Info("opened in browser", "url", target)
 
 	case "scan":
 		if !asJSON {
@@ -426,7 +454,7 @@ func main() {
 			mode = "check"
 		case "--status", "status":
 			mode = "status"
-		case "auto", "scan", "update", "cert", "certs", "devices", "connect", "pair", "install", "launch", "logs":
+		case "auto", "scan", "guide", "open", "update", "cert", "certs", "devices", "connect", "pair", "install", "launch", "logs":
 			if a == "certs" {
 				a = "cert"
 			}
