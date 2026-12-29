@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="FetchTask" extends="Task">
+  <interface>
+    <field id="configUrl" type="string" value="https://bwillou1.github.io/free-your-tv/config.json" />
+    <field id="country" type="string" value="CA" />
+    <field id="channels" type="array" />
+    <field id="errorMessage" type="string" value="" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/FetchTask.brs" />
+</component>

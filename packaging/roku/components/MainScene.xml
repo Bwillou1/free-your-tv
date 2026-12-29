@@ -7,21 +7,37 @@
       width="1920"
       height="1080"
       color="0x09090BFF" />
+
     <Label
-      id="title"
+      id="header"
       text="free-your-tv"
-      translation="[120, 420]"
-      width="1680"
-      horizAlign="left"
+      translation="[80, 54]"
+      width="900"
       color="0xF4F4F5FF"
       font="font:LargeBoldSystemFont" />
+
     <Label
-      id="subtitle"
-      text="Roku OS does not support remote HTML/JS WebViews. Open https://bwillou1.github.io/free-your-tv/app/ on a Smart TV browser, PC, or tablet, or extend this BrightScript starter with your own public API feed."
-      translation="[120, 500]"
-      width="1400"
-      wrap="true"
+      id="status"
+      text="Syncing blocklist and public directory..."
+      translation="[80, 120]"
+      width="1200"
       color="0x8E8E93FF"
       font="font:SmallSystemFont" />
+
+    <LabelList
+      id="channelList"
+      translation="[80, 190]"
+      itemSize="[640, 62]"
+      numRows="12"
+      color="0xF4F4F5FF"
+      focusedColor="0x09090BFF"
+      focusRowColor="0xFFFFFFFF"
+      vertFocusAnimationStyle="fixedFocusWrap" />
+
+    <Video
+      id="videoPlayer"
+      width="1920"
+      height="1080"
+      visible="false" />
   </children>
 </component>

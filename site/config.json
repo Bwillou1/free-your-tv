@@ -1,0 +1,14 @@
+{
+  "version": "0.1.0",
+  "repoUrl": "https://github.com/Bwillou1/free-your-tv",
+  "appUrl": "https://bwillou1.github.io/free-your-tv/app/",
+  "apiBase": "https://iptv-org.github.io/api",
+  "epgTemplate": "https://epg.pw/xmltv/epg_{COUNTRY}.xml",
+  "wallpaperBaseUrl": "https://bwillou1.github.io/free-your-tv/app/wallpapers/",
+  "blocklistUrls": [
+    "https://iptv-org.github.io/api/blocklist.json",
+    "https://bwillou1.github.io/free-your-tv/blocklist.json"
+  ],
+  "defaultCountry": "CA",
+  "supportedLocales": ["en", "fr", "es", "de"]
+}

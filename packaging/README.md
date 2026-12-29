@@ -2,24 +2,27 @@
 
 This directory contains source-only packaging templates for running `free-your-tv` on major Smart TV and streaming platforms. No prebuilt binaries (`.apk`, `.ipk`, `.wgt`, `.zip`) are committed to this repository.
 
-## Auto-Update Architecture (Thin Web Shell)
+## Auto-Update and Hybrid Architecture
 
-For **LG webOS**, **Samsung Tizen**, and **Android TV / Fire TV**, the wrapper opens the hosted GitHub Pages app:
+Every platform stays connected to two lightweight JSON files deployed by GitHub Pages:
 
-`https://bwillou1.github.io/free-your-tv/app/`
+- **`https://bwillou1.github.io/free-your-tv/config.json`** (`site/config.json`): API base URL, EPG template, wallpaper base URL, default country, and list of blocklist sources.
+- **`https://bwillou1.github.io/free-your-tv/blocklist.json`** (`site/blocklist.json`): your repository-specific blocklist merged with the `iptv-org` community blocklist on every client.
 
-Whenever you push a change to `main`, GitHub Actions rebuilds and redeploys GitHub Pages. Installed thin shells receive the new web UI and features automatically on their next launch, without requiring users to reinstall the package.
+For **LG webOS**, **Samsung Tizen**, and **Android TV / Fire TV**, the wrapper opens `https://bwillou1.github.io/free-your-tv/app/`, so UI changes pushed to `main` deploy automatically on the next launch without reinstalling. You can also bundle the built `dist/` files locally inside the package for app store submissions while keeping `config.json` and `blocklist.json` live from GitHub Pages.
 
-> Note on app stores: Thin remote-loading shells work well for Developer Mode, Homebrew Channel, and direct sideloading. Official stores (Google Play, Amazon Appstore, LG Content Store, Samsung Seller Office) often prefer locally bundled assets and store-reviewed updates.
+For **Roku OS**, the UI is native **BrightScript / SceneGraph** (Roku does not allow WebViews), while blocklists, API endpoints, and settings are fetched dynamically from `site/config.json` and `site/blocklist.json`.
+
+> Note on app stores: Thin remote-loading shells work well for Developer Mode, Homebrew Channel, and direct sideloading. Official stores (Google Play, Amazon Appstore, LG Content Store, Samsung Seller Office) often prefer locally bundled assets (`dist/`) paired with remote JSON config/blocklist updates.
 
 ## Platforms
 
-| Platform | Folder | Format | Auto-updates via GitHub Pages? |
-| --- | --- | --- | --- |
-| LG webOS | `packaging/webos/` | `.ipk` (web app) | Yes |
-| Samsung Tizen | `packaging/tizen/` | `.wgt` (web app) | Yes |
-| Android TV / Fire TV | `packaging/android-tv/` | `.apk` (WebView shell) | Yes |
-| Roku OS | `packaging/roku/` | `.zip` (BrightScript / SceneGraph) | Data only (no WebView in Roku OS) |
+| Platform | Folder | Format | Auto-updates UI? | Remote config + blocklist? |
+| --- | --- | --- | --- | --- |
+| LG webOS | `packaging/webos/` | `.ipk` (web app) | Yes (or bundle `dist/`) | Yes (`config.json` + `blocklist.json`) |
+| Samsung Tizen | `packaging/tizen/` | `.wgt` (web app) | Yes (or bundle `dist/`) | Yes (`config.json` + `blocklist.json`) |
+| Android TV / Fire TV | `packaging/android-tv/` | `.apk` (WebView shell) | Yes (or bundle `dist/`) | Yes (`config.json` + `blocklist.json`) |
+| Roku OS | `packaging/roku/` | `.zip` (BrightScript / SceneGraph) | Native UI (re-zip for UI) | Yes (`config.json` + `blocklist.json`) |
 
 ## Quick Build Commands
 
