@@ -246,41 +246,11 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
       .join('');
   };
 
-  const renderGrid = (): void => {
-    const rowsEl = overlay.querySelector<HTMLElement>('[data-role="guide-rows"]');
-    if (!rowsEl) return;
-    const list = visibleChannels();
-    if (focusedChannelIdx >= list.length) focusedChannelIdx = Math.max(0, list.length - 1);
+  const WINDOW_SIZE = 20;
+  let windowOffset = 0;
 
-    if (list.length === 0) {
-      setSafeHtml(rowsEl, `<div class="tvguide-empty">${t('library.noResults')}</div>`);
-      renderPreview(undefined);
-      return;
-    }
-
-    setSafeHtml(rowsEl, list
-        .map((channel, idx) => {
-          const isFocused = idx === focusedChannelIdx;
-          return `
-            <div class="tvguide-row ${isFocused ? 'is-focused' : ''}" data-row-idx="${idx}">
-              <div class="tvguide-channel-cell">
-                ${channel.logo
-                  ? `<img src="${escapeHtml(channel.logo)}" alt="${escapeHtml(channel.name)}" loading="lazy" />`
-                  : `<span>${escapeHtml(channel.name)}</span>`}
-              </div>
-              <div class="tvguide-slots-track">
-                <div class="tvguide-now-line" data-left="${nowPct.toFixed(2)}" aria-hidden="true"></div>
-                ${buildRowSlotsHtml(channel, isFocused)}
-              </div>
-            </div>
-          `;
-        })
-        .join('') +
-      (activeFilter === 'world' && worldChannels.length > worldLimit
-        ? `<div class="tvguide-load-more"><button type="button" class="player-back-btn" data-role="load-more">+ ${Math.min(150, worldChannels.length - worldLimit)} / ${worldChannels.length}</button></div>`
-        : ''));
-
-    rowsEl.querySelectorAll<HTMLElement>('[data-left]').forEach((el) => {
+  const applyPositions = (scope: ParentNode): void => {
+    scope.querySelectorAll<HTMLElement>('[data-left]').forEach((el) => {
       const leftVal = Number(el.dataset.left);
       if (Number.isFinite(leftVal)) el.style.left = `${leftVal}%`;
       if (el.dataset.width !== undefined) {
@@ -288,35 +258,80 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
         if (Number.isFinite(widthVal)) el.style.width = `${widthVal}%`;
       }
     });
+  };
 
-    rowsEl.querySelector('[data-role="load-more"]')?.addEventListener('click', () => {
-      worldLimit += 150;
-      renderGrid();
-    });
-
-    renderPreview(list[focusedChannelIdx]);
-
-    rowsEl.querySelectorAll<HTMLButtonElement>('.tvguide-slot').forEach((btn) => {
-      const chId = btn.dataset.channelId;
-      const chIdx = list.findIndex((c) => c.id === chId);
-      const ch = chIdx >= 0 ? list[chIdx] : undefined;
+  const buildRowElement = (
+    channel: LiveChannel,
+    idx: number,
+    isFocused: boolean,
+    list: LiveChannel[],
+    rowsEl: HTMLElement
+  ): HTMLElement => {
+    const wrapper = document.createElement('div');
+    setSafeHtml(
+      wrapper,
+      `<div class="tvguide-row ${isFocused ? 'is-focused' : ''}" data-row-idx="${idx}">
+        <div class="tvguide-channel-cell">
+          ${channel.logo
+            ? `<img src="${escapeHtml(channel.logo)}" alt="${escapeHtml(channel.name)}" loading="lazy" />`
+            : `<span>${escapeHtml(channel.name)}</span>`}
+        </div>
+        <div class="tvguide-slots-track">
+          <div class="tvguide-now-line" data-left="${nowPct.toFixed(2)}" aria-hidden="true"></div>
+          ${buildRowSlotsHtml(channel, isFocused)}
+        </div>
+      </div>`
+    );
+    const rowEl = wrapper.firstElementChild as HTMLElement;
+    applyPositions(rowEl);
+    rowEl.querySelectorAll<HTMLButtonElement>('.tvguide-slot').forEach((btn) => {
       btn.addEventListener('mouseenter', () => {
-        if (chIdx >= 0 && chIdx !== focusedChannelIdx) {
-          focusedChannelIdx = chIdx;
+        if (idx !== focusedChannelIdx) {
+          focusedChannelIdx = idx;
           rowsEl.querySelectorAll('.tvguide-row.is-focused').forEach((r) => r.classList.remove('is-focused'));
           rowsEl.querySelectorAll('.tvguide-slot.is-active').forEach((s) => s.classList.remove('is-active'));
-          btn.closest('.tvguide-row')?.classList.add('is-focused');
+          rowEl.classList.add('is-focused');
           btn.classList.add('is-active');
-          renderPreview(ch);
+          renderPreview(list[idx]);
         }
       });
       btn.addEventListener('click', () => {
-        if (ch) {
-          onClose();
-          onSelectChannel(ch);
-        }
+        onClose();
+        onSelectChannel(channel);
       });
     });
+    return rowEl;
+  };
+
+  const renderGrid = (): void => {
+    const rowsEl = overlay.querySelector<HTMLElement>('[data-role="guide-rows"]');
+    if (!rowsEl) return;
+    const list = visibleChannels();
+    if (focusedChannelIdx >= list.length) focusedChannelIdx = Math.max(0, list.length - 1);
+
+    if (list.length === 0) {
+      windowOffset = 0;
+      setSafeHtml(rowsEl, `<div class="tvguide-empty">${t('library.noResults')}</div>`);
+      renderPreview(undefined);
+      return;
+    }
+
+    const maxOffset = Math.max(0, list.length - WINDOW_SIZE);
+    if (focusedChannelIdx < windowOffset) {
+      windowOffset = focusedChannelIdx;
+    } else if (focusedChannelIdx >= windowOffset + WINDOW_SIZE) {
+      windowOffset = focusedChannelIdx - WINDOW_SIZE + 1;
+    }
+    windowOffset = Math.max(0, Math.min(maxOffset, windowOffset));
+
+    const end = Math.min(list.length, windowOffset + WINDOW_SIZE);
+    rowsEl.replaceChildren();
+    const frag = document.createDocumentFragment();
+    for (let i = windowOffset; i < end; i += 1) {
+      frag.appendChild(buildRowElement(list[i], i, i === focusedChannelIdx, list, rowsEl));
+    }
+    rowsEl.appendChild(frag);
+    renderPreview(list[focusedChannelIdx]);
   };
 
   const renderSidebar = (): void => {
@@ -333,6 +348,7 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
       btn.addEventListener('click', () => {
         activeFilter = btn.dataset.filter as GuideFilter;
         focusedChannelIdx = 0;
+        windowOffset = 0;
         renderSidebar();
         renderGrid();
         if (activeFilter === 'world' && !worldLoaded) {
@@ -439,9 +455,29 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
   const updateActiveRow = (nextIdx: number, list: LiveChannel[]): void => {
     const rowsEl = overlay.querySelector<HTMLElement>('[data-role="guide-rows"]');
     if (!rowsEl) return;
+
+    const prevFocused = focusedChannelIdx;
+    focusedChannelIdx = nextIdx;
+
+    // Sliding window of WINDOW_SIZE rows: add 1 / remove 1 when scrolling past window bounds.
+    if (nextIdx > prevFocused && nextIdx >= windowOffset + WINDOW_SIZE && list.length > WINDOW_SIZE) {
+      while (nextIdx >= windowOffset + WINDOW_SIZE) {
+        const addIdx = windowOffset + WINDOW_SIZE;
+        if (addIdx >= list.length) break;
+        rowsEl.firstElementChild?.remove();
+        windowOffset += 1;
+        rowsEl.appendChild(buildRowElement(list[addIdx], addIdx, addIdx === nextIdx, list, rowsEl));
+      }
+    } else if (nextIdx < prevFocused && nextIdx < windowOffset && list.length > WINDOW_SIZE) {
+      while (nextIdx < windowOffset) {
+        windowOffset -= 1;
+        rowsEl.lastElementChild?.remove();
+        rowsEl.prepend(buildRowElement(list[windowOffset], windowOffset, windowOffset === nextIdx, list, rowsEl));
+      }
+    }
+
     rowsEl.querySelectorAll('.tvguide-row.is-focused').forEach((r) => r.classList.remove('is-focused'));
     rowsEl.querySelectorAll('.tvguide-slot.is-active').forEach((s) => s.classList.remove('is-active'));
-    focusedChannelIdx = nextIdx;
     const activeRow = rowsEl.querySelector<HTMLElement>(`.tvguide-row[data-row-idx="${focusedChannelIdx}"]`);
     if (activeRow) {
       activeRow.classList.add('is-focused');
