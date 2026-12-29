@@ -138,6 +138,21 @@ sub tryHandlePendingDeepLink()
     if channels = invalid or channels.Count() = 0 then
         return
     end if
+
+    ' Neutral live deep link ("live" / "first"): starts the #1 active verified
+    ' public stream dynamically (zero hardcoded URLs, zero broadcaster names).
+    if targetId = "live" or targetId = "first" then
+        ch = channels[0]
+        m.pendingDeepLink = invalid
+        m.settings.visible = false
+        m.wallpaperPicker.visible = false
+        m.pairing.visible = false
+        m.tvGuide.visible = false
+        m.player.visible = true
+        m.player.callFunc("play", ch, channels, 0, m.prefs.locale)
+        return
+    end if
+
     targetIdx = -1
     for i = 0 to channels.Count() - 1
         ch = channels[i]
