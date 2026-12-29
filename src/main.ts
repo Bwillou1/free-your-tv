@@ -101,6 +101,10 @@ applyPreferencesToDocument(preferences);
 const root = document.getElementById('app');
 if (!root) throw new Error('Missing #app root element');
 
+if (new URLSearchParams(window.location.search).get('platform') === 'androidtv') {
+  document.documentElement.classList.add('platform-androidtv');
+}
+
 root.innerHTML = `
   <main class="tv-shell">
     <div class="ambient-backdrop" id="ambient-backdrop" aria-hidden="true"></div>

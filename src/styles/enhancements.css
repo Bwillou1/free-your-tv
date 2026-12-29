@@ -687,8 +687,9 @@ html[data-text-scale='xlarge'] .remote-shell {
   max-width: 260px;
 }
 
-/* Samsung Tizen TV 10-foot sizing and safe margins */
-html.platform-tizen .tv-shell {
+/* Samsung Tizen & Android TV 10-foot sizing and overscan safe margins */
+html.platform-tizen .tv-shell,
+html.platform-androidtv .tv-shell {
   padding: 40px 64px 42px;
 }
 
