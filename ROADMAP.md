@@ -1,6 +1,6 @@
-# Ideas & Future Versions
+# Roadmap
 
-Community wishlist for upcoming platforms, ports, and features for `free-your-tv`.
+Community roadmap for upcoming platforms, ports, and features for `free-your-tv`.
 Nothing in this file is promised or on a fixed deadline. If you want to build or test one of these ideas, open a GitHub Issue to coordinate and read [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Platform Ports
