@@ -1853,5 +1853,45 @@
     "channel": "WinSports.co",
     "reason": "pay-tv",
     "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "BNNBloomberg.ca",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_Canadian_specialty_channels"
+  },
+  {
+    "channel": "CBCNewsNetwork.ca",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_Canadian_specialty_channels"
+  },
+  {
+    "channel": "CP24.ca",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_Canadian_specialty_channels"
+  },
+  {
+    "channel": "IciRDI.ca",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_Canadian_specialty_channels"
+  },
+  {
+    "channel": "LCN.ca",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_Canadian_specialty_channels"
+  },
+  {
+    "channel": "PlanetePlusCanada.ca",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_Canadian_specialty_channels"
+  },
+  {
+    "channel": "TheCowboyChannelCanada.ca",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_Canadian_specialty_channels"
+  },
+  {
+    "channel": "WildTV.ca",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_Canadian_specialty_channels"
   }
 ]
