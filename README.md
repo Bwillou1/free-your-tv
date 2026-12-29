@@ -17,8 +17,6 @@
 
 ---
 
-### Web, PWA, Android TV & Samsung Tizen
-
 | Home Screen (OLED Obsidian) | 2-Hour TV Guide |
 | :---: | :---: |
 | ![free-your-tv home screen](site/images/home-oled.jpg) | ![free-your-tv 2-hour TV guide](site/images/guide-preview.jpg) |
@@ -27,19 +25,7 @@
 | :---: | :---: |
 | ![free-your-tv channel catalog](site/images/catalog.jpg) | ![free-your-tv live HLS player](site/images/player-live.jpg) |
 
-### Native Roku TV (Roku Streaming Stick 4K, Roku OS 16.1.4)
-
-Real hardware captures from the native BrightScript / SceneGraph channel (`rsg_version=1.3`, 0 static analysis errors):
-
-| Catalogue (Category Rows) | Settings |
-| :---: | :---: |
-| ![Roku native catalogue](roku/screenshots/catalogue.png) | ![Roku native settings](roku/screenshots/settings.png) |
-
-| Wallpaper Gallery (13 CC0) | Phone Pairing QR (Nostr) |
-| :---: | :---: |
-| ![Roku wallpaper gallery](roku/screenshots/wallpapers.jpg) | ![Roku pairing QR code](roku/screenshots/pairing-qr.png) |
-
-*Third-party channel logos, names, and video frames are blurred in screenshots for copyright hygiene.*
+> *Screenshot note: Channel logos, broadcaster names, and live video frames are intentionally replaced with fictional neutral placeholders (`News`, `Docs`, `Comedy`, `Music`, `Nature`) or blurred to avoid displaying third-party trademarks or copyrighted broadcasts. Native Roku TV screenshots live in [`roku/README.md`](roku/README.md).*
 
 ---
 
