@@ -35,6 +35,10 @@ User-agent: Applebot-Extended
 Allow: /
 Disallow: /remote/
 
+# Block video indexing crawler
+User-agent: Googlebot-Video
+Disallow: /
+
 # Block archival and scraping bots
 User-agent: ia_archiver
 Disallow: /
