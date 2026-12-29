@@ -180,13 +180,13 @@
 }
 
 .ag-dock {
-  background: rgba(9, 9, 11, 0.72);
-  backdrop-filter: blur(24px) saturate(140%);
-  -webkit-backdrop-filter: blur(24px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(12, 14, 20, 0.46);
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 20px;
-  padding: 6px 10px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
+  padding: 4px 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 20px 50px rgba(0, 0, 0, 0.38);
 }
 
 .ag-dock-track {
@@ -194,8 +194,10 @@
   grid-auto-flow: column;
   grid-auto-columns: calc((100% - 64px) / 5);
   gap: 16px;
+  align-items: start;
   overflow-x: auto;
-  padding: 16px 14px;
+  overflow-y: hidden;
+  padding: 14px 16px;
   scroll-behavior: smooth;
   scrollbar-width: none;
 }
@@ -207,13 +209,15 @@
 /* Opaque 16:9 brand-style tiles inside the translucent pill */
 .ag-tile {
   position: relative;
-  aspect-ratio: 16 / 9;
   width: 100%;
-  border-radius: 10px;
+  height: 120px;
+  max-height: 120px;
+  min-height: 0;
+  border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: #111113;
   color: #f4f4f5;
-  padding: 18px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -821,12 +825,12 @@
   top: 0;
   left: 0;
   right: 0;
-  padding: 24px 36px;
+  padding: max(22px, env(safe-area-inset-top)) 36px 24px;
+  z-index: 55;
   display: flex;
   align-items: center;
   gap: 18px;
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0.78), transparent);
-  z-index: 52;
 }
 
 .player-back-btn {
@@ -850,6 +854,10 @@
   font-size: 18px;
   font-weight: 500;
   color: #fff;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .player-status {

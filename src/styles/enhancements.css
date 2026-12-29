@@ -30,16 +30,6 @@
   background: rgba(15, 20, 25, 0.2);
 }
 
-.ag-dock {
-  padding: 6px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 20px;
-  background: rgba(9, 9, 11, 0.72);
-  backdrop-filter: blur(24px) saturate(140%);
-  -webkit-backdrop-filter: blur(24px) saturate(140%);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
-}
-
 .ag-tile.focused,
 .ag-tile.is-focused,
 .ag-tile:focus,
@@ -677,16 +667,16 @@ html[data-text-scale='xlarge'] .remote-shell {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  padding: 12px 20px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  gap: 18px;
+  padding: 10px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 16px;
   outline: none;
-  background: rgba(12, 14, 20, 0.78);
+  background: rgba(12, 14, 20, 0.46);
   color: #f4f4f5;
-  backdrop-filter: blur(24px) saturate(140%);
-  -webkit-backdrop-filter: blur(24px) saturate(140%);
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 12px 34px rgba(0, 0, 0, 0.32);
   transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
 }
 
@@ -747,7 +737,7 @@ html[data-text-scale='xlarge'] .remote-shell {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 600;
   color: #ffffff;
 }
@@ -802,13 +792,18 @@ html.platform-tizen .home-epg {
   font-size: 1.25rem;
 }
 
-html.platform-tizen .home-epg-programme strong {
-  font-size: 1.35rem;
+html.platform-tizen .home-epg-programme strong,
+html.platform-tizen .home-epg-now-title {
+  font-size: 1.3rem;
+}
+
+html.platform-tizen .home-epg-next > strong {
+  font-size: 1.15rem;
 }
 
 html.platform-tizen .epg-open {
-  font-size: 1.2rem;
-  padding: 12px 24px;
+  font-size: 1.1rem;
+  padding: 10px 22px;
 }
 
 html.platform-tizen .ag-active-name {
@@ -820,25 +815,34 @@ html.platform-tizen .ag-dock,
 html.platform-tizen .home-epg,
 html.platform-tizen .glass-modal,
 html.platform-tizen .settings-panel,
+html.platform-tizen .library-overlay,
+html.platform-tizen .library-header,
+html.platform-tizen .library-tabs,
 html.platform-tizen .player-controls-bar,
 html.platform-tizen .player-mini-guide,
 html.platform-tizen .header-pill,
 html.platform-tizen .settings-btn {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  background-color: rgba(9, 9, 11, 0.82);
+  background-color: rgba(9, 9, 11, 0.86);
 }
 
 html.platform-tizen .player-top-bar {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  background: transparent;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.78), transparent);
+  padding: 36px 64px 28px;
 }
 
-html.platform-tizen .player-controls-bar {
-  left: 64px;
-  right: 64px;
-  bottom: 42px;
+html.platform-androidtv .player-top-bar {
+  padding: 32px 56px 24px;
+}
+
+html.platform-tizen .player-controls-bar,
+html.platform-androidtv .player-controls-bar {
+  left: 56px;
+  right: 56px;
+  bottom: 36px;
 }
 
 /* Larger 10-foot typography on Samsung Tizen TVs */
@@ -1357,11 +1361,24 @@ html[data-text-scale='large'] .home-epg-programme strong {
   html[data-text-scale='normal'] .home-epg-heading strong,
   html[data-text-scale='normal'] .home-epg-programme strong,
   html[data-text-scale='normal'] .mini-guide-item,
-  html[data-text-scale='normal'] .player-back-btn,
-  html[data-text-scale='normal'] .epg-open,
   html[data-text-scale='normal'] .library-tab,
   html[data-text-scale='normal'] .catalog-row-title {
-    font-size: clamp(22px, 1.6vw, 30px);
+    font-size: clamp(16px, 1.25vw, 22px);
+  }
+
+  html[data-text-scale='normal']:not(.platform-tizen) .epg-open {
+    font-size: 13px;
+    font-weight: 500;
+    padding: 7px 16px;
+    line-height: 1.2;
+  }
+
+  html[data-text-scale='normal']:not(.platform-tizen) .home-epg-now-title {
+    font-size: 15px;
+  }
+
+  html[data-text-scale='normal']:not(.platform-tizen) .home-epg-next > strong {
+    font-size: 14px;
   }
 
   html[data-text-scale='normal'] .settings-row,

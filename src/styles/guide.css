@@ -263,6 +263,11 @@
   overflow: hidden;
 }
 
+.tvguide-row.is-focused .tvguide-channel-cell {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 3px 0 0 #ffffff;
+}
+
 .tvguide-channel-cell img {
   max-width: 90%;
   max-height: 36px;

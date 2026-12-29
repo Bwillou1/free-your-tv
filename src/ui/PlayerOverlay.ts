@@ -299,10 +299,10 @@ export function openPlayerOverlay(
   const scheduleHudHide = (): void => {
     if (hudTimer !== null) window.clearTimeout(hudTimer);
     hudTimer = null;
-    if (isBusy() || miniGuideOpen) return;
+    if (isBusy() || miniGuideOpen || video.paused) return;
     hudTimer = window.setTimeout(() => {
       hudTimer = null;
-      if (isBusy() || miniGuideOpen) return;
+      if (isBusy() || miniGuideOpen || video.paused) return;
       setHudVisible(false);
     }, PLAYER_HUD_INACTIVITY_MS);
   };
@@ -600,13 +600,21 @@ export function openPlayerOverlay(
     updateControlsState();
     scheduleHudHide();
   });
-  video.addEventListener('pause', updateControlsState);
+  video.addEventListener('pause', () => {
+    updateControlsState();
+    setHudVisible(true);
+    if (hudTimer !== null) {
+      window.clearTimeout(hudTimer);
+      hudTimer = null;
+    }
+  });
   video.addEventListener('timeupdate', updateControlsState);
   video.addEventListener('volumechange', updateControlsState);
   video.addEventListener('loadedmetadata', updateControlsState);
   window.addEventListener('keydown', onKeyDown);
   updateControlsState();
-  focusElement(backBtn);
+  video.setAttribute('tabindex', '-1');
+  focusElement(video);
   scheduleHudHide();
   requestPlayerFullscreen();
   tuneTo(currentIndex);

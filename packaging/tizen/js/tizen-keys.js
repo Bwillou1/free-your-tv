@@ -125,6 +125,7 @@
 
     if (code === KEY_CODES.RETURN) {
       event.preventDefault();
+      event.stopPropagation();
       var notCancelled = dispatchSyntheticKey('Escape', 'Escape', 27);
       if (notCancelled && global.FreeYourTVTizen && global.history && global.history.length <= 1) {
         var isRoot = document.body && document.body.getAttribute('data-view') === 'home';

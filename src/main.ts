@@ -101,7 +101,10 @@ applyPreferencesToDocument(preferences);
 const root = document.getElementById('app');
 if (!root) throw new Error('Missing #app root element');
 
-if (new URLSearchParams(window.location.search).get('platform') === 'androidtv') {
+if (
+  new URLSearchParams(window.location.search).get('platform') === 'androidtv' ||
+  Boolean((window as unknown as { AndroidLauncher?: unknown }).AndroidLauncher)
+) {
   document.documentElement.classList.add('platform-androidtv');
 }
 
