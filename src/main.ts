@@ -747,14 +747,18 @@ function navigateFromRemote(direction: 'left' | 'right' | 'up' | 'down'): void {
     libraryHandle.navigate(direction);
     return;
   }
-  const applicationFilter = (): 'apps' | 'shortcuts' | 'all' =>
-    apps.length > 0 ? 'apps' : getWebTvShortcuts(catalogRegion).length > 0 ? 'shortcuts' : 'all';
   if (homeFocus === 'settings') {
     if (direction === 'down') {
-      homeFocus = 'epg';
-      epgSlot.querySelector('.home-epg')?.classList.add('is-focused');
+      const epgVisible = !epgSlot.hidden && Boolean(epgSlot.querySelector('[data-role="epg-card"]'));
       headerSlot.querySelector<HTMLElement>('[data-role="settings-btn"]')?.blur();
-      focusEpgStrip(epgSlot);
+      if (epgVisible) {
+        homeFocus = 'epg';
+        epgSlot.querySelector('.home-epg')?.classList.add('is-focused');
+        focusEpgStrip(epgSlot);
+      } else {
+        homeFocus = 'ribbon';
+        updateRibbonFocus(focusedIndex);
+      }
     }
     return;
   }
@@ -771,14 +775,6 @@ function navigateFromRemote(direction: 'left' | 'right' | 'up' | 'down'): void {
       updateRibbonFocus(focusedIndex);
       return;
     }
-    if (direction === 'right') {
-      homeFocus = 'ribbon';
-      openLibrary('', applicationFilter());
-      return;
-    }
-    homeFocus = 'ribbon';
-    epgSlot.querySelector('.home-epg')?.classList.remove('is-focused');
-    updateRibbonFocus(focusedIndex);
     return;
   }
   const count = getDockItems().length;
@@ -1027,9 +1023,14 @@ async function loadRegionContent(regionCode: string, restoreSavedState = false):
       onActive: (live) => {
         if (abort.signal.aborted || getStreamRejection(live.streamUrl, live)) return;
         if (channels.some((c) => c.id === live.id)) return;
+        const previousFocusedId = channels[focusedIndex]?.id;
         channels = [...channels, live].sort(
           (a, b) => (candidateOrder.get(a.id) ?? 999) - (candidateOrder.get(b.id) ?? 999)
         );
+        if (previousFocusedId) {
+          const restored = channels.findIndex((c) => c.id === previousFocusedId);
+          if (restored >= 0) focusedIndex = restored;
+        }
         render();
       }
     });

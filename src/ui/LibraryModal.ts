@@ -275,9 +275,14 @@ export function openLibraryModal(
   rowsPromise
     .then((loaded) => {
       if (destroyed) return;
+      const inSearch = document.activeElement === searchInput;
       rows = loaded;
       renderTabs();
       renderRows();
+      if (!inSearch) {
+        const firstCard = catalogCards()[0];
+        if (firstCard) focusCard(firstCard);
+      }
     })
     .catch(() => {
       // Keep fallback rows visible.
@@ -302,19 +307,37 @@ export function openLibraryModal(
       focusCard(cards[0]);
       return;
     }
-    const rows = Array.from(overlay.querySelectorAll<HTMLElement>('.catalog-row'))
-      .map((row) => Array.from(row.querySelectorAll<HTMLButtonElement>('.catalog-card')))
-      .filter((row) => row.length > 0);
-    const rowIndex = rows.findIndex((row) => row.includes(cards[activeIndex]));
-    const cardIndex = rows[rowIndex]?.indexOf(cards[activeIndex]) ?? 0;
+    const rowContainers = Array.from(overlay.querySelectorAll<HTMLElement>('.catalog-row'));
+    const visualRows: HTMLButtonElement[][] = [];
+    if (rowContainers.length === 1) {
+      // Single CSS grid (filtered or search view): group cards by visual row top offset.
+      const rowCards = Array.from(rowContainers[0].querySelectorAll<HTMLButtonElement>('.catalog-card'));
+      let currentTop = -1;
+      for (const card of rowCards) {
+        const top = Math.round(card.offsetTop / 8) * 8;
+        if (visualRows.length === 0 || top !== currentTop) {
+          visualRows.push([card]);
+          currentTop = top;
+        } else {
+          visualRows[visualRows.length - 1].push(card);
+        }
+      }
+    } else {
+      for (const row of rowContainers) {
+        const list = Array.from(row.querySelectorAll<HTMLButtonElement>('.catalog-card'));
+        if (list.length > 0) visualRows.push(list);
+      }
+    }
+    const rowIndex = visualRows.findIndex((row) => row.includes(cards[activeIndex]));
+    const cardIndex = visualRows[rowIndex]?.indexOf(cards[activeIndex]) ?? 0;
     if (direction === 'left' || direction === 'right') {
-      const row = rows[rowIndex];
+      const row = visualRows[rowIndex];
       const offset = direction === 'left' ? -1 : 1;
       const target = row?.[Math.max(0, Math.min(row.length - 1, cardIndex + offset))];
       if (target) focusCard(target);
       return;
     }
-    const targetRow = rows[Math.max(0, Math.min(rows.length - 1, rowIndex + (direction === 'up' ? -1 : 1)))];
+    const targetRow = visualRows[Math.max(0, Math.min(visualRows.length - 1, rowIndex + (direction === 'up' ? -1 : 1)))];
     if (targetRow?.length) focusCard(targetRow[Math.min(cardIndex, targetRow.length - 1)]);
   };
 

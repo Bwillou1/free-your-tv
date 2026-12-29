@@ -196,8 +196,9 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
       <div class="tvguide-preview-clock">${formatClockTime(Date.now(), locale)}</div>
     `);
 
+    const isTizen = document.documentElement.classList.contains('platform-tizen');
     const videoEl = preview.querySelector<HTMLVideoElement>('[data-role="guide-video"]');
-    if (videoEl) {
+    if (videoEl && !isTizen) {
       previewTimer = window.setTimeout(() => {
         if (destroyed || previewChannelId !== channel.id) return;
         previewPlayer = playHlsStream(
@@ -351,6 +352,7 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
         windowOffset = 0;
         renderSidebar();
         renderGrid();
+        focusElement(overlay);
         if (activeFilter === 'world' && !worldLoaded) {
           worldLoaded = true;
           void getAllLiveChannels()
