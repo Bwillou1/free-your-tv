@@ -83,16 +83,33 @@
     }
   }
 
-  function dispatchSyntheticKey(key, code) {
+  function dispatchSyntheticKey(key, code, keyCode) {
     try {
-      var event = document.createEvent('Event');
-      event.initEvent('keydown', true, true);
-      event.key = key;
-      event.code = code;
-      event.keyCode = 0;
-      document.dispatchEvent(event);
+      var event;
+      if (typeof KeyboardEvent === 'function') {
+        event = new KeyboardEvent('keydown', {
+          key: key,
+          code: code,
+          keyCode: keyCode || 0,
+          bubbles: true,
+          cancelable: true
+        });
+      } else {
+        event = document.createEvent('Event');
+        event.initEvent('keydown', true, true);
+      }
+      if (event.key !== key) {
+        try {
+          Object.defineProperty(event, 'key', { value: key });
+          Object.defineProperty(event, 'code', { value: code });
+          Object.defineProperty(event, 'keyCode', { value: keyCode || 0 });
+        } catch (defErr) {
+          // Ignore readonly property errors on older WebKit.
+        }
+      }
+      return document.dispatchEvent(event);
     } catch (err) {
-      // Ignore synthetic dispatch failure on constrained runtimes.
+      return true;
     }
   }
 
@@ -107,17 +124,9 @@
     }
 
     if (code === KEY_CODES.RETURN) {
-      // Expose Return as Escape for the shared app router/overlay handler.
-      // Callers can cancel exit via event.defaultPrevented on Escape.
       event.preventDefault();
-      var escapeEvent = document.createEvent('Event');
-      escapeEvent.initEvent('keydown', true, true);
-      escapeEvent.key = 'Escape';
-      escapeEvent.code = 'Escape';
-      escapeEvent.keyCode = 27;
-      var cancelled = !document.dispatchEvent(escapeEvent);
-      if (!cancelled && global.FreeYourTVTizen && global.history && global.history.length <= 1) {
-        // Exit only when at root view and app did not handle the back action.
+      var notCancelled = dispatchSyntheticKey('Escape', 'Escape', 27);
+      if (notCancelled && global.FreeYourTVTizen && global.history && global.history.length <= 1) {
         var isRoot = document.body && document.body.getAttribute('data-view') === 'home';
         if (isRoot) {
           global.FreeYourTVTizen.exitApp();
@@ -127,23 +136,26 @@
     }
 
     if (code === KEY_CODES.PLAY_PAUSE) {
-      dispatchSyntheticKey('MediaPlayPause', 'MediaPlayPause');
+      dispatchSyntheticKey('MediaPlayPause', 'MediaPlayPause', 10252);
     } else if (code === KEY_CODES.PLAY) {
-      dispatchSyntheticKey('MediaPlay', 'MediaPlay');
+      dispatchSyntheticKey('MediaPlay', 'MediaPlay', 415);
     } else if (code === KEY_CODES.PAUSE) {
-      dispatchSyntheticKey('MediaPause', 'MediaPause');
+      dispatchSyntheticKey('MediaPause', 'MediaPause', 19);
     } else if (code === KEY_CODES.REWIND) {
-      dispatchSyntheticKey('ArrowLeft', 'ArrowLeft');
+      dispatchSyntheticKey('ArrowLeft', 'ArrowLeft', 37);
     } else if (code === KEY_CODES.FAST_FORWARD) {
-      dispatchSyntheticKey('ArrowRight', 'ArrowRight');
+      dispatchSyntheticKey('ArrowRight', 'ArrowRight', 39);
     } else if (code === KEY_CODES.CHANNEL_UP) {
-      dispatchSyntheticKey('ArrowUp', 'ArrowUp');
+      dispatchSyntheticKey('ArrowUp', 'ArrowUp', 38);
     } else if (code === KEY_CODES.CHANNEL_DOWN) {
-      dispatchSyntheticKey('ArrowDown', 'ArrowDown');
+      dispatchSyntheticKey('ArrowDown', 'ArrowDown', 40);
     }
   }
 
   function init() {
+    if (document.documentElement) {
+      document.documentElement.classList.add('platform-tizen');
+    }
     registerKeys();
     document.addEventListener('keydown', onKeyDown, false);
   }

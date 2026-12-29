@@ -687,6 +687,36 @@ html[data-text-scale='xlarge'] .remote-shell {
   max-width: 260px;
 }
 
+/* Samsung Tizen TV 10-foot sizing and safe margins */
+html.platform-tizen .tv-shell {
+  padding: 40px 64px 42px;
+}
+
+html.platform-tizen .home-epg-slot,
+html.platform-tizen .ag-bottom-zone {
+  width: 92%;
+  max-width: 1720px;
+}
+
+html.platform-tizen .home-epg {
+  padding: 16px 24px;
+  gap: 24px;
+  font-size: 1.25rem;
+}
+
+html.platform-tizen .home-epg-programme strong {
+  font-size: 1.35rem;
+}
+
+html.platform-tizen .epg-open {
+  font-size: 1.2rem;
+  padding: 12px 24px;
+}
+
+html.platform-tizen .ag-active-name {
+  font-size: 2rem;
+}
+
 .home-epg-heading > span,
 .home-epg-programme > span {
   color: rgba(255, 255, 255, 0.65);
