@@ -1,4 +1,12 @@
 import { fetchIptvJson, IPTV_ENDPOINTS } from '../core/iptvClient';
+import {
+  isChannelBlockedByGate,
+  isGateEnabled,
+  isUrlBlockedByGate,
+  startRemoteGate,
+  stopRemoteGate,
+  syncRemoteGate
+} from '../core/remoteGate';
 import { mergeBlocklistEntries, normalizeBlocklistChannel } from './customBlocklist';
 
 export const BLOCKLIST_URL = `https://iptv-org.github.io/api/${IPTV_ENDPOINTS.blocklist}`;
@@ -342,6 +350,7 @@ export class StreamGuard {
   }
 
   start(): void {
+    startRemoteGate();
     if (this.started) return;
     this.started = true;
     void this.synchronize();
@@ -353,6 +362,7 @@ export class StreamGuard {
   }
 
   stop(): void {
+    stopRemoteGate();
     this.started = false;
     if (this.timer !== null && typeof window !== 'undefined') {
       window.clearInterval(this.timer);
@@ -449,7 +459,9 @@ export class StreamGuard {
   }
 
   isChannelBlocked(channel?: StreamChannelIdentity): boolean {
+    if (!isGateEnabled()) return true;
     if (!channel) return false;
+    if (isChannelBlockedByGate([channel.id, channel.name, channel.feed])) return true;
     const names = [channel.id, channel.name, channel.feed]
       .filter((value): value is string => Boolean(value))
       .map(normalizeChannelName)
@@ -458,8 +470,12 @@ export class StreamGuard {
   }
 
   getStreamRejection(url: string, channel?: StreamChannelIdentity): StreamRejection | null {
-    // The URL is deliberately not used for matching or included in a rejection.
-    void url;
+    if (!isGateEnabled()) {
+      return { reason: 'blocklist', channel: channel?.name };
+    }
+    if (isUrlBlockedByGate(url)) {
+      return { reason: 'blocklist', channel: channel?.name };
+    }
     if (!this.isChannelBlocked(channel)) return null;
     return { reason: 'blocklist', channel: channel?.name };
   }
@@ -469,6 +485,10 @@ export class StreamGuard {
     channel?: StreamChannelIdentity,
     signal?: AbortSignal
   ): Promise<StreamRejection | null> {
+    if (!isGateEnabled()) {
+      await syncRemoteGate();
+      if (!isGateEnabled()) return { reason: 'blocklist', channel: channel?.name };
+    }
     const immediate = this.getStreamRejection(url, channel);
     if (immediate) return immediate;
     await this.ready();

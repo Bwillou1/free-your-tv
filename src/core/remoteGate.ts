@@ -1,0 +1,361 @@
+import { normalizeBlocklistChannel } from '../streams/customBlocklist';
+
+export const REMOTE_CONFIG_URL = 'https://bwillou1.github.io/free-your-tv/config.json';
+export const REMOTE_BLOCKLIST_URL = 'https://bwillou1.github.io/free-your-tv/blocklist.json';
+const DEFAULT_SYNC_INTERVAL_MS = 5 * 60 * 1000;
+const MIN_SYNC_INTERVAL_MS = 60 * 1000;
+const FETCH_TIMEOUT_MS = 7_000;
+const GATE_OVERLAY_ID = 'fytv-remote-gate-overlay';
+
+export interface RemoteConfig {
+  enabled: boolean;
+  version: string;
+  syncIntervalMinutes: number;
+  message: string;
+  apiBase: string;
+  epgTemplate: string;
+  wallpaperBaseUrl: string;
+  blocklistUrls: string[];
+  defaultCountry: string;
+}
+
+export interface RemoteGateState {
+  enabled: boolean;
+  killSwitch: boolean;
+  checked: boolean;
+  message: string;
+  blockedChannels: number;
+  blockedDomains: number;
+  lastSyncedAt: number | null;
+}
+
+type GateListener = (state: RemoteGateState) => void;
+
+let config: RemoteConfig | null = null;
+let enabled = true;
+let killSwitch = false;
+let checked = false;
+let message = '';
+let lastSyncedAt: number | null = null;
+let blockedChannels = new Set<string>();
+let blockedDomains = new Set<string>();
+let timer: ReturnType<typeof setInterval> | null = null;
+let syncPromise: Promise<void> | null = null;
+let started = false;
+let currentIntervalMs = DEFAULT_SYNC_INTERVAL_MS;
+const listeners = new Set<GateListener>();
+
+function isLocalDev(): boolean {
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname;
+  return host === 'localhost' || host === '127.0.0.1' || host === '';
+}
+
+function getHostname(rawUrl: string): string {
+  try {
+    return new URL(rawUrl).hostname.toLowerCase();
+  } catch {
+    return '';
+  }
+}
+
+function parseRemoteBlocklist(value: unknown): {
+  channels: Set<string>;
+  domains: Set<string>;
+  kill: boolean;
+  killMessage: string;
+} {
+  const channels = new Set<string>();
+  const domains = new Set<string>();
+  let kill = false;
+  let killMessage = '';
+
+  if (!Array.isArray(value)) {
+    return { channels, domains, kill, killMessage };
+  }
+
+  for (const item of value) {
+    if (typeof item === 'string') {
+      const normalized = normalizeBlocklistChannel(item);
+      if (normalized) channels.add(normalized);
+      continue;
+    }
+    if (!item || typeof item !== 'object') continue;
+    const record = item as Record<string, unknown>;
+    if (record.killSwitch === true) {
+      kill = true;
+      if (typeof record.reason === 'string' && record.reason.trim()) {
+        killMessage = record.reason.trim();
+      }
+      continue;
+    }
+    if (typeof record.channel === 'string') {
+      const normalized = normalizeBlocklistChannel(record.channel);
+      if (normalized) channels.add(normalized);
+    }
+    if (typeof record.domain === 'string') {
+      const host = record.domain.trim().toLowerCase().replace(/^\.+/, '');
+      if (host) domains.add(host);
+    }
+  }
+
+  return { channels, domains, kill, killMessage };
+}
+
+function getSnapshot(): RemoteGateState {
+  return {
+    enabled: enabled && !killSwitch,
+    killSwitch,
+    checked,
+    message,
+    blockedChannels: blockedChannels.size,
+    blockedDomains: blockedDomains.size,
+    lastSyncedAt
+  };
+}
+
+function updateGateOverlay(): void {
+  if (typeof document === 'undefined') return;
+  const active = enabled && !killSwitch;
+  const existing = document.getElementById(GATE_OVERLAY_ID);
+  if (active) {
+    existing?.remove();
+    return;
+  }
+
+  // Stop any playing video or audio immediately on fail-closed shutoff.
+  document.querySelectorAll('video, audio').forEach((media) => {
+    try {
+      const el = media as HTMLMediaElement;
+      el.pause();
+      el.removeAttribute('src');
+      el.load();
+    } catch {
+      // Ignore media teardown errors.
+    }
+  });
+
+  const overlay = existing ?? document.createElement('div');
+  overlay.id = GATE_OVERLAY_ID;
+  overlay.setAttribute('role', 'alert');
+  overlay.style.cssText = [
+    'position:fixed',
+    'inset:0',
+    'z-index:2147483647',
+    'background:#09090b',
+    'color:#f4f4f5',
+    'display:flex',
+    'flex-direction:column',
+    'align-items:center',
+    'justify-content:center',
+    'padding:32px',
+    'text-align:center',
+    'font-family:-apple-system,BlinkMacSystemFont,"Inter",sans-serif'
+  ].join(';');
+
+  const title = document.createElement('h1');
+  title.textContent = 'Service unavailable';
+  title.style.cssText = 'margin:0 0 12px;font-size:28px;font-weight:600;letter-spacing:-0.02em;';
+
+  const body = document.createElement('p');
+  body.textContent = message || 'Access to remote directories and streams is currently disabled.';
+  body.style.cssText = 'margin:0;max-width:520px;font-size:15px;line-height:1.5;color:#8e8e93;';
+
+  overlay.replaceChildren(title, body);
+  if (!existing && document.body) {
+    document.body.appendChild(overlay);
+  }
+}
+
+function notify(): void {
+  updateGateOverlay();
+  const snapshot = getSnapshot();
+  for (const listener of listeners) {
+    try {
+      listener(snapshot);
+    } catch {
+      // Keep gate notifications isolated from listener errors.
+    }
+  }
+}
+
+async function fetchNoStore(url: string): Promise<Response> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  try {
+    return await fetch(url, {
+      signal: controller.signal,
+      mode: 'cors',
+      cache: 'no-store'
+    });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function scheduleInterval(ms: number): void {
+  const clamped = Math.max(MIN_SYNC_INTERVAL_MS, ms);
+  if (timer && clamped === currentIntervalMs) return;
+  if (timer) clearInterval(timer);
+  currentIntervalMs = clamped;
+  timer = setInterval(() => {
+    void syncRemoteGate();
+  }, currentIntervalMs);
+}
+
+const onWake = (): void => {
+  void syncRemoteGate();
+};
+
+export function startRemoteGate(): void {
+  if (started) return;
+  started = true;
+  void syncRemoteGate();
+  scheduleInterval(currentIntervalMs);
+  if (typeof window !== 'undefined') {
+    window.addEventListener('focus', onWake);
+    window.addEventListener('online', onWake);
+  }
+}
+
+export function stopRemoteGate(): void {
+  started = false;
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+  }
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('focus', onWake);
+    window.removeEventListener('online', onWake);
+  }
+}
+
+export function syncRemoteGate(): Promise<void> {
+  if (syncPromise) return syncPromise;
+  syncPromise = (async () => {
+    const dev = isLocalDev();
+    let nextEnabled = true;
+    let nextKill = false;
+    let nextMessage = '';
+    let nextChannels = new Set<string>();
+    let nextDomains = new Set<string>();
+    let blocklistUrl = REMOTE_BLOCKLIST_URL;
+
+    try {
+      const configRes = await fetchNoStore(REMOTE_CONFIG_URL);
+      if (configRes.status === 404 || configRes.status === 410) {
+        // Fail closed if the central config file was deleted.
+        nextEnabled = false;
+        nextKill = true;
+        nextMessage = 'Remote configuration removed.';
+      } else if (configRes.ok) {
+        const parsed = (await configRes.json()) as Partial<RemoteConfig>;
+        if (!parsed || typeof parsed !== 'object' || parsed.enabled === false) {
+          nextEnabled = false;
+          nextKill = true;
+          nextMessage = typeof parsed?.message === 'string' ? parsed.message : 'Service disabled.';
+        } else {
+          config = {
+            enabled: true,
+            version: typeof parsed.version === 'string' ? parsed.version : '0.1.0',
+            syncIntervalMinutes:
+              typeof parsed.syncIntervalMinutes === 'number' && parsed.syncIntervalMinutes > 0
+                ? parsed.syncIntervalMinutes
+                : 5,
+            message: typeof parsed.message === 'string' ? parsed.message : '',
+            apiBase: typeof parsed.apiBase === 'string' ? parsed.apiBase : 'https://iptv-org.github.io/api',
+            epgTemplate: typeof parsed.epgTemplate === 'string' ? parsed.epgTemplate : '',
+            wallpaperBaseUrl: typeof parsed.wallpaperBaseUrl === 'string' ? parsed.wallpaperBaseUrl : '',
+            blocklistUrls: Array.isArray(parsed.blocklistUrls)
+              ? parsed.blocklistUrls.filter((u): u is string => typeof u === 'string')
+              : [REMOTE_BLOCKLIST_URL],
+            defaultCountry: typeof parsed.defaultCountry === 'string' ? parsed.defaultCountry : 'CA'
+          };
+          scheduleInterval(config.syncIntervalMinutes * 60 * 1000);
+          const customUrl = config.blocklistUrls.find((u) => u.includes('free-your-tv'));
+          if (customUrl) blocklistUrl = customUrl;
+        }
+      } else if (!dev) {
+        // Fail closed on unexpected non-OK responses outside local dev.
+        nextEnabled = false;
+        nextKill = true;
+      }
+    } catch {
+      // Allow local dev offline, but fail closed only when explicitly deleted/disabled.
+      if (dev) {
+        checked = true;
+        return;
+      }
+      return;
+    }
+
+    if (nextEnabled) {
+      try {
+        const blockRes = await fetchNoStore(blocklistUrl);
+        if (blockRes.status === 404 || blockRes.status === 410) {
+          nextEnabled = false;
+          nextKill = true;
+          nextMessage = 'Remote blocklist removed.';
+        } else if (blockRes.ok) {
+          const parsedBlocklist = parseRemoteBlocklist(await blockRes.json());
+          nextChannels = parsedBlocklist.channels;
+          nextDomains = parsedBlocklist.domains;
+          if (parsedBlocklist.kill) {
+            nextEnabled = false;
+            nextKill = true;
+            nextMessage = parsedBlocklist.killMessage || 'Access suspended.';
+          }
+        }
+      } catch {
+        // Keep previous blocklist snapshot on transient network errors.
+      }
+    }
+
+    enabled = nextEnabled;
+    killSwitch = nextKill;
+    message = nextMessage;
+    blockedChannels = nextChannels;
+    blockedDomains = nextDomains;
+    checked = true;
+    lastSyncedAt = Date.now();
+    notify();
+  })().finally(() => {
+    syncPromise = null;
+  });
+  return syncPromise;
+}
+
+export function isGateEnabled(): boolean {
+  return enabled && !killSwitch;
+}
+
+export function getRemoteConfig(): RemoteConfig | null {
+  return config;
+}
+
+export function isChannelBlockedByGate(values: Array<string | undefined>): boolean {
+  if (!enabled || killSwitch) return true;
+  if (blockedChannels.size === 0) return false;
+  return values.some((value) => {
+    if (!value) return false;
+    const normalized = normalizeBlocklistChannel(value);
+    return normalized ? blockedChannels.has(normalized) : false;
+  });
+}
+
+export function isUrlBlockedByGate(url: string): boolean {
+  if (!enabled || killSwitch) return true;
+  if (!url || blockedDomains.size === 0) return false;
+  const host = getHostname(url);
+  if (!host) return false;
+  for (const domain of blockedDomains) {
+    if (host === domain || host.endsWith(`.${domain}`)) return true;
+  }
+  return false;
+}
+
+export function subscribeRemoteGate(listener: GateListener): () => void {
+  listeners.add(listener);
+  listener(getSnapshot());
+  return () => listeners.delete(listener);
+}

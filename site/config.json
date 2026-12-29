@@ -1,5 +1,8 @@
 {
+  "enabled": true,
   "version": "0.1.0",
+  "syncIntervalMinutes": 5,
+  "message": "",
   "repoUrl": "https://github.com/Bwillou1/free-your-tv",
   "appUrl": "https://bwillou1.github.io/free-your-tv/app/",
   "apiBase": "https://iptv-org.github.io/api",
