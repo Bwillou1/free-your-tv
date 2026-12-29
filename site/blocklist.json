@@ -488,5 +488,245 @@
     "channel": "beINSportsEnglish2.qa",
     "reason": "pay-tv",
     "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "AELatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "AMCLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "AMCSeriesLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "AMCenEspanol.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "AnimalPlanet.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "AnimalPlanetLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "Bravo.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "ClassCNBC.it",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "DiscoveryChannel.it",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "DiscoveryChannel.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "DiscoveryChannelLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "DiscoveryChannelMiddleEastAfrica.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "DisneyChannel.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "DisneyJunior.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "DisneyXD.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "FX.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "FXLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "FXX.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "FoodNetwork.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "FoodNetworkLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "GolfChannel.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "GolfChannelLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "HGTVAsia.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "HGTVLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "NBATV.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "NESN.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "NFLNetwork.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "NHLNetwork.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "NationalGeographic.mx",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "NationalGeographic.nl",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "NationalGeographic.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "NationalGeographicLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "NationalGeographicWild.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "Reelz.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "SYFY.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "Syfy.fr",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "TBS.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "TCM.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "TCMLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "TLCLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "TNT.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "TNTLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "TNTSeriesLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "TennisChannel.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "USANetwork.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "USANetworkLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "YesNetwork.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "truTV.us",
+    "reason": "pay-tv",
+    "ref": "https://github.com/kineticman/FastChannels#source-notes"
   }
 ]
