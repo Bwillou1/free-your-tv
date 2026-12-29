@@ -1893,5 +1893,130 @@
     "channel": "WildTV.ca",
     "reason": "pay-tv",
     "ref": "https://en.wikipedia.org/wiki/List_of_Canadian_specialty_channels"
+  },
+  {
+    "channel": "MBC1.ae",
+    "reason": "pay-tv",
+    "ref": "https://www.alliance4creativity.com/"
+  },
+  {
+    "channel": "MBC2.ae",
+    "reason": "pay-tv",
+    "ref": "https://www.alliance4creativity.com/"
+  },
+  {
+    "channel": "MBC3.ae",
+    "reason": "pay-tv",
+    "ref": "https://www.alliance4creativity.com/"
+  },
+  {
+    "channel": "MBC4.ae",
+    "reason": "pay-tv",
+    "ref": "https://www.alliance4creativity.com/"
+  },
+  {
+    "channel": "MBC5.ae",
+    "reason": "pay-tv",
+    "ref": "https://www.alliance4creativity.com/"
+  },
+  {
+    "channel": "MBCAction.ae",
+    "reason": "pay-tv",
+    "ref": "https://www.alliance4creativity.com/"
+  },
+  {
+    "channel": "MBCBollywood.ae",
+    "reason": "pay-tv",
+    "ref": "https://www.alliance4creativity.com/"
+  },
+  {
+    "channel": "MBCDrama.ae",
+    "reason": "pay-tv",
+    "ref": "https://www.alliance4creativity.com/"
+  },
+  {
+    "channel": "MBCPersia.ae",
+    "reason": "pay-tv",
+    "ref": "https://www.alliance4creativity.com/"
+  },
+  {
+    "channel": "MBC1Egypt.eg",
+    "reason": "pay-tv",
+    "ref": "https://www.alliance4creativity.com/"
+  },
+  {
+    "channel": "MBCMasr.eg",
+    "reason": "pay-tv",
+    "ref": "https://www.alliance4creativity.com/"
+  },
+  {
+    "channel": "MBCMasr2.eg",
+    "reason": "pay-tv",
+    "ref": "https://www.alliance4creativity.com/"
+  },
+  {
+    "channel": "MBCIraq.iq",
+    "reason": "pay-tv",
+    "ref": "https://www.alliance4creativity.com/"
+  },
+  {
+    "channel": "MBCDrama.kr",
+    "reason": "pay-tv",
+    "ref": "https://www.alliance4creativity.com/"
+  },
+  {
+    "channel": "MBCMasrDrama.sa",
+    "reason": "pay-tv",
+    "ref": "https://www.alliance4creativity.com/"
+  },
+  {
+    "channel": "MBC1USA.us",
+    "reason": "pay-tv",
+    "ref": "https://www.alliance4creativity.com/"
+  },
+  {
+    "channel": "MBC3USA.us",
+    "reason": "pay-tv",
+    "ref": "https://www.alliance4creativity.com/"
+  },
+  {
+    "channel": "MBCDramaUSA.us",
+    "reason": "pay-tv",
+    "ref": "https://www.alliance4creativity.com/"
+  },
+  {
+    "channel": "MBCMasrUSA.us",
+    "reason": "pay-tv",
+    "ref": "https://www.alliance4creativity.com/"
+  },
+  {
+    "channel": "FujiTV.jp",
+    "reason": "pay-tv",
+    "ref": "https://coda-cj.jp/"
+  },
+  {
+    "channel": "TVAsahi.jp",
+    "reason": "pay-tv",
+    "ref": "https://coda-cj.jp/"
+  },
+  {
+    "channel": "TVTokyo.jp",
+    "reason": "pay-tv",
+    "ref": "https://coda-cj.jp/"
+  },
+  {
+    "channel": "AnimaxAsia.sg",
+    "reason": "pay-tv",
+    "ref": "https://coda-cj.jp/"
+  },
+  {
+    "channel": "Crunchyroll.us",
+    "reason": "pay-tv",
+    "ref": "https://www.alliance4creativity.com/"
+  },
+  {
+    "channel": "AnimexHIDIVE.us",
+    "reason": "pay-tv",
+    "ref": "https://coda-cj.jp/"
   }
 ]
