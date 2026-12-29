@@ -189,6 +189,13 @@
   font-weight: 600;
 }
 
+.tvguide-filter-btn.is-focused {
+  background: #ffffff;
+  color: #09090b;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.4);
+}
+
 .tvguide-grid-wrap {
   display: flex;
   flex-direction: column;

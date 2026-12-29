@@ -55,7 +55,13 @@ function normalizeName(name: string): string {
     .trim();
 }
 
-function resolveCategory(apiCategories: string[]): Exclude<CatalogCategoryId, 'apps' | 'shortcuts' | 'world'> {
+const MOVIE_NAME_RE = /\b(cin[eé]ma|movies?|films?|tcm|noovo\s*cin[eé]ma)\b/i;
+
+function resolveCategory(
+  apiCategories: string[],
+  channelName = ''
+): Exclude<CatalogCategoryId, 'apps' | 'shortcuts' | 'world'> {
+  if (MOVIE_NAME_RE.test(channelName)) return 'movies';
   for (const [bucket, matchers] of Object.entries(CATEGORY_MAP) as Array<
     [Exclude<CatalogCategoryId, 'apps' | 'shortcuts' | 'world'>, readonly string[]]
   >) {
@@ -115,7 +121,7 @@ export async function buildMegaCatalog(
     if (isLang && isRegion) score += 35;
     if (channel.logo) score += 10;
     if (isRegion) {
-      buckets[resolveCategory(channel.categories ?? [])].push({ score, item: channel });
+      buckets[resolveCategory(channel.categories ?? [], channel.name)].push({ score, item: channel });
     } else if (channel.logo) {
       buckets.world.push({ score, item: channel });
     }

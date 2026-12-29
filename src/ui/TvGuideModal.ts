@@ -80,6 +80,8 @@ function filterLabel(filter: GuideFilter): string {
   return entry ? t(entry.labelKey) : filter;
 }
 
+const MOVIE_NAME_RE = /\b(cin[eé]ma|movies?|films?|tcm|noovo\s*cin[eé]ma)\b/i;
+
 function matchesFilter(
   channel: LiveChannel,
   filter: GuideFilter,
@@ -88,9 +90,10 @@ function matchesFilter(
   if (filter === 'all' || filter === 'world') return true;
   if (filter === 'favorites') return pinnedIds.has(channel.id);
   const cats = (channel.categories ?? []).map((c) => c.toLowerCase());
+  const isMovieByName = MOVIE_NAME_RE.test(channel.name);
   if (filter === 'news') return cats.some((c) => ['news', 'weather', 'business'].includes(c));
-  if (filter === 'general') return cats.some((c) => ['general', 'entertainment', 'public'].includes(c));
-  if (filter === 'movies') return cats.some((c) => ['movies', 'series'].includes(c));
+  if (filter === 'movies') return cats.some((c) => ['movies', 'series'].includes(c)) || isMovieByName;
+  if (filter === 'general') return cats.some((c) => ['general', 'entertainment', 'public'].includes(c)) && !isMovieByName;
   if (filter === 'docs') return cats.some((c) => ['documentary', 'science', 'education', 'culture'].includes(c));
   if (filter === 'sports') return cats.some((c) => ['sports', 'outdoor'].includes(c));
   if (filter === 'music') {
@@ -109,6 +112,8 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
   const nowPct = Math.max(0, Math.min(100, ((Date.now() - windowStart) / (windowEnd - windowStart)) * 100));
 
   let activeFilter: GuideFilter = 'all';
+  let focusZone: 'grid' | 'sidebar' = 'grid';
+  let focusedFilterIdx = 0;
   let focusedChannelIdx = 0;
   let destroyed = false;
   let worldLoaded = false;
@@ -336,44 +341,55 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
     renderPreview(list[focusedChannelIdx]);
   };
 
+  const visibleFilters = (): readonly { id: GuideFilter; labelKey: string }[] =>
+    isFeatureEnabled('worldRow')
+      ? SIDEBAR_FILTERS
+      : SIDEBAR_FILTERS.filter((item) => item.id !== 'world');
+
+  const applyFilter = (nextFilter: GuideFilter): void => {
+    activeFilter = nextFilter;
+    const filters = visibleFilters();
+    const idx = filters.findIndex((item) => item.id === nextFilter);
+    if (idx >= 0) focusedFilterIdx = idx;
+    focusedChannelIdx = 0;
+    windowOffset = 0;
+    renderSidebar();
+    renderGrid();
+    focusElement(overlay);
+    if (activeFilter === 'world' && isFeatureEnabled('worldRow') && !worldLoaded) {
+      worldLoaded = true;
+      void getAllLiveChannels()
+        .then((all) => {
+          if (destroyed) return;
+          worldChannels = [...all].sort(
+            (a, b) =>
+              Number(Boolean(b.logo)) - Number(Boolean(a.logo)) ||
+              a.country.localeCompare(b.country) ||
+              a.name.localeCompare(b.name)
+          );
+          if (activeFilter === 'world') renderGrid();
+        })
+        .catch(() => {
+          worldLoaded = false;
+        });
+    }
+  };
+
   const renderSidebar = (): void => {
     const sidebar = overlay.querySelector<HTMLElement>('[data-role="guide-sidebar"]');
     if (!sidebar) return;
-    const filters = isFeatureEnabled('worldRow')
-      ? SIDEBAR_FILTERS
-      : SIDEBAR_FILTERS.filter((item) => item.id !== 'world');
+    const filters = visibleFilters();
     setSafeHtml(sidebar, filters.map(
-      (item) => `
-        <button type="button" class="tvguide-filter-btn ${item.id === activeFilter ? 'active' : ''}" data-filter="${item.id}">
+      (item, idx) => `
+        <button type="button" class="tvguide-filter-btn ${item.id === activeFilter ? 'active' : ''} ${focusZone === 'sidebar' && idx === focusedFilterIdx ? 'is-focused' : ''}" data-filter="${item.id}">
           ${escapeHtml(filterLabel(item.id))}
         </button>
       `
     ).join(''));
     sidebar.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        activeFilter = btn.dataset.filter as GuideFilter;
-        focusedChannelIdx = 0;
-        windowOffset = 0;
-        renderSidebar();
-        renderGrid();
-        focusElement(overlay);
-        if (activeFilter === 'world' && isFeatureEnabled('worldRow') && !worldLoaded) {
-          worldLoaded = true;
-          void getAllLiveChannels()
-            .then((all) => {
-              if (destroyed) return;
-              worldChannels = [...all].sort(
-                (a, b) =>
-                  Number(Boolean(b.logo)) - Number(Boolean(a.logo)) ||
-                  a.country.localeCompare(b.country) ||
-                  a.name.localeCompare(b.name)
-              );
-              if (activeFilter === 'world') renderGrid();
-            })
-            .catch(() => {
-              worldLoaded = false;
-            });
-        }
+        focusZone = 'sidebar';
+        applyFilter(btn.dataset.filter as GuideFilter);
       });
     });
   };
@@ -495,6 +511,33 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
 
   const navigate = (direction: 'left' | 'right' | 'up' | 'down'): void => {
     if (destroyed) return;
+    const filters = visibleFilters();
+    if (direction === 'left' && focusZone === 'grid') {
+      focusZone = 'sidebar';
+      const activeIdx = filters.findIndex((item) => item.id === activeFilter);
+      focusedFilterIdx = activeIdx >= 0 ? activeIdx : 0;
+      renderSidebar();
+      const activeBtn = overlay.querySelector<HTMLElement>('.tvguide-filter-btn.is-focused');
+      activeBtn?.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+      return;
+    }
+    if (direction === 'right' && focusZone === 'sidebar') {
+      focusZone = 'grid';
+      renderSidebar();
+      return;
+    }
+    if (focusZone === 'sidebar') {
+      if (direction === 'down' || direction === 'up') {
+        const nextIdx = Math.max(0, Math.min(filters.length - 1, focusedFilterIdx + (direction === 'down' ? 1 : -1)));
+        if (nextIdx !== focusedFilterIdx) {
+          focusedFilterIdx = nextIdx;
+          applyFilter(filters[focusedFilterIdx].id);
+          const activeBtn = overlay.querySelector<HTMLElement>('.tvguide-filter-btn.is-focused');
+          activeBtn?.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+        }
+      }
+      return;
+    }
     const list = visibleChannels();
     if (list.length === 0) return;
     if (direction === 'down' || direction === 'up') {
@@ -506,6 +549,11 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
   };
 
   const select = (): void => {
+    if (focusZone === 'sidebar') {
+      focusZone = 'grid';
+      renderSidebar();
+      return;
+    }
     const ch = visibleChannels()[focusedChannelIdx];
     if (ch) {
       onClose();
