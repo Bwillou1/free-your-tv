@@ -36,21 +36,27 @@
       id="nowTitle"
       text=""
       translation="[178, 42]"
-      width="900"
+      width="780"
+      maxLines="1"
+      wrap="false"
       color="0xFFFFFFFF"
       font="font:SmallSystemFont" />
     <Label
       id="nextTime"
       text=""
-      translation="[1100, 14]"
-      width="120"
+      translation="[980, 44]"
+      width="86"
+      maxLines="1"
+      wrap="false"
       color="0xA1A1AAFF"
       font="font:SmallestSystemFont" />
     <Label
       id="nextTitle"
       text=""
-      translation="[1230, 14]"
-      width="400"
+      translation="[1072, 44]"
+      width="320"
+      maxLines="1"
+      wrap="false"
       color="0xA1A1AAFF"
       font="font:SmallestSystemFont" />
     <Poster

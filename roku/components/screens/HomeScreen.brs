@@ -476,9 +476,8 @@ sub requestEpg(item as object)
     m.guideStrip.nextTitle = ""
     m.guideStrip.nextTime = ""
     m.guideStrip.callFunc("applyData")
-    ' Only fetch the large XMLTV file when the user actively focuses the guide strip
-    ' to avoid memory spikes on older Roku hardware (e.g. Roku Ultra 4640X) at launch.
-    if m.homeFocusZone <> "guide" then
+    ' Fetch live XMLTV programme info for the focused channel once channels are ready.
+    if m.homeItems = invalid or m.homeItems.Count() = 0 then
         return
     end if
     if m.epgTask <> invalid then
