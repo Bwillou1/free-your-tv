@@ -1,4 +1,10 @@
 import { DEFAULT_NOSTR_RELAYS } from '../config/relays';
+import { getRemoteRelays } from '../core/remoteGate';
+
+function activeRelays(): readonly string[] {
+  const remote = getRemoteRelays();
+  return remote.length > 0 ? remote : DEFAULT_NOSTR_RELAYS;
+}
 import type { LiveChannel } from '../core/iptvApi';
 import {
   isTvPreferences,
@@ -153,7 +159,7 @@ export function createPairToken(): string {
 
 export function createPairingPayload(
   tvPublicKey: string,
-  relays: readonly string[] = DEFAULT_NOSTR_RELAYS
+  relays: readonly string[] = activeRelays()
 ): PairingPayload {
   if (!isPublicKey(tvPublicKey)) throw new Error('Invalid TV public key');
   // Pair tokens are session capabilities and are deliberately not persisted.
@@ -173,5 +179,5 @@ export function parsePairingPayload(params: URLSearchParams): PairingPayload | n
   const tvPublicKey = params.get('tv');
   const pairToken = params.get('token');
   if (!tvPublicKey || !pairToken || !isPublicKey(tvPublicKey) || !isPairToken(pairToken)) return null;
-  return { tvPublicKey, pairToken, relays: [...DEFAULT_NOSTR_RELAYS] };
+  return { tvPublicKey, pairToken, relays: [...activeRelays()] };
 }

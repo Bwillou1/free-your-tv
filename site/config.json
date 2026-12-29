@@ -1,11 +1,14 @@
 {
   "enabled": true,
   "version": "1.0.1",
+  "minAppVersion": "1.0.0",
+  "requireDisclaimerVersion": "2026-12-29",
   "syncIntervalMinutes": 2,
   "message": "",
   "repoUrl": "https://github.com/Bwillou1/free-your-tv",
   "appUrl": "https://bwillou1.github.io/free-your-tv/app/",
   "apiBase": "https://iptv-org.github.io/api",
+  "geoApiUrl": "https://ipwho.is/",
   "epgTemplate": "https://epg.pw/xmltv/epg_{COUNTRY}.xml",
   "epgBrowserUrls": {
     "CA": "https://epg.pw/xmltv/epg_CA.xml",
@@ -26,6 +29,107 @@
     "DE": "https://epgshare01.online/epgshare01/epg_ripper_DE1.xml.gz",
     "AT": "https://epgshare01.online/epgshare01/epg_ripper_AT1.xml.gz",
     "ES": "https://epgshare01.online/epgshare01/epg_ripper_ES1.xml.gz"
+  },
+  "platforms": {
+    "web": true,
+    "androidTv": true,
+    "roku": true,
+    "webos": true,
+    "tizen": true
+  },
+  "announcement": {
+    "enabled": false,
+    "type": "info",
+    "dismissible": true,
+    "text": {
+      "en": "",
+      "fr": "",
+      "es": "",
+      "de": ""
+    }
+  },
+  "links": {
+    "legalUrl": "https://github.com/Bwillou1/free-your-tv/blob/main/LEGAL.md",
+    "privacyUrl": "https://bwillou1.github.io/free-your-tv/privacy.html",
+    "reportFormUrl": "https://forms.gle/urCYH4BS1yDmVh2L9",
+    "repoUrl": "https://github.com/Bwillou1/free-your-tv",
+    "docsUrl": "https://bwillou1.github.io/free-your-tv/docs.html"
+  },
+  "relays": [
+    "wss://relay.damus.io",
+    "wss://nos.lol",
+    "wss://relay.primal.net",
+    "wss://relay.snort.social"
+  ],
+  "features": {
+    "remotePairing": true,
+    "remoteSettingsSync": true,
+    "epg": true,
+    "customStreams": true,
+    "screensaver": true,
+    "weather": true,
+    "geolocation": false,
+    "reminders": true,
+    "numericZap": true,
+    "tvGuide": true
+  },
+  "security": {
+    "blockDrm": true,
+    "blockTokenAuth": true,
+    "blockLicenseDirectives": true,
+    "blockGeoBlocked": false,
+    "blockNot24x7": false,
+    "requireHttpsStreams": false,
+    "hardBlockStatuses": [401, 403, 451],
+    "manifestTimeoutMs": 7000,
+    "blocklistCacheTtlHours": 12,
+    "privateTokenParams": [
+      "hdnea",
+      "hdnts",
+      "edgeauth",
+      "k_sig",
+      "key-pair-id",
+      "policy",
+      "signature"
+    ],
+    "drmKeywords": [
+      "drm",
+      "license",
+      "widevine",
+      "playready",
+      "fairplay",
+      "clearkey",
+      "streamingkeydelivery"
+    ],
+    "blockedCategories": ["xxx"],
+    "blockedCountries": []
+  },
+  "catalog": {
+    "cacheTtlHours": 6,
+    "maxChannelsPerRegion": 500,
+    "healthCheckConcurrency": 4,
+    "healthCheckTimeoutMs": 6000
+  },
+  "player": {
+    "maxBufferLength": 30,
+    "liveSyncDurationCount": 3,
+    "maxRetries": 3,
+    "disableEme": true,
+    "disableSoftwareAes": true
+  },
+  "timing": {
+    "wallpaperIntervalMinutes": 0,
+    "screensaverIdleMinutes": 10,
+    "pairingTokenTtlMinutes": 60,
+    "maxCommandAgeSeconds": 300,
+    "epgRefreshHours": 6
+  },
+  "theme": {
+    "background": "#09090b",
+    "surface": "#121216",
+    "accent": "#f4f4f5",
+    "textPrimary": "#f4f4f5",
+    "textMuted": "#8e8e93"
   },
   "wallpaperBaseUrl": "https://bwillou1.github.io/free-your-tv/app/wallpapers/",
   "wallpapers": [
@@ -108,18 +212,6 @@
       "license": "CC0 1.0"
     }
   ],
-  "features": {
-    "remotePairing": true,
-    "epg": true,
-    "customStreams": true,
-    "screensaver": true
-  },
-  "security": {
-    "blockDrm": true,
-    "blockTokenAuth": true,
-    "blockLicenseDirectives": true,
-    "requireHttpsStreams": false
-  },
   "blocklistUrls": [
     "https://iptv-org.github.io/api/blocklist.json",
     "https://bwillou1.github.io/free-your-tv/blocklist.json"

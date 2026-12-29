@@ -160,27 +160,17 @@ export function parseBlocklist(value: unknown): BlocklistEntry[] {
   return entries;
 }
 
-const PRIVATE_TOKEN_AUTH_PARAMS = new Set([
-  'hdnea',
-  'hdnts',
-  'edgeauth',
-  'k_sig',
-  'key-pair-id',
-  'policy',
-  'signature'
-]);
-
 const DRM_DIRECTIVE_PATTERN = /^#KODIPROP\s*:|\blicense_(?:type|key)\b/i;
-const SESSION_DATA_DRM_PATTERN =
-  /\b(?:drm|license|widevine|playready|fairplay|clearkey|streamingkeydelivery)\b/i;
 
 /** Detect signed private CDN token-auth query parameters without flagging anonymous session tokens. */
 export function hasPrivateTokenAuth(rawUrl: string): boolean {
   if (!rawUrl) return false;
+  const blockedParams = new Set(getSecurityPolicy().privateTokenParams);
+  if (blockedParams.size === 0) return false;
   try {
     const parsed = new URL(rawUrl);
     for (const key of parsed.searchParams.keys()) {
-      if (PRIVATE_TOKEN_AUTH_PARAMS.has(key.toLowerCase())) return true;
+      if (blockedParams.has(key.toLowerCase())) return true;
     }
   } catch {
     return false;
@@ -213,12 +203,15 @@ export function inspectHlsManifest(
       };
     }
 
-    if (policy.blockDrm && /^#EXT-X-SESSION-DATA\s*:/i.test(line) && SESSION_DATA_DRM_PATTERN.test(line)) {
-      return {
-        reason: 'drm',
-        channel: channel?.name,
-        method: 'SESSION_DATA_DRM'
-      };
+    if (policy.blockDrm && /^#EXT-X-SESSION-DATA\s*:/i.test(line)) {
+      const lower = line.toLowerCase();
+      if (policy.drmKeywords.some((kw) => kw && lower.includes(kw))) {
+        return {
+          reason: 'drm',
+          channel: channel?.name,
+          method: 'SESSION_DATA_DRM'
+        };
+      }
     }
 
     if (policy.blockDrm && /skd:\/\//i.test(line)) {
@@ -582,14 +575,17 @@ export class StreamGuard {
     const controller = new AbortController();
     const onAbort = () => controller.abort();
     signal?.addEventListener('abort', onAbort, { once: true });
-    const timeout = setTimeout(() => controller.abort(), MANIFEST_TIMEOUT_MS);
+    const timeout = setTimeout(
+      () => controller.abort(),
+      getSecurityPolicy().manifestTimeoutMs || MANIFEST_TIMEOUT_MS
+    );
     try {
       const response = await this.fetcher(url, {
         signal: controller.signal,
         mode: 'cors',
         cache: 'no-store'
       });
-      if (response.status === 401 || response.status === 403 || response.status === 451) {
+      if (getSecurityPolicy().hardBlockStatuses.includes(response.status)) {
         return { reason: 'http', status: response.status, channel: channel?.name };
       }
       if (!response.ok) return null;
