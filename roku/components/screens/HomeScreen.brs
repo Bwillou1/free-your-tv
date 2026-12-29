@@ -178,11 +178,11 @@ sub setHomeFocusZone(zone as string)
     if zone = "settings" then
         m.gear.uri = "pkg:/images/gear_focus.png"
         m.guideStrip.focused = false
-        m.gear.setFocus(true)
+        m.top.setFocus(true)
     else if zone = "guide" then
         m.gear.uri = "pkg:/images/gear_btn.png"
         m.guideStrip.focused = true
-        m.guideStrip.findNode("pill").setFocus(true)
+        m.top.setFocus(true)
     else
         m.gear.uri = "pkg:/images/gear_btn.png"
         m.guideStrip.focused = false

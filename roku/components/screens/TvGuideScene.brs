@@ -482,11 +482,11 @@ sub setFocusZone(zone as string)
     else if zone = "mode" then
         m.modeBtnBg.uri = "pkg:/images/pill_btn_focus.png"
         m.modeBtnLabel.color = "0x09090BFF"
-        m.modeBtnBg.setFocus(true)
+        m.top.setFocus(true)
     else if zone = "close" then
         m.closeBtnBg.uri = "pkg:/images/pill_btn_focus.png"
         m.closeBtnLabel.color = "0x09090BFF"
-        m.closeBtnBg.setFocus(true)
+        m.top.setFocus(true)
     else
         if m.mode = "catalogue" then
             m.catalogueRows.setFocus(true)
