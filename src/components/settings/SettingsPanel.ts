@@ -165,7 +165,13 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
               <span class="pairing-status" data-role="pairing-status"></span>
             </div>
             <div class="settings-pairing-layout">
-              <div class="pairing-qr" data-role="pairing-qr"><span class="spinner" aria-hidden="true"></span></div>
+              <div class="pairing-qr" data-role="pairing-qr">${
+                qrDataUrl
+                  ? `<img src="${qrDataUrl}" alt="${t('pairing.title')}" width="240" height="240" />`
+                  : pairingQrError
+                    ? `<span class="pairing-qr-fallback">${escapeHtml(shortPairCode())}</span>`
+                    : `<span class="spinner" aria-hidden="true"></span>`
+              }</div>
               <div class="settings-pairing-copy">
                 <p class="glass-modal-text">${t('pairing.subtitle')}</p>
                 <span class="pairing-code-label">${t('pairing.session')}</span>
@@ -425,6 +431,7 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
       pairingOpen = !pairingOpen;
       if (pairingOpen) startPairingIfNeeded();
       render();
+      updatePairing();
     });
     overlay.querySelector('[data-role="stop-pairing"]')?.addEventListener('click', props.onStopPairing);
     overlay.querySelector('[data-role="copy-link"]')?.addEventListener('click', () => {

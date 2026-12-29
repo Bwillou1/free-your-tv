@@ -212,6 +212,7 @@ export interface RemoteGateState {
 type GateListener = (state: RemoteGateState) => void;
 
 let config: RemoteConfig | null = null;
+let rawConfig: Record<string, unknown> | null = null;
 let enabled = true;
 let killSwitch = false;
 let checked = false;
@@ -701,6 +702,7 @@ export function syncRemoteGate(): Promise<void> {
           nextKill = true;
           nextMessage = typeof parsed?.message === 'string' ? parsed.message : 'Service disabled.';
         } else {
+          rawConfig = parsed as Record<string, unknown>;
           config = {
             enabled: true,
             version: typeof parsed.version === 'string' ? parsed.version : '0.1.0',
@@ -792,6 +794,20 @@ export function isGateEnabled(): boolean {
 
 export function getRemoteConfig(): RemoteConfig | null {
   return config;
+}
+
+/**
+ * Forward-compatible reader for future dot-separated keys added to site/config.json
+ * without requiring older TV builds to know the key ahead of time.
+ */
+export function getRemoteValue<T>(path: string, fallback: T): T {
+  if (!rawConfig || !path) return fallback;
+  let current: unknown = rawConfig;
+  for (const segment of path.split('.')) {
+    if (!current || typeof current !== 'object' || !(segment in current)) return fallback;
+    current = (current as Record<string, unknown>)[segment];
+  }
+  return (current as T) ?? fallback;
 }
 
 export function isFeatureEnabled(feature: keyof RemoteFeatures): boolean {
