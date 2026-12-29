@@ -437,6 +437,33 @@ sub run()
     logoMap = invalid
     streamMap = invalid
 
+    ' 8b. Supplement with unmapped public streams (tvg-id="") from iptv-org's
+    '     country playlist, matching src/core/publicPlaylists.ts (zero hardcoded
+    '     video URLs). Adds channels such as Noovo Cinema/Comedies/Telerealites.
+    extraChannels = fetchPublicM3uCandidates(targetCountry, blockedChannels, m.blockedDomains)
+    if extraChannels <> invalid and extraChannels.Count() > 0 then
+        seenUrls = {}
+        seenNames = {}
+        for each existing in candidates
+            seenUrls[LCase(existing.url)] = true
+            enorm = normalizeChannelName(existing.title)
+            if enorm <> "" then
+                seenNames[enorm] = true
+            end if
+        end for
+        for each ex in extraChannels
+            uKey = LCase(ex.url)
+            nKey = normalizeChannelName(ex.title)
+            if not seenUrls.DoesExist(uKey) and (nKey = "" or not seenNames.DoesExist(nKey)) then
+                candidates.Push(ex)
+                seenUrls[uKey] = true
+                if nKey <> "" then
+                    seenNames[nKey] = true
+                end if
+            end if
+        end for
+    end if
+
     ' 9. Sort by score descending BEFORE live manifest verification so priority
     '    channels (Radio-Canada, RDI, LCN, TVA, CBC, CTV, etc.) appear first.
     count = candidates.Count()
@@ -502,3 +529,145 @@ sub run()
         m.top.status = "ready"
     end if
 end sub
+
+' ---- Dynamic public playlist supplement (src/core/publicPlaylists.ts) ----
+function extractM3uAttr(line as string, attrName as string) as string
+    q = Chr(34)
+    needle = attrName + "=" + q
+    idx = InStr(1, LCase(line), LCase(needle))
+    if idx <= 0 then
+        return ""
+    end if
+    startAt = idx + Len(needle)
+    endAt = InStr(startAt, line, q)
+    if endAt <= startAt then
+        return ""
+    end if
+    return trimStr(Mid(line, startAt, endAt - startAt))
+end function
+
+function cleanM3uTitle(raw as string) as string
+    s = trimStr(raw)
+    if s = "" then
+        return ""
+    end if
+    ' Strip bracketed tags such as [Geo-blocked] or [Not 24/7]
+    while true
+        lb = InStr(1, s, "[")
+        if lb <= 0 then
+            exit while
+        end if
+        rb = InStr(lb, s, "]")
+        if rb <= lb then
+            exit while
+        end if
+        s = Left(s, lb - 1) + Mid(s, rb + 1)
+    end while
+    ' Strip common parenthetical resolution/status tags
+    for each tag in ["(1080p)", "(720p)", "(480p)", "(360p)", "(576p)", "(2160p)", "(4K)", "(HD)", "(SD)", "(UHD)", "(Geo-blocked)", "(Not 24/7)"]
+        s = replaceAll(s, tag, "")
+    end for
+    while InStr(1, s, "  ") > 0
+        s = replaceAll(s, "  ", " ")
+    end while
+    return trimStr(s)
+end function
+
+function fetchPublicM3uCandidates(country as string, blockedChannels as object, blockedDomains as object) as object
+    out = []
+    if country = "" or isCountryBlocked(UCase(country)) then
+        return out
+    end if
+    streamFile = LCase(country)
+    if streamFile = "gb" then
+        streamFile = "uk"
+    end if
+    url = "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/" + streamFile + ".m3u"
+    text = fetchText(url)
+    if text = "" or InStr(1, text, "#EXTM3U") <= 0 then
+        return out
+    end if
+    lines = text.Split(Chr(10))
+    pendingInfo = ""
+    pendingSkip = false
+    for each rawLine in lines
+        line = trimStr(replaceAll(rawLine, Chr(13), ""))
+        if line = "" then
+            ' skip blank lines
+        else if Left(line, 7) = "#EXTINF" then
+            pendingInfo = line
+            lowerInfo = LCase(line)
+            pendingSkip = (InStr(1, lowerInfo, "license_type") > 0 or InStr(1, lowerInfo, "license_key") > 0)
+        else if Left(line, 9) = "#KODIPROP" or Left(line, 10) = "#EXTVLCOPT" then
+            pendingSkip = true
+        else if Left(line, 1) = "#" then
+            ' ignore other comments
+        else if pendingInfo <> "" and not pendingSkip then
+            streamUrl = line
+            infoLine = pendingInfo
+            pendingInfo = ""
+            pendingSkip = false
+            if Left(streamUrl, 8) = "https://" then
+                tvgId = extractM3uAttr(infoLine, "tvg-id")
+                ' Only supplement unmapped entries (tvg-id=""); mapped ones come from iptv-org/api.
+                if tvgId = "" then
+                    rawTitle = ""
+                    commaIdx = 0
+                    searchFrom = 1
+                    while true
+                        found = InStr(searchFrom, infoLine, ",")
+                        if found <= 0 then
+                            exit while
+                        end if
+                        commaIdx = found
+                        searchFrom = found + 1
+                    end while
+                    if commaIdx > 0 then
+                        rawTitle = Mid(infoLine, commaIdx + 1)
+                    else
+                        rawTitle = extractM3uAttr(infoLine, "tvg-name")
+                    end if
+                    cleanTitle = cleanM3uTitle(rawTitle)
+                    if cleanTitle <> "" then
+                        nKey = normalizeChannelName(cleanTitle)
+                        idStr = "iptv-org:" + nKey + "." + LCase(country)
+                        idLower = LCase(idStr)
+                        if not blockedChannels.DoesExist(idLower) and not blockedChannels.DoesExist(LCase(cleanTitle)) and (nKey = "" or not blockedChannels.DoesExist(nKey)) then
+                            if not isUrlDomainBlocked(streamUrl, blockedDomains) then
+                                cat = classifyCategory(cleanTitle, invalid)
+                                if not isCategoryBlocked(cat) then
+                                    logoUrl = extractM3uAttr(infoLine, "tvg-logo")
+                                    if Left(logoUrl, 8) <> "https://" then
+                                        logoUrl = ""
+                                    end if
+                                    score = getPriorityBoost(country, cleanTitle)
+                                    if cat = "News" then
+                                        score = score + 25
+                                    else if cat = "Sports" or cat = "Music" or cat = "Movies" or cat = "Docs" or cat = "Kids" then
+                                        score = score + 12
+                                    end if
+                                    if logoUrl <> "" then
+                                        score = score + 15
+                                    end if
+                                    out.Push({
+                                        id: idStr,
+                                        title: cleanTitle,
+                                        country: UCase(country),
+                                        category: cat,
+                                        logo: logoUrl,
+                                        url: streamUrl,
+                                        score: score
+                                    })
+                                end if
+                            end if
+                        end if
+                    end if
+                end if
+            end if
+        else
+            pendingInfo = ""
+            pendingSkip = false
+        end if
+    end for
+    return out
+end function

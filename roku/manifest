@@ -7,7 +7,7 @@
 title=FreeYourTV
 major_version=1
 minor_version=0
-build_version=00012
+build_version=00013
 
 # Main Menu Icons
 mm_icon_focus_hd=pkg:/images/mm_icon_focus_hd.png
