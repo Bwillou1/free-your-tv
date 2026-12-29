@@ -2,6 +2,8 @@
 
 Reclaim your living room. A clean, ad-free TV experience, ready to watch: no subscriptions, no clutter, no tracking.
 
+[English](README.md) | [Français](README.fr.md) | [Español](README.es.md) | [Deutsch](README.de.md)
+
 ## Architecture
 
 free-your-tv is a client-only TV/PWA. It has no application server and does not commit IPTV directory snapshots to Git.
@@ -42,4 +44,4 @@ npm run typecheck
 npm run build
 ```
 
-See `PROMPT.md` for AI-assisted TV installation over your local network, `packaging/README.md` for webOS, Tizen, Android TV, and Roku templates, `CREDITS.md` for data and media sources, and `.github/` for community issue and pull-request templates.
+See `PROMPT.md` for AI-assisted TV installation over your local network, `packaging/README.md` for webOS, Tizen, Android TV, and Roku templates, `COMPATIBILITY.md` for the TV compatibility matrix, `CREDITS.md` for data and media sources, and `.github/` for community issue and pull-request templates.
