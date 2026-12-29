@@ -1,4 +1,6 @@
 import Hls from 'hls.js';
+import { getPlayerPolicy, getSecurityPolicy } from '../core/remoteGate';
+import { installEmeLockdown } from '../streams/emeGuard';
 import {
   checkStream,
   getStreamRejection,
@@ -45,6 +47,7 @@ export function playHlsStream(
   callbacks: PlayHlsCallbacks = {},
   channel?: StreamChannelIdentity
 ): PlayerController {
+  installEmeLockdown();
   configureVideo(video);
   let hls: Hls | null = null;
   let destroyed = false;
@@ -98,15 +101,18 @@ export function playHlsStream(
 
   const setupHls = (): void => {
     listenForEncryption();
+    const playerPolicy = getPlayerPolicy();
     const highPerfDevice =
       typeof navigator !== 'undefined' && (navigator.hardwareConcurrency ?? 0) >= 6;
     hls = new Hls({
       enableWorker: true,
       lowLatencyMode: true,
       capLevelToPlayerSize: !highPerfDevice,
-      // The shield never decrypts content or configures a DRM license service.
-      enableSoftwareAES: false,
-      emeEnabled: false
+      maxBufferLength: playerPolicy.maxBufferLength,
+      liveSyncDurationCount: playerPolicy.liveSyncDurationCount,
+      // Keep software AES decryption and EME disabled unless explicitly configured otherwise.
+      enableSoftwareAES: !playerPolicy.disableSoftwareAes,
+      emeEnabled: !playerPolicy.disableEme
     });
 
     hls.on(Hls.Events.MANIFEST_LOADED, (_event, data) => {
@@ -153,7 +159,7 @@ export function playHlsStream(
       if (destroyed || rejected) return;
       if (inspectMetadata(data)) return;
       const status = typeof data.response?.code === 'number' ? data.response.code : 0;
-      if (status === 401 || status === 403 || status === 451) {
+      if (getSecurityPolicy().hardBlockStatuses.includes(status)) {
         reject({ reason: 'http', status, channel: channel?.name });
         return;
       }

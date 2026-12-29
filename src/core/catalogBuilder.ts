@@ -4,6 +4,7 @@ import {
   type WebTvShortcut
 } from './appProvider';
 import { getAllLiveChannels, getCatalogSnapshot, type LiveChannel } from './iptvApi';
+import { getSecurityPolicy } from './remoteGate';
 import { getStreamRejection } from '../streams/streamGuard';
 
 export type CatalogCategoryId =
@@ -90,8 +91,22 @@ export async function buildMegaCatalog(
     world: []
   };
 
+  const policy = getSecurityPolicy();
+  const blockedCategories = new Set(policy.blockedCategories.map((c) => c.toLowerCase()));
+  const blockedCountries = new Set(policy.blockedCountries.map((c) => c.toLowerCase()));
+
   for (const channel of channels) {
     if (getStreamRejection(channel.streamUrl, channel)) continue;
+    if (blockedCountries.has((channel.country || '').toLowerCase())) continue;
+    if (
+      blockedCategories.size > 0 &&
+      (channel.categories ?? []).some((cat) => blockedCategories.has(cat.toLowerCase()))
+    ) {
+      continue;
+    }
+    const labels = ((channel as unknown as { labels?: string[] }).labels ?? []).map((l) => l.toLowerCase());
+    if (policy.blockGeoBlocked && labels.some((l) => l.includes('geo-blocked'))) continue;
+    if (policy.blockNot24x7 && labels.some((l) => l.includes('not 24/7'))) continue;
     const isRegion = channel.country === activeRegion;
     const isLang = channel.languages?.includes(preferredLang) ?? false;
     let score = 0;

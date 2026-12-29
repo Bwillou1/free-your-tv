@@ -1,4 +1,5 @@
 import type { LiveChannel } from './iptvApi';
+import { isFeatureEnabled } from './remoteGate';
 
 export interface Programme {
   channelId: string;
@@ -263,6 +264,7 @@ export async function getProgrammeSchedule(
   now = Date.now(),
   limit = 6
 ): Promise<Programme[]> {
+  if (!isFeatureEnabled('epg')) return [];
   const country = typeof channel === 'string' ? 'CA' : (channel.country || 'CA').toUpperCase();
   const index = await loadCountryIndex(country);
   if (!index) return [];
