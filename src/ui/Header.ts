@@ -3,6 +3,7 @@ import { escapeHtml } from './html';
 
 export interface HeaderProps {
   wallpaperCaption: string;
+  weatherText?: string;
   onOpenSettings: () => void;
 }
 
@@ -40,6 +41,7 @@ export function renderHeader(container: HTMLElement, props: HeaderProps): void {
           <span class="ag-time" data-role="clock">${formatClock()}</span>
           <span class="ag-divider" aria-hidden="true"></span>
           <span class="ag-date" data-role="date">${formatDate()}</span>
+          ${props.weatherText ? `<span class="ag-divider" aria-hidden="true"></span><span class="ag-date" data-role="weather">${escapeHtml(props.weatherText)}</span>` : ''}
         </div>
       </div>
 

@@ -29,6 +29,9 @@ import {
 } from './core/preferences';
 import { saveFavorites, saveLocale, saveRegion } from './core/storage';
 import { attachDpad } from './core/dpad';
+import { attachNumericZap } from './core/numericZap';
+import { startReminderWatcher } from './core/reminders';
+import { fetchRegionWeather } from './core/weather';
 import { renderHeader } from './ui/Header';
 import { focusChannelRibbon, renderChannelRibbon, type FeedStatus } from './ui/ChannelRibbon';
 import { openLibraryModal, type DockItem, type LibraryModalHandle } from './ui/LibraryModal';
@@ -391,6 +394,57 @@ window.setInterval(() => {
   }
 }, 30 * 1000);
 
+let weatherText = '';
+
+async function refreshWeather(regionCode: string): Promise<void> {
+  const snap = await fetchRegionWeather(regionCode);
+  if (!snap) return;
+  const next = `${snap.temperatureC}°C`;
+  if (next === weatherText) return;
+  weatherText = next;
+  const existing = headerSlot.querySelector<HTMLElement>('[data-role="weather"]');
+  if (existing) {
+    existing.textContent = weatherText;
+  } else {
+    renderHeader(headerSlot, {
+      wallpaperCaption: WALLPAPERS[preferences.wallpaperIndex].caption,
+      weatherText,
+      onOpenSettings: openSettings
+    });
+  }
+}
+
+function showReminderToast(channelId: string, channelName: string, title: string): void {
+  const toastId = 'fytv-reminder-toast';
+  document.getElementById(toastId)?.remove();
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.id = toastId;
+  el.style.cssText = [
+    'position:fixed',
+    'bottom:32px',
+    'right:32px',
+    'z-index:950',
+    'padding:14px 18px',
+    'border-radius:10px',
+    'border:1px solid rgba(255,255,255,0.18)',
+    'background:rgba(9,9,11,0.92)',
+    'backdrop-filter:blur(16px)',
+    'color:#f4f4f5',
+    'text-align:left',
+    'cursor:pointer',
+    'font-family:inherit'
+  ].join(';');
+  el.textContent = `Starting soon: ${title} (${channelName})`;
+  el.addEventListener('click', () => {
+    const match = getDockItems().find((i) => i.kind === 'channel' && i.data.id === channelId);
+    if (match) activateItem(match);
+    el.remove();
+  });
+  document.body.appendChild(el);
+  window.setTimeout(() => el.remove(), 15_000);
+}
+
 function render(): void {
   const items = getDockItems();
   if (items.length === 0) focusedIndex = 0;
@@ -398,6 +452,7 @@ function render(): void {
 
   renderHeader(headerSlot, {
     wallpaperCaption: WALLPAPERS[preferences.wallpaperIndex].caption,
+    weatherText,
     onOpenSettings: openSettings
   });
   epgSlot.dataset.region = smartRegion?.source ?? 'user';
@@ -964,4 +1019,18 @@ if (initialGuideCategory) {
   window.setTimeout(() => openTvGuide(cat), 250);
 }
 
+attachNumericZap({
+  isActive: () => !playerHandle && !settingsHandle && !libraryHandle && !guideHandle && !screensaverHandle && !previewLockHandle,
+  onTune: (channelNumber) => {
+    const channelItems = getDockItems().filter((item) => item.kind === 'channel');
+    const target = channelItems[channelNumber - 1];
+    if (target) activateItem(target);
+  }
+});
+
+startReminderWatcher((reminder) => {
+  showReminderToast(reminder.channelId, reminder.channelName, reminder.title);
+});
+
+void refreshWeather(activeRegion);
 void applySmartRegion();
