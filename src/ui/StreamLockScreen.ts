@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import type { StreamRejection } from '../streams/streamGuard';
 import { focusElement } from './focus';
+import { setSafeHtml } from './html';
 
 export interface StreamLockHandle {
   destroy: () => void;
@@ -36,7 +37,7 @@ export function openStreamLockScreen(
           : t('player.blockedDrm');
   const homeLabel = t('player.backChannels');
 
-  overlay.innerHTML = `
+  setSafeHtml(overlay, `
     <section class="stream-lock-card" aria-live="assertive">
       <span class="stream-lock-icon" aria-hidden="true">■</span>
       <h2 id="stream-lock-title">${t('player.lockTitle')}</h2>
@@ -44,7 +45,7 @@ export function openStreamLockScreen(
       <p class="stream-lock-hint">${t('player.lockHint')}</p>
       <button type="button" class="stream-lock-home" data-role="lock-home">${homeLabel}</button>
     </section>
-  `;
+  `);
   document.body.appendChild(overlay);
 
   let destroyed = false;

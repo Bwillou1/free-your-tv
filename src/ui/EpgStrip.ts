@@ -1,7 +1,7 @@
 import { formatProgrammeTime, type Programme } from '../core/epg';
 import type { LiveChannel } from '../core/iptvApi';
 import { getLocale, t } from '../i18n';
-import { escapeHtml } from './html';
+import { escapeHtml, setSafeHtml } from './html';
 import { focusAndCenter, focusElement } from './focus';
 
 export function renderEpgStrip(
@@ -20,7 +20,7 @@ export function renderEpgStrip(
   container.hidden = false;
   const locale = getLocale();
   const hasProgrammes = programmes.length > 0;
-  container.innerHTML = `
+  setSafeHtml(container, `
     <section class="home-epg ${hasProgrammes ? '' : 'is-compact'} ${focused ? 'is-focused' : ''}" data-role="epg-card" tabindex="0" aria-label="${escapeHtml(t('epg.title'))}: ${escapeHtml(channel.name)}">
       ${hasProgrammes ? `
         <div class="home-epg-heading">
@@ -40,7 +40,7 @@ export function renderEpgStrip(
       ` : ''}
       <button type="button" class="epg-open" data-role="epg-open">${t('epg.open')}</button>
     </section>
-  `;
+  `);
   if (focused && hadFocus) {
     focusElement(container.querySelector<HTMLElement>('[data-role="epg-card"]'));
   }

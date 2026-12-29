@@ -2,7 +2,7 @@ import { getAllLiveChannels, type LiveChannel } from '../core/iptvApi';
 import { formatProgrammeTime, getProgrammeSchedule, type Programme } from '../core/epg';
 import { playHlsStream, type PlayerController } from '../player/hlsPlayer';
 import { getLocale, t } from '../i18n';
-import { escapeHtml } from './html';
+import { escapeHtml, setSafeHtml } from './html';
 import { focusElement } from './focus';
 
 export interface TvGuideModalHandle {
@@ -146,7 +146,7 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
     const preview = overlay.querySelector<HTMLElement>('[data-role="guide-preview"]');
     if (!preview) return;
     if (!channel) {
-      preview.innerHTML = `<div class="tvguide-preview-empty">${t('epg.noData')}</div>`;
+      setSafeHtml(preview, `<div class="tvguide-preview-empty">${t('epg.noData')}</div>`);
       return;
     }
     const progs = scheduleMap.get(channel.id) ?? [];
@@ -160,7 +160,7 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
     if (existingSameChannel) {
       const infoEl = preview.querySelector<HTMLElement>('.tvguide-preview-info');
       if (infoEl) {
-        infoEl.innerHTML = `
+        setSafeHtml(infoEl, `
           <div class="tvguide-preview-title">${escapeHtml(current?.title ?? channel.name)}</div>
           <div class="tvguide-preview-meta">
             ${timeRange ? `<span>${escapeHtml(timeRange)}</span>` : ''}
@@ -169,14 +169,14 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
             ${channel.country ? `<span class="tvguide-badge-outline">${escapeHtml(channel.country)}</span>` : ''}
           </div>
           ${desc ? `<p class="tvguide-preview-desc">${escapeHtml(desc)}</p>` : ''}
-        `;
+        `);
       }
       return;
     }
 
     stopPreview();
     previewChannelId = channel.id;
-    preview.innerHTML = `
+    setSafeHtml(preview, `
       <div class="tvguide-preview-art">
         ${channel.logo
           ? `<img class="tvguide-preview-logo" src="${escapeHtml(channel.logo)}" alt="${escapeHtml(channel.name)}" />`
@@ -194,7 +194,7 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
         ${desc ? `<p class="tvguide-preview-desc">${escapeHtml(desc)}</p>` : ''}
       </div>
       <div class="tvguide-preview-clock">${formatClockTime(Date.now(), locale)}</div>
-    `;
+    `);
 
     const videoEl = preview.querySelector<HTMLVideoElement>('[data-role="guide-video"]');
     if (videoEl) {
@@ -252,13 +252,12 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
     if (focusedChannelIdx >= list.length) focusedChannelIdx = Math.max(0, list.length - 1);
 
     if (list.length === 0) {
-      rowsEl.innerHTML = `<div class="tvguide-empty">${t('library.noResults')}</div>`;
+      setSafeHtml(rowsEl, `<div class="tvguide-empty">${t('library.noResults')}</div>`);
       renderPreview(undefined);
       return;
     }
 
-    rowsEl.innerHTML =
-      list
+    setSafeHtml(rowsEl, list
         .map((channel, idx) => {
           const isFocused = idx === focusedChannelIdx;
           return `
@@ -278,7 +277,7 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
         .join('') +
       (activeFilter === 'world' && worldChannels.length > worldLimit
         ? `<div class="tvguide-load-more"><button type="button" class="player-back-btn" data-role="load-more">+ ${Math.min(150, worldChannels.length - worldLimit)} / ${worldChannels.length}</button></div>`
-        : '');
+        : ''));
 
     rowsEl.querySelector('[data-role="load-more"]')?.addEventListener('click', () => {
       worldLimit += 150;
@@ -313,13 +312,13 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
   const renderSidebar = (): void => {
     const sidebar = overlay.querySelector<HTMLElement>('[data-role="guide-sidebar"]');
     if (!sidebar) return;
-    sidebar.innerHTML = SIDEBAR_FILTERS.map(
+    setSafeHtml(sidebar, SIDEBAR_FILTERS.map(
       (item) => `
         <button type="button" class="tvguide-filter-btn ${item.id === activeFilter ? 'active' : ''}" data-filter="${item.id}">
           ${escapeHtml(filterLabel(item.id))}
         </button>
       `
-    ).join('');
+    ).join(''));
     sidebar.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeFilter = btn.dataset.filter as GuideFilter;
@@ -352,7 +351,7 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
   );
   const dateLabel = new Intl.DateTimeFormat(locale, { weekday: 'short', month: 'short', day: 'numeric' }).format(windowStart);
 
-  overlay.innerHTML = `
+  setSafeHtml(overlay, `
     <div class="tvguide-shell">
       <div class="tvguide-top-actions">
         <button type="button" class="player-back-btn" data-role="guide-close">${t('library.close')}</button>
@@ -373,7 +372,7 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
         </div>
       </div>
     </div>
-  `;
+  `);
 
   overlay.querySelector('[data-role="guide-close"]')?.addEventListener('click', onClose);
   overlay.querySelector('[data-role="guide-catalog"]')?.addEventListener('click', () => {

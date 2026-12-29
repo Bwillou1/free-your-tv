@@ -6,6 +6,7 @@ import {
 } from '../core/iptvApi';
 import { t } from '../i18n';
 import { loadFavorites, saveFavorites } from '../core/storage';
+import { setSafeHtml } from '../ui/html';
 
 export interface ChannelPickerProps {
   enabled: boolean;
@@ -48,7 +49,7 @@ export function renderChannelPicker(
   let filterOptions: RemoteFilterOptions = { countries: [], languages: [], categories: [] };
   const filters: PickerFilters = { country: 'all', language: 'all', category: 'all', query: '' };
 
-  container.innerHTML = `
+  setSafeHtml(container, `
     <section class="channel-picker" aria-label="${t('remote.channelsTab')}">
       <div class="remote-filter-grid">
         <label>${t('remote.country')}<select data-filter="country"></select></label>
@@ -62,7 +63,7 @@ export function renderChannelPicker(
       </div>
       <div class="picker-list" data-role="picker-list"></div>
     </section>
-  `;
+  `);
 
   const persist = (): void => saveFavorites(selected.map((channel) => channel.id));
 
@@ -105,22 +106,22 @@ export function renderChannelPicker(
     const list = container.querySelector<HTMLElement>('[data-role="picker-list"]');
     if (!list) return;
     if (loading) {
-      list.innerHTML = `<div class="picker-empty"><span class="spinner"></span>${t('remote.loadingChannels')}</div>`;
+      setSafeHtml(list, `<div class="picker-empty"><span class="spinner"></span>${t('remote.loadingChannels')}</div>`);
       updateSendButton();
       return;
     }
     if (loadError && allChannels.length === 0) {
-      list.innerHTML = `<div class="picker-empty">${t('channels.error')}</div>`;
+      setSafeHtml(list, `<div class="picker-empty">${t('channels.error')}</div>`);
       updateSendButton();
       return;
     }
     const visible = visibleChannels();
     if (visible.length === 0) {
-      list.innerHTML = `<div class="picker-empty">${t('remote.noChannels')}</div>`;
+      setSafeHtml(list, `<div class="picker-empty">${t('remote.noChannels')}</div>`);
       updateSendButton();
       return;
     }
-    list.innerHTML = visible
+    setSafeHtml(list, visible
       .map((channel) => {
         const selectedIndex = selected.findIndex((item) => item.id === channel.id);
         const isSelected = selectedIndex >= 0;
@@ -139,16 +140,16 @@ export function renderChannelPicker(
           </div>
         `;
       })
-      .join('');
+      .join(''));
     updateSendButton();
   };
 
   const fillSelect = (name: 'country' | 'language' | 'category', values: string[]): void => {
     const select = container.querySelector<HTMLSelectElement>(`[data-filter="${name}"]`);
     if (!select) return;
-    select.innerHTML = `<option value="all">${t('remote.all')}</option>${values
+    setSafeHtml(select, `<option value="all">${t('remote.all')}</option>${values
       .map((value) => `<option value="${escapeHtml(value)}">${escapeHtml(value.toUpperCase())}</option>`)
-      .join('')}`;
+      .join('')}`);
   };
 
   container.querySelectorAll<HTMLSelectElement>('[data-filter]').forEach((select) => {

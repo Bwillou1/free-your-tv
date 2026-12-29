@@ -1,7 +1,7 @@
 import { getUniformTileColor } from '../core/tileTheme';
 import type { DockItem } from './LibraryModal';
 import { t } from '../i18n';
-import { escapeHtml } from './html';
+import { escapeHtml, setSafeHtml } from './html';
 import { focusAndCenter, focusElement, scrollElementIntoView } from './focus';
 
 export type FeedStatus = 'loading' | 'verifying' | 'ready' | 'empty' | 'error';
@@ -82,7 +82,7 @@ export function renderChannelRibbon(container: HTMLElement, props: RibbonProps):
     : `<div class="ag-active-caption"></div>`;
 
   if (status === 'error' && items.length === 0) {
-    container.innerHTML = `
+    setSafeHtml(container, `
       <section class="ag-bottom-zone">
         ${captionHtml}
         <div class="ag-dock">
@@ -92,13 +92,13 @@ export function renderChannelRibbon(container: HTMLElement, props: RibbonProps):
           </div>
         </div>
       </section>
-    `;
+    `);
     container.querySelector('[data-role="retry-btn"]')?.addEventListener('click', onRetry);
     return;
   }
 
   if (status === 'empty' && items.length === 0) {
-    container.innerHTML = `
+    setSafeHtml(container, `
       <section class="ag-bottom-zone">
         ${captionHtml}
         <div class="ag-dock">
@@ -108,14 +108,14 @@ export function renderChannelRibbon(container: HTMLElement, props: RibbonProps):
           </div>
         </div>
       </section>
-    `;
+    `);
     container.querySelector('[data-role="retry-btn"]')?.addEventListener('click', onRetry);
     return;
   }
 
   if (items.length === 0 && (status === 'loading' || status === 'verifying')) {
     const label = status === 'loading' ? t('channels.loading') : t('channels.verifying');
-    container.innerHTML = `
+    setSafeHtml(container, `
       <section class="ag-bottom-zone">
         ${captionHtml}
         <div class="ag-dock">
@@ -125,11 +125,11 @@ export function renderChannelRibbon(container: HTMLElement, props: RibbonProps):
           </div>
         </div>
       </section>
-    `;
+    `);
     return;
   }
 
-  container.innerHTML = `
+  setSafeHtml(container, `
     <section class="ag-bottom-zone">
       ${captionHtml}
       <div class="ag-dock">
@@ -163,7 +163,7 @@ export function renderChannelRibbon(container: HTMLElement, props: RibbonProps):
         </div>
       </div>
     </section>
-  `;
+  `);
 
   container.querySelectorAll<HTMLImageElement>('.ag-tile img').forEach((img) => {
     img.addEventListener('error', () => {

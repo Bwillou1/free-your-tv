@@ -2,7 +2,7 @@ import type { CatalogCategoryId, CatalogItem, CatalogRow } from '../core/catalog
 import { formatProgrammeTime, getProgrammeSchedule } from '../core/epg';
 import { getUniformTileColor } from '../core/tileTheme';
 import { getLocale, t } from '../i18n';
-import { escapeHtml } from './html';
+import { escapeHtml, setSafeHtml } from './html';
 import { focusAndCenter } from './focus';
 
 export type DockItem = CatalogItem;
@@ -102,11 +102,11 @@ export function openLibraryModal(
     const req = ++previewRequest;
     bar.hidden = false;
     const country = item.kind === 'channel' && item.data.country ? item.data.country : '';
-    bar.innerHTML = `
+    setSafeHtml(bar, `
       <span class="catalog-preview-name">${escapeHtml(item.data.name)}</span>
       ${country ? `<span class="catalog-preview-meta">${escapeHtml(country)}</span>` : ''}
       <span class="catalog-preview-show" data-role="preview-show"></span>
-    `;
+    `);
     if (item.kind !== 'channel') return;
     void getProgrammeSchedule(item.data, Date.now(), 2).then((programmes) => {
       if (destroyed || req !== previewRequest || programmes.length === 0) return;
@@ -126,7 +126,7 @@ export function openLibraryModal(
     const pills = FILTER_PILLS.filter(
       (pill) => pill === 'all' || (pill !== 'apps' && pill !== 'shortcuts') || availableIds.has(pill)
     );
-    tabsEl.innerHTML = pills
+    setSafeHtml(tabsEl, pills
       .map(
         (pill) => `
           <button
@@ -136,7 +136,7 @@ export function openLibraryModal(
           >${t(`library.pills.${pill}`)}</button>
         `
       )
-      .join('');
+      .join(''));
     tabsEl.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeFilter = btn.dataset.filter as 'all' | CatalogCategoryId;
@@ -171,11 +171,11 @@ export function openLibraryModal(
       .filter((row) => row.items.length > 0);
 
     if (visibleRows.length === 0) {
-      body.innerHTML = `<div class="ag-state-panel"><span>${q ? t('library.noResults') : t('channels.empty')}</span></div>`;
+      setSafeHtml(body, `<div class="ag-state-panel"><span>${q ? t('library.noResults') : t('channels.empty')}</span></div>`);
       return;
     }
 
-    body.innerHTML = visibleRows
+    setSafeHtml(body, visibleRows
       .map(
         (row) => `
           <section class="catalog-row">
@@ -204,7 +204,7 @@ export function openLibraryModal(
           </section>
         `
       )
-      .join('');
+      .join(''));
 
     const rowMap = new Map(visibleRows.map((r) => [r.id, r]));
 
@@ -239,7 +239,7 @@ export function openLibraryModal(
     });
   };
 
-  overlay.innerHTML = `
+  setSafeHtml(overlay, `
     <div class="library-panel">
       <div class="library-header">
         <h2 class="library-title">${t('library.title')}</h2>
@@ -256,7 +256,7 @@ export function openLibraryModal(
       <div class="catalog-preview" data-role="catalog-preview" hidden></div>
       <div class="catalog-body" data-role="catalog-body"></div>
     </div>
-  `;
+  `);
 
   overlay.querySelector('[data-role="close-btn"]')?.addEventListener('click', onClose);
 

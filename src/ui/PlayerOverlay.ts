@@ -3,7 +3,7 @@ import { formatProgrammeTime, getProgrammeSchedule, type Programme } from '../co
 import { playHlsStream, type PlayerController } from '../player/hlsPlayer';
 import { getLocale, t } from '../i18n';
 import type { StreamRejection } from '../streams/streamGuard';
-import { escapeHtml } from './html';
+import { escapeHtml, setSafeHtml } from './html';
 import { focusAndCenter, focusElement } from './focus';
 import { openStreamLockScreen, type StreamLockHandle } from './StreamLockScreen';
 
@@ -83,7 +83,7 @@ export function openPlayerOverlay(
   if (typeof navigator !== 'undefined' && (navigator.hardwareConcurrency ?? 0) >= HARDWARE_ENHANCEMENT_MIN_CORES) {
     overlay.setAttribute('data-hardware-enhancement', 'true');
   }
-  overlay.innerHTML = `
+  setSafeHtml(overlay, `
     <video class="player-video" playsinline webkit-playsinline preload="auto" tabindex="0" aria-label="${escapeHtml(initialChannel.name)}"></video>
     <div class="player-top-bar player-hud">
       <button type="button" class="player-back-btn" data-role="back-btn">${ICON_BACK}<span>${t('player.back')}</span></button>
@@ -122,7 +122,7 @@ export function openPlayerOverlay(
       <div class="mini-guide-track" data-role="mini-guide-track"></div>
       <div class="mini-guide-programme" data-role="mini-guide-programme"></div>
     </div>
-  `;
+  `);
   document.body.appendChild(overlay);
 
   const video = overlay.querySelector<HTMLVideoElement>('video')!;
@@ -211,12 +211,12 @@ export function openPlayerOverlay(
 
   const updateControlsState = (): void => {
     const paused = video.paused;
-    playPauseBtn.innerHTML = paused ? ICON_PLAY : ICON_PAUSE;
+    setSafeHtml(playPauseBtn, paused ? ICON_PLAY : ICON_PAUSE);
     playPauseBtn.setAttribute('aria-label', paused ? t('player.play') : t('player.pause'));
     playPauseBtn.title = paused ? t('player.play') : t('player.pause');
 
     const muted = video.muted || video.volume === 0;
-    muteBtn.innerHTML = muted ? ICON_VOLUME_OFF : ICON_VOLUME_ON;
+    setSafeHtml(muteBtn, muted ? ICON_VOLUME_OFF : ICON_VOLUME_ON);
     muteBtn.setAttribute('aria-label', muted ? t('player.unmute') : t('player.mute'));
     muteBtn.title = muted ? t('player.unmute') : t('player.mute');
     volumeSlider.value = muted ? '0' : String(video.volume);
@@ -393,7 +393,7 @@ export function openPlayerOverlay(
     );
     miniGuideEl.style.display = miniGuideOpen ? 'block' : 'none';
     if (!miniGuideOpen) return;
-    miniGuideTrack.innerHTML = channelList
+    setSafeHtml(miniGuideTrack, channelList
       .map((channel, index) => {
         const summary = programmeSummary(channel);
         return `
@@ -403,7 +403,7 @@ export function openPlayerOverlay(
           </button>
         `;
       })
-      .join('');
+      .join(''));
     const currentSummary = programmeSummary(channelList[currentIndex]);
     miniGuideProgramme.textContent = currentSummary || t('epg.noData');
     miniGuideTrack.querySelectorAll<HTMLButtonElement>('.mini-guide-item').forEach((button) => {
@@ -478,7 +478,7 @@ export function openPlayerOverlay(
     video.setAttribute('aria-label', channel.name);
     chNumEl.textContent = padChannelNumber(currentIndex);
     chTitleEl.textContent = channel.name;
-    statusEl.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>${t('player.loading')}</span>`;
+    setSafeHtml(statusEl, `<span class="spinner" aria-hidden="true"></span><span>${t('player.loading')}</span>`);
     statusEl.style.display = 'flex';
     controller?.destroy();
     controller = playHlsStream(
@@ -492,7 +492,7 @@ export function openPlayerOverlay(
         },
         onError: () => {
           if (destroyed || request !== playbackRequest || lockPending || lockHandle) return;
-          statusEl.innerHTML = `<span>${t('player.error')}</span>`;
+          setSafeHtml(statusEl, `<span>${t('player.error')}</span>`);
           statusEl.style.display = 'flex';
           revealHud();
         },

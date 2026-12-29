@@ -14,6 +14,14 @@ The Project does not grant users any rights in third-party streams, schedules, l
 
 Unless a source is expressly identified in the Project's rights register as approved for a stated territory and use, the Project makes no representation that it is authorized for embedding, playback, caching, redistribution, or commercial use. Do not rely on this software to access a stream unless you are independently entitled to access it.
 
+### How the Architecture Works (Plain-Language Analogy)
+
+For non-technical readers, the Project's technical architecture can be illustrated with a traditional television analogy — **as an explanation of how the software moves data, not as a legal conclusion or guarantee**:
+
+1. **The video player = a receiver / rooftop antenna on the user's side.** Like a receiver that only decodes unencrypted broadcasts and cannot unlock scrambled or paid channels, `free-your-tv` is designed to play unauthenticated streams only and does not support DRM or bypass access controls, logins, or paywalls. *(Platform note: automated manifest/DRM preflight checks currently apply on Web/PWA, not on Roku — see Section 2.)* Unlike a physical antenna receiving free over-the-air broadcasts, however, the fact that an Internet stream is unencrypted or publicly reachable does **not** by itself prove that it is licensed or permitted for playback through third-party software.
+2. **The public directory (`iptv-org`) = an external programme guide / tuning directory.** Like a printed TV guide listing channel names, logos, and schedules — plus the direct tuning addresses needed to reach them — `free-your-tv` reads independent third-party directories and EPG feeds (`iptv-org`, `epg.pw`, `epgshare01.online`) to populate its interface. The Project does not operate those directories and does not host the referenced video files.
+3. **The user's device = the television in the living room.** When playback starts, the video stream travels directly from the third-party source server to the user's browser or device. The Project operates no video relay, transcoding, or retransmission server between the source and the user. *(Only standard third-party metadata, directory, logo, and remote-configuration requests described in Sections 3 and 5 are fetched separately.)*
+
 ## 2. No Circumvention; User Responsibility; Platform Parity
 
 The Project is not designed to decrypt protected streams, defeat DRM, bypass authentication or payment requirements, evade geographic restrictions, or conceal access from a provider. Do not use the Project to circumvent a technological protection measure or access control.
