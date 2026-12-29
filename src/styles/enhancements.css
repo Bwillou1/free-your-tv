@@ -722,6 +722,7 @@ html.platform-tizen .ag-dock,
 html.platform-tizen .home-epg,
 html.platform-tizen .glass-modal,
 html.platform-tizen .settings-panel,
+html.platform-tizen .player-controls-bar,
 html.platform-tizen .player-mini-guide,
 html.platform-tizen .player-top-bar,
 html.platform-tizen .player-bottom-bar,
@@ -730,6 +731,35 @@ html.platform-tizen .settings-btn {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   background-color: rgba(9, 9, 11, 0.88);
+}
+
+/* Larger 10-foot typography on Samsung Tizen TVs */
+html.platform-tizen .player-ctrl-btn {
+  font-size: 1.25rem;
+  min-height: 52px;
+  padding: 0 20px;
+}
+
+html.platform-tizen .player-channel-title,
+html.platform-tizen .player-back-btn {
+  font-size: 1.45rem;
+}
+
+html.platform-tizen .mini-guide-name {
+  font-size: 1.25rem;
+}
+
+html.platform-tizen .tvguide-slot-title {
+  font-size: 1.15rem;
+}
+
+html.platform-tizen .tvguide-row {
+  height: 76px;
+}
+
+html.platform-tizen .settings-panel,
+html.platform-tizen .glass-modal {
+  font-size: 1.2rem;
 }
 
 html.platform-tizen .live-backdrop-video {

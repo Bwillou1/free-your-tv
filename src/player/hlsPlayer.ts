@@ -107,12 +107,15 @@ export function playHlsStream(
     const isPackagedWebView =
       typeof window !== 'undefined' &&
       (window.location.protocol === 'file:' || 'tizen' in window);
+    const isTizen = typeof window !== 'undefined' && 'tizen' in window;
     hls = new Hls({
       // Disable Blob Web Workers inside file:// packaged TV WebViews (Samsung Tizen 9.0).
       enableWorker: !isPackagedWebView,
       lowLatencyMode: !isPackagedWebView,
-      capLevelToPlayerSize: !highPerfDevice,
-      maxBufferLength: playerPolicy.maxBufferLength,
+      capLevelToPlayerSize: isTizen ? true : !highPerfDevice,
+      maxBufferLength: isTizen ? 10 : playerPolicy.maxBufferLength,
+      maxMaxBufferLength: isTizen ? 20 : 60,
+      abrEwmaDefaultEstimate: isTizen ? 2_000_000 : 500_000,
       liveSyncDurationCount: playerPolicy.liveSyncDurationCount,
       // Keep software AES decryption and EME disabled unless explicitly configured otherwise.
       enableSoftwareAES: !playerPolicy.disableSoftwareAes,
