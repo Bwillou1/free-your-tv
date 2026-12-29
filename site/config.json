@@ -2,6 +2,19 @@
   "enabled": true,
   "version": "1.0.1",
   "minAppVersion": "1.0.0",
+  "update": {
+    "enabled": true,
+    "latestVersion": "1.0.1",
+    "minVersion": "1.0.0",
+    "force": false,
+    "releaseUrl": "https://github.com/Bwillou1/free-your-tv/releases/latest",
+    "reason": {
+      "en": "",
+      "fr": "",
+      "es": "",
+      "de": ""
+    }
+  },
   "requireDisclaimerVersion": "2026-12-29",
   "syncIntervalMinutes": 2,
   "message": "",

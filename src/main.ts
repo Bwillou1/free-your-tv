@@ -40,6 +40,8 @@ import { openPlayerOverlay, type PlayerOverlayHandle } from './ui/PlayerOverlay'
 import { openScreensaver, type ScreensaverHandle } from './ui/Screensaver';
 import { focusEpgStrip, renderEpgStrip } from './ui/EpgStrip';
 import { openStreamLockScreen, type StreamLockHandle } from './ui/StreamLockScreen';
+import { openUpdateModal, type UpdateModalHandle } from './ui/UpdateModal';
+import { checkForAppUpdate } from './core/updateChecker';
 import { type PlayerController } from './player/hlsPlayer';
 import { getActiveWallpapers } from './config/wallpapers';
 import { subscribeRemoteGate } from './core/remoteGate';
@@ -160,6 +162,7 @@ let playerReturnTo: 'home' | 'guide' | 'library' = 'home';
 let libraryHandle: LibraryModalHandle | null = null;
 let guideHandle: TvGuideModalHandle | null = null;
 let settingsHandle: SettingsPanelHandle | null = null;
+let updateHandle: UpdateModalHandle | null = null;
 let screensaverHandle: ScreensaverHandle | null = null;
 let tvPairing: TvPairingController | null = null;
 let previewController: PlayerController | null = null;
@@ -739,6 +742,10 @@ function playChannelFromRemote(channel: LiveChannel): void {
 }
 
 function navigateFromRemote(direction: 'left' | 'right' | 'up' | 'down'): void {
+  if (updateHandle) {
+    updateHandle.navigate(direction);
+    return;
+  }
   if (hasPlaybackLock() || playerHandle || settingsHandle || screensaverHandle) return;
   if (guideHandle) {
     guideHandle.navigate(direction);
@@ -802,6 +809,10 @@ function navigateFromRemote(direction: 'left' | 'right' | 'up' | 'down'): void {
 }
 
 function selectFocusedItem(): void {
+  if (updateHandle) {
+    updateHandle.select();
+    return;
+  }
   if (hasPlaybackLock()) return;
   if (guideHandle) {
     guideHandle.select();
@@ -825,6 +836,13 @@ function selectFocusedItem(): void {
 }
 
 function closeTopOverlay(): void {
+  if (updateHandle) {
+    if (updateHandle.forced) return;
+    updateHandle.destroy();
+    updateHandle = null;
+    render();
+    return;
+  }
   if (hasPlaybackLock()) return;
   if (screensaverHandle) {
     screensaverHandle.destroy();
@@ -844,6 +862,11 @@ function closeTopOverlay(): void {
 }
 
 function goHome(): void {
+  if (updateHandle?.forced) return;
+  if (updateHandle) {
+    updateHandle.destroy();
+    updateHandle = null;
+  }
   if (hasPlaybackLock()) return;
   if (screensaverHandle) {
     screensaverHandle.destroy();
@@ -1081,7 +1104,7 @@ if (initialGuideCategory) {
 }
 
 attachNumericZap({
-  isActive: () => !playerHandle && !settingsHandle && !libraryHandle && !guideHandle && !screensaverHandle && !previewLockHandle,
+  isActive: () => !updateHandle && !playerHandle && !settingsHandle && !libraryHandle && !guideHandle && !screensaverHandle && !previewLockHandle,
   onTune: (channelNumber) => {
     const channelItems = getDockItems().filter((item) => item.kind === 'channel');
     const target = channelItems[channelNumber - 1];
@@ -1094,5 +1117,15 @@ startReminderWatcher((reminder) => {
 });
 
 void refreshWeather(activeRegion);
+window.setTimeout(() => {
+  void checkForAppUpdate(getLocale()).then((info) => {
+    if (!info || updateHandle) return;
+    updateHandle = openUpdateModal(info, () => {
+      updateHandle?.destroy();
+      updateHandle = null;
+      render();
+    });
+  });
+}, 1800);
 // ipwho.is is strictly opt-in: region detection is only triggered when the
 // user explicitly clicks the button in Settings.

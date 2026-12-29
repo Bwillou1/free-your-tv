@@ -279,5 +279,18 @@
     "label": "Lokale Region",
     "vpn": "VPN oder Proxy erkannt: Die gewählte Region wird verwendet.",
     "detected": "Kanäle für {city}, {region}"
+  },
+  "update": {
+    "availableBadge": "Update verfügbar",
+    "requiredBadge": "Update erforderlich",
+    "availableTitle": "Eine neue Version ist bereit",
+    "requiredTitle": "Bitte FreeYourTV aktualisieren",
+    "defaultReason": "Eine neuere Version mit Stabilitäts- und Oberflächenverbesserungen ist verfügbar.",
+    "defaultRequiredReason": "Diese Version wird nicht mehr unterstützt. Bitte installiere die neueste Version.",
+    "scanHint": "Scanne den QR-Code mit deinem Smartphone, um die Release-Seite zu öffnen und zu aktualisieren.",
+    "qrAlt": "QR-Code zur neuesten FreeYourTV-Version",
+    "qrCaption": "Zum Aktualisieren scannen",
+    "openRelease": "Release öffnen",
+    "later": "Später"
   }
 }

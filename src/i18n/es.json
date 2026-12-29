@@ -271,7 +271,7 @@
     "title": "Guía TV",
     "current": "Ahora",
     "upcoming": "A continuación",
-    "noData": "No hay información de programmes para este canal.",
+    "noData": "No hay información de programas para este canal.",
     "loading": "Cargando programas...",
     "open": "Abrir guía"
   },
@@ -279,5 +279,18 @@
     "label": "Región local",
     "vpn": "VPN o proxy detectado: se usa la región seleccionada.",
     "detected": "Mostrando canales de {city}, {region}"
+  },
+  "update": {
+    "availableBadge": "Actualización disponible",
+    "requiredBadge": "Actualización obligatoria",
+    "availableTitle": "Hay una nueva versión lista",
+    "requiredTitle": "Actualiza FreeYourTV",
+    "defaultReason": "Hay una versión más reciente con mejoras de estabilidad e interfaz.",
+    "defaultRequiredReason": "Esta versión ya no es compatible. Instala la última versión para seguir viendo.",
+    "scanHint": "Escanea el código QR con tu teléfono para abrir la página de la versión y actualizar.",
+    "qrAlt": "Código QR hacia la última versión de FreeYourTV",
+    "qrCaption": "Escanear para actualizar",
+    "openRelease": "Abrir versión",
+    "later": "Más tarde"
   }
 }

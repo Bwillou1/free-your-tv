@@ -1404,3 +1404,177 @@ html[data-text-scale='large'] .home-epg-programme strong {
     transition: none;
   }
 }
+
+/* Native Update Notification Modal with QR Code */
+.update-modal-overlay {
+  z-index: 95;
+}
+
+.update-modal {
+  max-width: 780px;
+  width: min(92vw, 780px);
+  padding: 28px 32px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(12, 14, 20, 0.72);
+  backdrop-filter: blur(32px) saturate(170%);
+  -webkit-backdrop-filter: blur(32px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 28px 72px rgba(0, 0, 0, 0.58);
+}
+
+html.platform-tizen .update-modal {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(12, 14, 20, 0.96);
+}
+
+.update-modal-layout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.update-modal-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.update-badge {
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(34, 197, 94, 0.18);
+  border: 1px solid rgba(34, 197, 94, 0.5);
+  color: #bbf7d0;
+}
+
+.update-badge.is-forced {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(239, 68, 68, 0.6);
+  color: #fecaca;
+}
+
+.update-version-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.update-version-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(244, 244, 245, 0.8);
+}
+
+.update-version-pill.is-latest {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+}
+
+.update-version-arrow {
+  color: rgba(244, 244, 245, 0.55);
+  font-size: 13px;
+}
+
+.update-reason {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgba(244, 244, 245, 0.92);
+}
+
+.update-scan-hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgba(244, 244, 245, 0.68);
+}
+
+.update-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.update-btn {
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: #f4f4f5;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: transform 150ms ease, background 150ms ease, border-color 150ms ease;
+}
+
+.update-btn.is-primary {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+}
+
+.update-btn.is-focused,
+.update-btn:hover,
+.update-btn:focus-visible {
+  background: #ffffff;
+  color: #09090b;
+  border-color: #ffffff;
+  transform: scale(1.03);
+}
+
+.update-qr-card {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.update-qr-img {
+  width: 176px;
+  height: 176px;
+  display: block;
+  border-radius: 8px;
+}
+
+.update-qr-caption {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #09090b;
+}
+
+@media (max-width: 720px) {
+  .update-modal-layout {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .update-badge,
+  .update-version-row,
+  .update-actions {
+    align-self: center;
+    justify-content: center;
+  }
+}
