@@ -9,20 +9,26 @@ import android.view.View
 import android.view.WindowManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.webkit.WebViewAssetLoader
 
 /**
- * Thin full-screen WebView shell for Android TV, Google TV, and Fire TV.
- * Loads the hosted GitHub Pages app so UI updates deploy automatically.
+ * Self-contained full-screen native WebView shell for Android TV, Google TV, and Fire TV.
+ * Serves the bundled web app via WebViewAssetLoader on a real HTTPS origin
+ * (appassets.androidplatform.net) for instant boot, zero file:// CORS issues,
+ * full Web Worker / HLS / IndexedDB support, and native TV remote key mapping.
  */
 class MainActivity : Activity() {
 
     private lateinit var webView: WebView
+    private lateinit var assetLoader: WebViewAssetLoader
 
     private companion object {
-        const val APP_URL = "https://bwillou1.github.io/free-your-tv/app/?platform=androidtv"
+        const val APP_HOST = "appassets.androidplatform.net"
+        const val APP_URL = "https://$APP_HOST/assets/www/index.html?platform=androidtv"
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -31,18 +37,29 @@ class MainActivity : Activity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         hideSystemUi()
 
+        assetLoader = WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
+
         webView = WebView(this).apply {
             setBackgroundColor(Color.parseColor("#09090B"))
             isFocusable = true
             isFocusableInTouchMode = true
             webChromeClient = WebChromeClient()
             webViewClient = object : WebViewClient() {
+                override fun shouldInterceptRequest(
+                    view: WebView,
+                    request: WebResourceRequest
+                ): WebResourceResponse? {
+                    return assetLoader.shouldInterceptRequest(request.url)
+                }
+
                 override fun shouldOverrideUrlLoading(
                     view: WebView?,
                     request: WebResourceRequest?
                 ): Boolean {
                     val host = request?.url?.host.orEmpty()
-                    return !(host == "bwillou1.github.io" || host.endsWith(".github.io"))
+                    return !(host == APP_HOST || host == "bwillou1.github.io" || host.endsWith(".github.io"))
                 }
             }
             settings.apply {
@@ -51,7 +68,9 @@ class MainActivity : Activity() {
                 mediaPlaybackRequiresUserGesture = false
                 cacheMode = WebSettings.LOAD_DEFAULT
                 mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-                userAgentString = "$userAgentString FreeYourTV/0.1.0 AndroidTV"
+                allowFileAccess = false
+                allowContentAccess = false
+                userAgentString = "$userAgentString FreeYourTV/1.0.1 AndroidTV"
             }
         }
 
@@ -65,20 +84,74 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        webView.onResume()
+        hideSystemUi()
+    }
+
+    override fun onPause() {
+        webView.onPause()
+        super.onPause()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         webView.saveState(outState)
     }
 
+    private fun dispatchWebKey(key: String, keyCode: Int) {
+        val js = """
+            (function() {
+              var ev = new KeyboardEvent('keydown', {
+                key: '$key',
+                code: '$key',
+                keyCode: $keyCode,
+                bubbles: true,
+                cancelable: true
+              });
+              document.dispatchEvent(ev);
+            })();
+        """.trimIndent()
+        webView.evaluateJavascript(js, null)
+    }
+
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        if (keyCode == KeyEvent.KEYCODE_BACK) {
-            webView.evaluateJavascript(
-                "window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));",
-                null
-            )
-            return true
+        return when (keyCode) {
+            KeyEvent.KEYCODE_BACK -> {
+                dispatchWebKey("Escape", 27)
+                true
+            }
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
+                dispatchWebKey("MediaPlayPause", 179)
+                true
+            }
+            KeyEvent.KEYCODE_MEDIA_PLAY -> {
+                dispatchWebKey("MediaPlay", 126)
+                true
+            }
+            KeyEvent.KEYCODE_MEDIA_PAUSE -> {
+                dispatchWebKey("MediaPause", 127)
+                true
+            }
+            KeyEvent.KEYCODE_MEDIA_REWIND -> {
+                dispatchWebKey("ArrowLeft", 37)
+                true
+            }
+            KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> {
+                dispatchWebKey("ArrowRight", 39)
+                true
+            }
+            KeyEvent.KEYCODE_CHANNEL_UP -> {
+                dispatchWebKey("ArrowUp", 38)
+                true
+            }
+            KeyEvent.KEYCODE_CHANNEL_DOWN -> {
+                dispatchWebKey("ArrowDown", 40)
+                true
+            }
+            else -> super.onKeyDown(keyCode, event)
         }
-        return super.onKeyDown(keyCode, event)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

@@ -1,25 +1,46 @@
-# Android TV / Fire TV Thin Shell
+# FreeYourTV for Android TV, Google TV, and Fire TV
 
-This folder provides the minimal Leanback launcher manifest and full-screen `WebView` activity for running `free-your-tv` on Android TV, Google TV, and Fire TV devices.
+Self-contained native Android TV APK built with `android` CLI and `WebViewAssetLoader`. Serves the compiled FreeYourTV web app locally from `https://appassets.androidplatform.net/assets/www/index.html` for instant boot, zero `file://` CORS issues, full HLS / IndexedDB / Cache API / Web Worker support, hardware acceleration, Leanback TV banner, and full remote D-Pad/media key mapping.
 
-## How Auto-Updates Work
+## Install on Android TV with an AI Agent
 
-`MainActivity.kt` loads:
+Copy and paste this one-line prompt into your AI coding assistant (Claude Code, Cursor, Antigravity, Windsurf, etc.):
 
-`https://bwillou1.github.io/free-your-tv/app/?platform=androidtv`
-
-Any push to `main` deploys to GitHub Pages and is picked up on the next app launch without rebuilding the APK.
-
-## Build Steps
-
-1. Create a standard Android Studio project (Empty Activity, Kotlin, package `io.github.bwillou1.freeyourtv`, minimum SDK 24).
-2. Replace `app/src/main/AndroidManifest.xml` and `app/src/main/java/io/github/bwillou1/freeyourtv/MainActivity.kt` with the files from this folder.
-3. Add a Leanback banner (`320x180` drawable `@drawable/tv_banner`) and launcher icon (`@mipmap/ic_launcher`).
-4. Build the debug or release APK locally and sideload via ADB:
-
-```bash
-adb connect <tv-ip>:5555
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+```text
+Go read https://github.com/Bwillou1/free-your-tv/blob/main/scripts/android/AI_INSTALL_PROMPT.md and follow all instructions to download and install free-your-tv on my Android TV / Google TV / Fire TV device.
 ```
 
-Note: Do not commit compiled `.apk` binaries to this repository.
+## Build Locally with `android` CLI
+
+```bash
+# Install Android 35 SDK and build tools if missing
+android sdk install platforms/android-35 build-tools/35.0.0
+
+# Build web app + bundle into APK
+python3 scripts/android/build-apk.py --build-web
+```
+
+Output: `dist-android/FreeYourTV.apk`
+
+## Validate Offline
+
+```bash
+python3 scripts/android/demo.py
+python3 scripts/android/diagnose.py --json
+```
+
+## Install and Launch
+
+```bash
+adb connect <TV_IP>:5555
+android install --apks=dist-android/FreeYourTV.apk --device=<TV_IP>:5555
+adb -s <TV_IP>:5555 shell am start -n io.github.bwillou1.freeyourtv/.MainActivity
+```
+
+## Remote Control Mapping
+
+- `Back` -> `Escape`
+- `Media Play/Pause` -> `MediaPlayPause`
+- `Rewind` / `Fast Forward` -> `-10s` / `+10s`
+- `Channel Up` / `Channel Down` -> previous / next channel
+- D-Pad arrows + `OK` -> native navigation and selection

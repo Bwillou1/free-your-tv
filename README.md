@@ -44,4 +44,4 @@ npm run typecheck
 npm run build
 ```
 
-See `PROMPT.md` for AI-assisted TV installation over your local network, `packaging/README.md` for webOS, Tizen, Android TV, and Roku templates, `packaging/tizen/README.md` for Samsung Tizen TV setup (plus `scripts/tizen/AI_INSTALL_PROMPT.md`), `roku/README.md` for Roku setup (plus `scripts/roku/AI_INSTALL_PROMPT.md`), `COMPATIBILITY.md` for the TV compatibility matrix, `CREDITS.md` for data and media sources, and `.github/` for community issue and pull-request templates.
+See `PROMPT.md` for AI-assisted TV installation over your local network, `packaging/README.md` for webOS, Tizen, Android TV, and Roku templates, `packaging/android-tv/README.md` for Android TV / Google TV / Fire TV setup (plus `scripts/android/AI_INSTALL_PROMPT.md`), `packaging/tizen/README.md` for Samsung Tizen TV setup (plus `scripts/tizen/AI_INSTALL_PROMPT.md`), `roku/README.md` for Roku setup (plus `scripts/roku/AI_INSTALL_PROMPT.md`), `COMPATIBILITY.md` for the TV compatibility matrix, `CREDITS.md` for data and media sources, and `.github/` for community issue and pull-request templates.

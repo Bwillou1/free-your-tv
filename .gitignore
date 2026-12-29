@@ -162,3 +162,10 @@ __pycache__/
 
 # Tizen build output
 dist-tizen/
+
+# Android TV build output
+dist-android/
+packaging/android-tv/app/src/main/assets/www/
+packaging/android-tv/app/build/
+packaging/android-tv/.gradle/
+packaging/android-tv/build/
