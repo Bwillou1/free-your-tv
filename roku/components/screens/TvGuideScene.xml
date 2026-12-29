@@ -135,7 +135,7 @@
         numRows="10"
         color="0xA1A1AAFF"
         focusedColor="0xFFFFFFFF"
-        focusBitmapUri="" />
+        vertFocusAnimationStyle="floatingFocus" />
     </Group>
 
     <!-- VIEW 1: Native TV Guide Grid -->

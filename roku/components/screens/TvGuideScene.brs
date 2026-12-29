@@ -500,6 +500,9 @@ sub setFocusZone(zone as string)
 end sub
 
 sub onCategoryFocused()
+    if m.focusZone <> "sidebar" then
+        return
+    end if
     idx = m.categoryList.itemFocused
     if idx >= 0 and idx < m.catDefs.Count() then
         m.selectedCategoryKey = m.catDefs[idx].key
@@ -508,6 +511,11 @@ sub onCategoryFocused()
 end sub
 
 sub onCategorySelected()
+    idx = m.categoryList.itemSelected
+    if idx >= 0 and idx < m.catDefs.Count() then
+        m.selectedCategoryKey = m.catDefs[idx].key
+        applyFilter()
+    end if
     setFocusZone("grid")
 end sub
 
@@ -609,7 +617,7 @@ function onKeyEvent(key as string, press as boolean) as boolean
         end if
         return true
     else if m.focusZone = "sidebar" then
-        if key = "right" then
+        if key = "right" or key = "OK" then
             setFocusZone("grid")
             return true
         else if key = "up" and m.categoryList.itemFocused = 0 then
