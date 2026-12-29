@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 jobs:
-  release:
+  build-and-release:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -22,6 +22,17 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
       - name: Install dependencies
         run: npm ci
 
@@ -30,18 +41,43 @@ jobs:
           npm run typecheck
           npm run build
 
-      - name: Package release assets
+      - name: Generate TV platform PNG icons
+        run: python3 scripts/generate-tv-icons.py
+
+      - name: Build LG webOS (.ipk)
+        shell: bash
+        run: |
+          mkdir -p release-assets
+          npm install --no-save @webos-tools/cli
+          npx ares-package packaging/webos -o release-assets
+
+      - name: Build Android TV / Fire TV (.apk)
         shell: bash
         run: |
           TAG="${GITHUB_REF_NAME#refs/tags/}"
-          mkdir -p release-assets
-          (cd dist && zip -r "../release-assets/free-your-tv-web-${TAG}.zip" .)
-          (cd packaging/roku && zip -r "../../release-assets/free-your-tv-roku-${TAG}.zip" manifest source components)
-          (cd packaging/webos && zip -r "../../release-assets/free-your-tv-webos-src-${TAG}.zip" appinfo.json index.html)
-          (cd packaging/tizen && zip -r "../../release-assets/free-your-tv-tizen-src-${TAG}.zip" config.xml index.html)
+          if [ -z "$TAG" ] || [ "$TAG" = "main" ]; then TAG="dev"; fi
+          gradle -p packaging/android-tv assembleDebug --no-daemon
+          cp packaging/android-tv/app/build/outputs/apk/debug/app-debug.apk "release-assets/free-your-tv-android-tv-${TAG}.apk"
 
-      - name: Create GitHub Release
+      - name: Package Roku channel (.zip), Samsung Tizen unsigned (.wgt), and Web/PWA (.zip)
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME#refs/tags/}"
+          if [ -z "$TAG" ] || [ "$TAG" = "main" ]; then TAG="dev"; fi
+          (cd dist && zip -r "../release-assets/free-your-tv-web-${TAG}.zip" .)
+          (cd packaging/roku && zip -r "../../release-assets/free-your-tv-roku-${TAG}.zip" manifest source components images)
+          (cd packaging/tizen && zip -r "../../release-assets/free-your-tv-tizen-unsigned-${TAG}.wgt" config.xml index.html icon.png)
+          ls -lh release-assets
+
+      - name: Create or update GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: release-assets/*.zip
+          files: release-assets/*
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: free-your-tv-packages
+          path: release-assets/*
