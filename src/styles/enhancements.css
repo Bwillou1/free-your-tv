@@ -724,13 +724,23 @@ html.platform-tizen .glass-modal,
 html.platform-tizen .settings-panel,
 html.platform-tizen .player-controls-bar,
 html.platform-tizen .player-mini-guide,
-html.platform-tizen .player-top-bar,
-html.platform-tizen .player-bottom-bar,
 html.platform-tizen .header-pill,
 html.platform-tizen .settings-btn {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  background-color: rgba(9, 9, 11, 0.88);
+  background-color: rgba(9, 9, 11, 0.82);
+}
+
+html.platform-tizen .player-top-bar {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: transparent;
+}
+
+html.platform-tizen .player-controls-bar {
+  left: 64px;
+  right: 64px;
+  bottom: 42px;
 }
 
 /* Larger 10-foot typography on Samsung Tizen TVs */
