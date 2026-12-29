@@ -8,6 +8,7 @@
   "repoUrl": "https://github.com/Bwillou1/free-your-tv",
   "appUrl": "https://bwillou1.github.io/free-your-tv/app/",
   "apiBase": "https://iptv-org.github.io/api",
+  "radioApiBase": "https://de1.api.radio-browser.info",
   "geoApiUrl": "https://ipwho.is/",
   "epgTemplate": "https://epg.pw/xmltv/epg_{COUNTRY}.xml",
   "epgBrowserUrls": {
@@ -72,7 +73,8 @@
     "reminders": true,
     "numericZap": true,
     "tvGuide": true,
-    "worldRow": false
+    "worldRow": false,
+    "radio": false
   },
   "security": {
     "blockDrm": true,

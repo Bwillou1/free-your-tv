@@ -42,6 +42,7 @@ export interface RemoteFeatures {
   numericZap: boolean;
   tvGuide: boolean;
   worldRow: boolean;
+  radio: boolean;
 }
 
 export interface RemoteSecurityPolicy {
@@ -118,7 +119,8 @@ export const DEFAULT_REMOTE_FEATURES: Readonly<RemoteFeatures> = {
   reminders: true,
   numericZap: true,
   tvGuide: true,
-  worldRow: false
+  worldRow: false,
+  radio: false
 };
 
 export const DEFAULT_SECURITY_POLICY: Readonly<RemoteSecurityPolicy> = {
@@ -185,6 +187,7 @@ export interface RemoteConfig {
   syncIntervalMinutes: number;
   message: string;
   apiBase: string;
+  radioApiBase: string;
   geoApiUrl: string;
   epgTemplate: string;
   platforms: RemotePlatforms;
@@ -337,7 +340,8 @@ function parseRemoteFeatures(value: unknown): RemoteFeatures {
     reminders: parseBool(rec.reminders, DEFAULT_REMOTE_FEATURES.reminders),
     numericZap: parseBool(rec.numericZap, DEFAULT_REMOTE_FEATURES.numericZap),
     tvGuide: parseBool(rec.tvGuide, DEFAULT_REMOTE_FEATURES.tvGuide),
-    worldRow: parseBool(rec.worldRow, DEFAULT_REMOTE_FEATURES.worldRow)
+    worldRow: parseBool(rec.worldRow, DEFAULT_REMOTE_FEATURES.worldRow),
+    radio: parseBool(rec.radio, DEFAULT_REMOTE_FEATURES.radio)
   };
 }
 
@@ -721,6 +725,7 @@ export function syncRemoteGate(): Promise<void> {
                 : 2,
             message: typeof parsed.message === 'string' ? parsed.message : '',
             apiBase: safeHttpsString(parsed.apiBase, 'https://iptv-org.github.io/api'),
+            radioApiBase: safeHttpsString(parsed.radioApiBase, 'https://de1.api.radio-browser.info'),
             geoApiUrl: safeHttpsString(parsed.geoApiUrl, 'https://ipwho.is/'),
             epgTemplate: safeHttpsString(parsed.epgTemplate, ''),
             platforms: parseRemotePlatforms(parsed.platforms),
