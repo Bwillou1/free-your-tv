@@ -119,7 +119,8 @@ Each stream remains subject to its original broadcaster or provider terms and is
 
 ## EPG sources
 
-- [`epg.pw`](https://epg.pw/): CORS-enabled XMLTV programme guides (`epg_{CC}.xml`) fetched and parsed on demand by `src/core/epg.ts` for supported countries (`CA`, `US`, `FR`, `GB`, `DE`).
+- [`epg.pw`](https://epg.pw/): CORS-enabled XMLTV programme guides (`epg_{CC}.xml`) fetched and parsed on demand by `src/core/epg.ts` for supported browser countries (`CA`, `US`, `FR`, `GB`, `DE`, `ES`).
+- [`epgshare01.online`](https://epgshare01.online/): compressed XMLTV guides (`epg_ripper_*.xml.gz`) mapped in `site/config.json` (`epgNativeUrls`) for all 10 priority countries (`CA`, `US`, `MX`, `FR`, `BE`, `CH`, `GB`, `DE`, `AT`, `ES`) in native TV apps where CORS does not apply.
 - [`iptv-org/api guides.json`](https://iptv-org.github.io/api/guides.json): official endpoint catalog of community XMLTV programme sources.
 
 No programme guide snapshot is bundled in Git. Each source remains subject to its original broadcaster or provider terms.

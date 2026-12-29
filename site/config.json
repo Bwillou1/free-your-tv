@@ -7,6 +7,26 @@
   "appUrl": "https://bwillou1.github.io/free-your-tv/app/",
   "apiBase": "https://iptv-org.github.io/api",
   "epgTemplate": "https://epg.pw/xmltv/epg_{COUNTRY}.xml",
+  "epgBrowserUrls": {
+    "CA": "https://epg.pw/xmltv/epg_CA.xml",
+    "US": "https://epg.pw/xmltv/epg_US.xml",
+    "FR": "https://epg.pw/xmltv/epg_FR.xml",
+    "GB": "https://epg.pw/xmltv/epg_GB.xml",
+    "DE": "https://epg.pw/xmltv/epg_DE.xml",
+    "ES": "https://epg.pw/xmltv/epg_ES.xml"
+  },
+  "epgNativeUrls": {
+    "CA": "https://epgshare01.online/epgshare01/epg_ripper_CA2.xml.gz",
+    "US": "https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz",
+    "MX": "https://epgshare01.online/epgshare01/epg_ripper_MX1.xml.gz",
+    "FR": "https://epgshare01.online/epgshare01/epg_ripper_FR1.xml.gz",
+    "BE": "https://epgshare01.online/epgshare01/epg_ripper_BE2.xml.gz",
+    "CH": "https://epgshare01.online/epgshare01/epg_ripper_CH1.xml.gz",
+    "GB": "https://epgshare01.online/epgshare01/epg_ripper_UK1.xml.gz",
+    "DE": "https://epgshare01.online/epgshare01/epg_ripper_DE1.xml.gz",
+    "AT": "https://epgshare01.online/epgshare01/epg_ripper_AT1.xml.gz",
+    "ES": "https://epgshare01.online/epgshare01/epg_ripper_ES1.xml.gz"
+  },
   "wallpaperBaseUrl": "https://bwillou1.github.io/free-your-tv/app/wallpapers/",
   "blocklistUrls": [
     "https://iptv-org.github.io/api/blocklist.json",

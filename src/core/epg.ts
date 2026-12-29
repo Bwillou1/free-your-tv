@@ -15,7 +15,7 @@ interface CountryGuideIndex {
   byId: Map<string, Programme[]>;
 }
 
-const SUPPORTED_EPG_PW_COUNTRIES = new Set(['CA', 'US', 'FR', 'GB', 'DE']);
+const SUPPORTED_EPG_PW_COUNTRIES = new Set(['CA', 'US', 'FR', 'GB', 'DE', 'ES']);
 const COUNTRY_CACHE_MS = 30 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 12_000;
 
