@@ -2,10 +2,45 @@ import { normalizeBlocklistChannel } from '../streams/customBlocklist';
 
 export const REMOTE_CONFIG_URL = 'https://bwillou1.github.io/free-your-tv/config.json';
 export const REMOTE_BLOCKLIST_URL = 'https://bwillou1.github.io/free-your-tv/blocklist.json';
-const DEFAULT_SYNC_INTERVAL_MS = 5 * 60 * 1000;
+const DEFAULT_SYNC_INTERVAL_MS = 2 * 60 * 1000;
 const MIN_SYNC_INTERVAL_MS = 60 * 1000;
 const FETCH_TIMEOUT_MS = 7_000;
 const GATE_OVERLAY_ID = 'fytv-remote-gate-overlay';
+
+export interface RemoteFeatures {
+  remotePairing: boolean;
+  epg: boolean;
+  customStreams: boolean;
+  screensaver: boolean;
+}
+
+export interface RemoteSecurityPolicy {
+  blockDrm: boolean;
+  blockTokenAuth: boolean;
+  blockLicenseDirectives: boolean;
+  requireHttpsStreams: boolean;
+}
+
+export interface RemoteWallpaperEntry {
+  url: string;
+  caption: string;
+  author: string;
+  license: string;
+}
+
+export const DEFAULT_REMOTE_FEATURES: Readonly<RemoteFeatures> = {
+  remotePairing: true,
+  epg: true,
+  customStreams: true,
+  screensaver: true
+};
+
+export const DEFAULT_SECURITY_POLICY: Readonly<RemoteSecurityPolicy> = {
+  blockDrm: true,
+  blockTokenAuth: true,
+  blockLicenseDirectives: true,
+  requireHttpsStreams: false
+};
 
 export interface RemoteConfig {
   enabled: boolean;
@@ -15,6 +50,9 @@ export interface RemoteConfig {
   apiBase: string;
   epgTemplate: string;
   wallpaperBaseUrl: string;
+  wallpapers: RemoteWallpaperEntry[];
+  features: RemoteFeatures;
+  security: RemoteSecurityPolicy;
   blocklistUrls: string[];
   defaultCountry: string;
 }
@@ -61,6 +99,53 @@ function isSecureHttpsUrl(rawUrl: string): boolean {
 
 function safeHttpsString(value: unknown, fallback: string): string {
   return typeof value === 'string' && isSecureHttpsUrl(value) ? value : fallback;
+}
+
+function parseBool(value: unknown, fallback: boolean): boolean {
+  return typeof value === 'boolean' ? value : fallback;
+}
+
+function parseRemoteFeatures(value: unknown): RemoteFeatures {
+  const rec = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+  return {
+    remotePairing: parseBool(rec.remotePairing, DEFAULT_REMOTE_FEATURES.remotePairing),
+    epg: parseBool(rec.epg, DEFAULT_REMOTE_FEATURES.epg),
+    customStreams: parseBool(rec.customStreams, DEFAULT_REMOTE_FEATURES.customStreams),
+    screensaver: parseBool(rec.screensaver, DEFAULT_REMOTE_FEATURES.screensaver)
+  };
+}
+
+function parseSecurityPolicy(value: unknown): RemoteSecurityPolicy {
+  const rec = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+  return {
+    blockDrm: parseBool(rec.blockDrm, DEFAULT_SECURITY_POLICY.blockDrm),
+    blockTokenAuth: parseBool(rec.blockTokenAuth, DEFAULT_SECURITY_POLICY.blockTokenAuth),
+    blockLicenseDirectives: parseBool(
+      rec.blockLicenseDirectives,
+      DEFAULT_SECURITY_POLICY.blockLicenseDirectives
+    ),
+    requireHttpsStreams: parseBool(
+      rec.requireHttpsStreams,
+      DEFAULT_SECURITY_POLICY.requireHttpsStreams
+    )
+  };
+}
+
+function parseRemoteWallpapers(value: unknown): RemoteWallpaperEntry[] {
+  if (!Array.isArray(value)) return [];
+  const entries: RemoteWallpaperEntry[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== 'object') continue;
+    const rec = item as Record<string, unknown>;
+    if (typeof rec.url !== 'string' || !isSecureHttpsUrl(rec.url)) continue;
+    entries.push({
+      url: rec.url,
+      caption: typeof rec.caption === 'string' ? rec.caption.slice(0, 120) : '',
+      author: typeof rec.author === 'string' ? rec.author.slice(0, 120) : '',
+      license: typeof rec.license === 'string' ? rec.license.slice(0, 64) : ''
+    });
+  }
+  return entries;
 }
 
 function parseRemoteBlocklist(value: unknown): {
@@ -268,11 +353,14 @@ export function syncRemoteGate(): Promise<void> {
             syncIntervalMinutes:
               typeof parsed.syncIntervalMinutes === 'number' && parsed.syncIntervalMinutes > 0
                 ? parsed.syncIntervalMinutes
-                : 5,
+                : 2,
             message: typeof parsed.message === 'string' ? parsed.message : '',
             apiBase: safeHttpsString(parsed.apiBase, 'https://iptv-org.github.io/api'),
             epgTemplate: safeHttpsString(parsed.epgTemplate, ''),
             wallpaperBaseUrl: safeHttpsString(parsed.wallpaperBaseUrl, ''),
+            wallpapers: parseRemoteWallpapers(parsed.wallpapers),
+            features: parseRemoteFeatures(parsed.features),
+            security: parseSecurityPolicy(parsed.security),
             blocklistUrls: Array.isArray(parsed.blocklistUrls)
               ? parsed.blocklistUrls.filter((u): u is string => typeof u === 'string' && isSecureHttpsUrl(u))
               : [REMOTE_BLOCKLIST_URL],
@@ -338,6 +426,22 @@ export function isGateEnabled(): boolean {
 
 export function getRemoteConfig(): RemoteConfig | null {
   return config;
+}
+
+export function isFeatureEnabled(feature: keyof RemoteFeatures): boolean {
+  if (!isGateEnabled()) return false;
+  if (!config) return DEFAULT_REMOTE_FEATURES[feature];
+  return config.features[feature];
+}
+
+export function getSecurityPolicy(): Readonly<RemoteSecurityPolicy> {
+  if (!config) return DEFAULT_SECURITY_POLICY;
+  return config.security;
+}
+
+export function getRemoteWallpapers(): readonly RemoteWallpaperEntry[] {
+  if (!config || config.wallpapers.length === 0) return [];
+  return config.wallpapers;
 }
 
 export function isChannelBlockedByGate(values: Array<string | undefined>): boolean {

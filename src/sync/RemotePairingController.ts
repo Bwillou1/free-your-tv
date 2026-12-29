@@ -1,4 +1,5 @@
 import type { Event as NostrEvent } from 'nostr-tools/pure';
+import { isFeatureEnabled, subscribeRemoteGate } from '../core/remoteGate';
 import { createNostrIdentity } from './identity';
 import { NostrSignaling } from './NostrSignaling';
 import {
@@ -39,6 +40,7 @@ export class RemotePairingController {
   private connected = false;
   private started = false;
   private closed = false;
+  private unsubscribeGate: (() => void) | null = null;
 
   constructor(
     private readonly payload: PairingPayload,
@@ -67,7 +69,17 @@ export class RemotePairingController {
 
   async start(): Promise<void> {
     if (this.started || this.closed) return;
+    if (!isFeatureEnabled('remotePairing')) {
+      this.connected = false;
+      this.options.onStatus?.('closed');
+      return;
+    }
     this.started = true;
+    this.unsubscribeGate = subscribeRemoteGate(() => {
+      if (!isFeatureEnabled('remotePairing') && !this.closed) {
+        this.close();
+      }
+    });
     try {
       await this.signaling.start({
         kinds: [NOSTR_MESSAGE_KIND, NOSTR_STATE_KIND],
@@ -118,6 +130,8 @@ export class RemotePairingController {
     if (this.closed) return;
     this.closed = true;
     this.connected = false;
+    this.unsubscribeGate?.();
+    this.unsubscribeGate = null;
     this.clearStateRequestRetry();
     this.signaling.close();
   }

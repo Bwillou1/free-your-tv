@@ -1,5 +1,6 @@
 import type { Event as NostrEvent } from 'nostr-tools/pure';
 import { DEFAULT_PREFERENCES, mergePreferences } from '../core/preferences';
+import { isFeatureEnabled, subscribeRemoteGate } from '../core/remoteGate';
 import { loadOrCreateTvIdentity } from './identity';
 import { NostrSignaling } from './NostrSignaling';
 import {
@@ -62,6 +63,7 @@ export class TvPairingController {
   private status: PairingStatus = 'connecting';
   private started = false;
   private closed = false;
+  private unsubscribeGate: (() => void) | null = null;
 
   constructor(private readonly options: TvPairingControllerOptions) {
     this.payload = createPairingPayload(this.identity.publicKey);
@@ -108,7 +110,16 @@ export class TvPairingController {
 
   async start(): Promise<void> {
     if (this.started || this.closed) return;
+    if (!isFeatureEnabled('remotePairing')) {
+      this.setStatus('closed');
+      return;
+    }
     this.started = true;
+    this.unsubscribeGate = subscribeRemoteGate(() => {
+      if (!isFeatureEnabled('remotePairing') && !this.closed) {
+        this.close();
+      }
+    });
     try {
       await this.signaling.start({
         kinds: [NOSTR_MESSAGE_KIND, NOSTR_STATE_KIND],
@@ -122,6 +133,8 @@ export class TvPairingController {
   close(): void {
     if (this.closed) return;
     this.closed = true;
+    this.unsubscribeGate?.();
+    this.unsubscribeGate = null;
     this.signaling.close();
     this.remotePublicKey = null;
     this.statusListeners.clear();

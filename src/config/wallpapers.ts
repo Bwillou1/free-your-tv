@@ -1,3 +1,5 @@
+import { getRemoteWallpapers } from '../core/remoteGate';
+
 export interface WallpaperEntry {
   url: string;
   caption: string;
@@ -89,3 +91,9 @@ export const WALLPAPERS: readonly WallpaperEntry[] = [
     license: 'CC0 1.0'
   }
 ];
+
+/** Returns remote wallpapers from site/config.json when available, otherwise bundled defaults. */
+export function getActiveWallpapers(): readonly WallpaperEntry[] {
+  const remote = getRemoteWallpapers();
+  return remote.length > 0 ? remote : WALLPAPERS;
+}

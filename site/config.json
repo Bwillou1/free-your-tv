@@ -1,7 +1,7 @@
 {
   "enabled": true,
   "version": "1.0.1",
-  "syncIntervalMinutes": 5,
+  "syncIntervalMinutes": 2,
   "message": "",
   "repoUrl": "https://github.com/Bwillou1/free-your-tv",
   "appUrl": "https://bwillou1.github.io/free-your-tv/app/",
@@ -28,6 +28,98 @@
     "ES": "https://epgshare01.online/epgshare01/epg_ripper_ES1.xml.gz"
   },
   "wallpaperBaseUrl": "https://bwillou1.github.io/free-your-tv/app/wallpapers/",
+  "wallpapers": [
+    {
+      "url": "https://bwillou1.github.io/free-your-tv/app/wallpapers/01-tateyama-kurobe-alpine-route.jpg",
+      "caption": "Tateyama Kurobe Alpine Route",
+      "author": "lumoplank",
+      "license": "CC0 1.0"
+    },
+    {
+      "url": "https://bwillou1.github.io/free-your-tv/app/wallpapers/02-lake-pukaki.jpg",
+      "caption": "Lake Pukaki and Aoraki / Mount Cook",
+      "author": "Bernard Spragg NZ",
+      "license": "CC0 1.0"
+    },
+    {
+      "url": "https://bwillou1.github.io/free-your-tv/app/wallpapers/03-lake-tekapo-lupins.png",
+      "caption": "Lupins at Lake Tekapo",
+      "author": "Bernard Spragg NZ",
+      "license": "CC0 1.0"
+    },
+    {
+      "url": "https://bwillou1.github.io/free-your-tv/app/wallpapers/04-tongariro-alpine-crossing.jpg",
+      "caption": "Tongariro Alpine Crossing",
+      "author": "Daniel Chen",
+      "license": "CC0 1.0"
+    },
+    {
+      "url": "https://bwillou1.github.io/free-your-tv/app/wallpapers/05-aurora-borealis.jpg",
+      "caption": "Aurora Borealis over a Lake",
+      "author": "Yuliya",
+      "license": "CC0 1.0"
+    },
+    {
+      "url": "https://bwillou1.github.io/free-your-tv/app/wallpapers/06-osorezan-lake-usoriyama.jpg",
+      "caption": "Lake Usoriyama at Osorezan",
+      "author": "lumoplank",
+      "license": "CC0 1.0"
+    },
+    {
+      "url": "https://bwillou1.github.io/free-your-tv/app/wallpapers/07-lake-tahoe-autumn-island.jpg",
+      "caption": "Autumn Island on Lake Tahoe",
+      "author": "Jeff Hopper",
+      "license": "CC0 1.0"
+    },
+    {
+      "url": "https://bwillou1.github.io/free-your-tv/app/wallpapers/08-ecola-shoreline-sunset.jpg",
+      "caption": "Ecola State Park at Sunset",
+      "author": "Ganapathy Kumar",
+      "license": "CC0 1.0"
+    },
+    {
+      "url": "https://bwillou1.github.io/free-your-tv/app/wallpapers/09-california-desert-dunes.jpg",
+      "caption": "California Desert Dunes",
+      "author": "Falkenpost",
+      "license": "CC0 1.0"
+    },
+    {
+      "url": "https://bwillou1.github.io/free-your-tv/app/wallpapers/10-deep-winter-fog.jpg",
+      "caption": "Deep Winter Fog",
+      "author": "Ted Moravec",
+      "license": "CC0 1.0"
+    },
+    {
+      "url": "https://bwillou1.github.io/free-your-tv/app/wallpapers/11-cherry-spring-blossoms.jpg",
+      "caption": "Cherry Spring Blossoms",
+      "author": "Iurie Nistor",
+      "license": "CC0 1.0"
+    },
+    {
+      "url": "https://bwillou1.github.io/free-your-tv/app/wallpapers/12-korean-new-year-fireworks.jpg",
+      "caption": "Korean New Year Fireworks",
+      "author": "stock luong",
+      "license": "CC0 1.0"
+    },
+    {
+      "url": "https://bwillou1.github.io/free-your-tv/app/wallpapers/13-abstract-music-notes.jpg",
+      "caption": "Abstract Music Notes",
+      "author": "GrayEnot",
+      "license": "CC0 1.0"
+    }
+  ],
+  "features": {
+    "remotePairing": true,
+    "epg": true,
+    "customStreams": true,
+    "screensaver": true
+  },
+  "security": {
+    "blockDrm": true,
+    "blockTokenAuth": true,
+    "blockLicenseDirectives": true,
+    "requireHttpsStreams": false
+  },
   "blocklistUrls": [
     "https://iptv-org.github.io/api/blocklist.json",
     "https://bwillou1.github.io/free-your-tv/blocklist.json"

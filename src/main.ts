@@ -41,12 +41,13 @@ import { openScreensaver, type ScreensaverHandle } from './ui/Screensaver';
 import { renderEpgStrip } from './ui/EpgStrip';
 import { openStreamLockScreen, type StreamLockHandle } from './ui/StreamLockScreen';
 import { type PlayerController } from './player/hlsPlayer';
-import { WALLPAPERS } from './config/wallpapers';
+import { getActiveWallpapers } from './config/wallpapers';
 import { registerServiceWorker } from './pwa/registerServiceWorker';
 import { handleTvSyncMessage } from './sync/TvCommandHandler';
 import { isLiveChannel, type RemoteCommand, type SyncMessage } from './sync/protocol';
 import { TvPairingController } from './sync/TvPairingController';
 import { loadTvSyncState, saveTvSyncState, type TvSyncState } from './sync/state';
+import { installEmeLockdown } from './streams/emeGuard';
 import {
   getStreamRejection,
   getStreamGuardStatus,
@@ -56,6 +57,9 @@ import {
   streamGuard,
   type StreamRejection
 } from './streams/streamGuard';
+
+// Block browser EME key-system negotiation before any player initializes.
+installEmeLockdown();
 
 const initialTvState = loadTvSyncState();
 let preferences = initialTvState?.settings ?? loadPreferences();
@@ -321,7 +325,11 @@ async function updateHomeEpg(item: DockItem | undefined): Promise<void> {
 }
 
 function applyWallpaper(): void {
-  backdrop.style.backgroundImage = `url('${WALLPAPERS[preferences.wallpaperIndex].url}')`;
+  const list = getActiveWallpapers();
+  const entry = list[preferences.wallpaperIndex % list.length];
+  if (entry) {
+    backdrop.style.backgroundImage = `url('${entry.url}')`;
+  }
 }
 
 function restartWallpaperTimer(): void {
@@ -330,8 +338,9 @@ function restartWallpaperTimer(): void {
   const minutes = preferences.wallpaperIntervalMinutes;
   if (minutes > 0) {
     wallpaperTimer = window.setInterval(() => {
+      const list = getActiveWallpapers();
       changePreferences({
-        wallpaperIndex: (preferences.wallpaperIndex + 1) % WALLPAPERS.length
+        wallpaperIndex: (preferences.wallpaperIndex + 1) % list.length
       });
     }, minutes * 60 * 1000);
   }
@@ -407,7 +416,7 @@ async function refreshWeather(regionCode: string): Promise<void> {
     existing.textContent = weatherText;
   } else {
     renderHeader(headerSlot, {
-      wallpaperCaption: WALLPAPERS[preferences.wallpaperIndex].caption,
+      wallpaperCaption: getActiveWallpapers()[preferences.wallpaperIndex % getActiveWallpapers().length]?.caption ?? '',
       weatherText,
       onOpenSettings: openSettings
     });
@@ -451,7 +460,7 @@ function render(): void {
   if (focusedIndex >= items.length) focusedIndex = Math.max(0, items.length - 1);
 
   renderHeader(headerSlot, {
-    wallpaperCaption: WALLPAPERS[preferences.wallpaperIndex].caption,
+    wallpaperCaption: getActiveWallpapers()[preferences.wallpaperIndex % getActiveWallpapers().length]?.caption ?? '',
     weatherText,
     onOpenSettings: openSettings
   });

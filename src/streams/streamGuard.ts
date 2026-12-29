@@ -1,5 +1,6 @@
 import { fetchIptvJson, IPTV_ENDPOINTS } from '../core/iptvClient';
 import {
+  getSecurityPolicy,
   isChannelBlockedByGate,
   isGateEnabled,
   isUrlBlockedByGate,
@@ -198,11 +199,13 @@ export function inspectHlsManifest(
   manifest: string,
   channel?: StreamChannelIdentity
 ): StreamRejection | null {
+  const policy = getSecurityPolicy();
+  if (!policy.blockDrm && !policy.blockLicenseDirectives) return null;
   for (const rawLine of manifest.split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line) continue;
 
-    if (DRM_DIRECTIVE_PATTERN.test(line)) {
+    if (policy.blockLicenseDirectives && DRM_DIRECTIVE_PATTERN.test(line)) {
       return {
         reason: 'drm',
         channel: channel?.name,
@@ -210,7 +213,7 @@ export function inspectHlsManifest(
       };
     }
 
-    if (/^#EXT-X-SESSION-DATA\s*:/i.test(line) && SESSION_DATA_DRM_PATTERN.test(line)) {
+    if (policy.blockDrm && /^#EXT-X-SESSION-DATA\s*:/i.test(line) && SESSION_DATA_DRM_PATTERN.test(line)) {
       return {
         reason: 'drm',
         channel: channel?.name,
@@ -218,7 +221,7 @@ export function inspectHlsManifest(
       };
     }
 
-    if (/skd:\/\//i.test(line)) {
+    if (policy.blockDrm && /skd:\/\//i.test(line)) {
       return {
         reason: 'drm',
         channel: channel?.name,
@@ -240,7 +243,7 @@ export function inspectHlsManifest(
       };
     }
 
-    if (explicitMethodMatch) {
+    if (policy.blockDrm && explicitMethodMatch) {
       const method = explicitMethodMatch[1].toUpperCase();
       return {
         reason: method === 'AES-128' || method === 'AES-256' ? 'encrypted' : 'drm',
@@ -547,7 +550,11 @@ export class StreamGuard {
     if (isUrlBlockedByGate(url)) {
       return { reason: 'blocklist', channel: channel?.name };
     }
-    if (hasPrivateTokenAuth(url)) {
+    const policy = getSecurityPolicy();
+    if (policy.requireHttpsStreams && !url.toLowerCase().startsWith('https://')) {
+      return { reason: 'http', channel: channel?.name };
+    }
+    if (policy.blockTokenAuth && hasPrivateTokenAuth(url)) {
       return { reason: 'drm', channel: channel?.name, method: 'TOKEN_AUTH' };
     }
     if (!this.isChannelBlocked(channel)) return null;
