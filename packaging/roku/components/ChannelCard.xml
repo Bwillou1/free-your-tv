@@ -8,35 +8,35 @@
   <children>
     <Rectangle
       id="border"
-      width="318"
-      height="182"
-      color="0xFFFFFF00" />
+      width="308"
+      height="173"
+      color="0xFFFFFF14" />
     <Rectangle
       id="cardBg"
-      translation="[3, 3]"
-      width="312"
-      height="176"
-      color="0x111114D8" />
+      translation="[2, 2]"
+      width="304"
+      height="169"
+      color="0x111113FF" />
     <Label
       id="favBadge"
       text="FAV"
-      translation="[236, 12]"
-      width="62"
+      translation="[232, 10]"
+      width="60"
       horizAlign="right"
       color="0x22C55EFF"
       font="font:SmallestSystemFont"
       visible="false" />
     <Poster
       id="logo"
-      translation="[46, 28]"
-      width="226"
-      height="100"
+      translation="[34, 24]"
+      width="240"
+      height="94"
       loadDisplayMode="scaleToFit" />
     <Label
       id="fallbackTitle"
-      translation="[18, 56]"
-      width="282"
-      height="54"
+      translation="[16, 52]"
+      width="276"
+      height="50"
       horizAlign="center"
       vertAlign="center"
       wrap="true"
@@ -44,10 +44,10 @@
       font="font:SmallBoldSystemFont" />
     <Label
       id="title"
-      translation="[18, 138]"
-      width="282"
+      translation="[16, 130]"
+      width="276"
       horizAlign="center"
-      color="0xA1A1AAFF"
+      color="0x8E8E93FF"
       font="font:SmallestSystemFont" />
   </children>
 </component>

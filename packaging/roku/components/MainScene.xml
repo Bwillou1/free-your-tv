@@ -73,56 +73,57 @@
       <Label
         id="focusedTitle"
         text="free-your-tv"
-        translation="[88, 706]"
-        width="1260"
-        color="0xFFFFFFFF"
+        translation="[140, 714]"
+        width="1200"
+        color="0xF4F4F5FF"
         font="font:LargeBoldSystemFont" />
 
       <Label
         id="focusedMeta"
         text=""
-        translation="[88, 768]"
+        translation="[140, 774]"
         width="1100"
-        color="0xD4D4D8FF"
+        color="0x8E8E93FF"
         font="font:SmallSystemFont" />
 
       <Rectangle
         id="guidePillBg"
-        translation="[1568, 718]"
+        translation="[1522, 728]"
         width="264"
-        height="58"
+        height="56"
         color="0x09090BB8" />
       <Label
         id="guidePillLabel"
-        text="Guide (Down)"
-        translation="[1568, 718]"
+        text="Open guide"
+        translation="[1522, 728]"
         width="264"
-        height="58"
+        height="56"
         horizAlign="center"
         vertAlign="center"
         color="0xF4F4F5FF"
         font="font:SmallSystemFont" />
 
       <Rectangle
-        id="dockBand"
-        translation="[66, 816]"
-        width="1788"
-        height="218"
-        color="0x09090BB8" />
+        id="dockBorder"
+        translation="[133, 815]"
+        width="1654"
+        height="215"
+        color="0xFFFFFF18" />
       <Rectangle
-        translation="[66, 816]"
-        width="1788"
-        height="1"
-        color="0xFFFFFF38" />
+        id="dockBand"
+        translation="[134, 816]"
+        width="1652"
+        height="213"
+        color="0x09090BB8" />
 
       <RowList
         id="homeDock"
-        translation="[88, 834]"
+        translation="[150, 836]"
         itemComponentName="ChannelCard"
         numRows="1"
-        itemSize="[1744, 186]"
-        rowItemSize="[[318, 182]]"
-        rowItemSpacing="[[22, 0]]"
+        itemSize="[1620, 177]"
+        rowItemSize="[[308, 173]]"
+        rowItemSpacing="[[20, 0]]"
         showRowLabel="[false]"
         rowFocusAnimationStyle="floatingFocus"
         drawFocusFeedback="false"

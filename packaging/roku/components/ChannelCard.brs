@@ -41,11 +41,11 @@ sub onFocusChanged()
     fp = m.top.focusPercent
     if fp > 0.4 then
         m.border.color = "0xFFFFFFFF"
-        m.cardBg.color = "0x1E1E22F0"
-        m.title.color = "0xFFFFFFFF"
+        m.cardBg.color = "0x18181BFF"
+        m.title.color = "0xF4F4F5FF"
     else
-        m.border.color = "0xFFFFFF00"
-        m.cardBg.color = "0x111114D8"
-        m.title.color = "0xA1A1AAFF"
+        m.border.color = "0xFFFFFF14"
+        m.cardBg.color = "0x111113FF"
+        m.title.color = "0x8E8E93FF"
     end if
 end sub
