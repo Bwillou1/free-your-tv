@@ -434,9 +434,6 @@ sub onDockFocused()
 end sub
 
 sub onDockSelected()
-    if m.homeFocusZone <> "dock" then
-        return
-    end if
     sel = m.dock.rowItemSelected
     if sel = invalid or sel.Count() < 2 then
         return
@@ -445,9 +442,11 @@ sub onDockSelected()
     if c < 0 or c >= m.homeItems.Count() then
         return
     end if
+    m.homeFocusZone = "dock"
     item = m.homeItems[c]
     if item.kind = "channel" then
-        ' Request playback via an observed field.
+        ' Request playback via an observed field (reset first so re-selecting same channel always fires).
+        m.top.playChannel = invalid
         m.top.playChannel = item.data
     else
         ' Web/TV shortcut: request the parent to open the URL.
@@ -572,6 +571,7 @@ function onKeyEvent(key as string, press as boolean) as boolean
 
     ' Star (*) button on the Roku remote opens Settings directly.
     if key = "options" then
+        m.top.openSettings = false
         m.top.openSettings = true
         return true
     end if
@@ -595,6 +595,7 @@ function onKeyEvent(key as string, press as boolean) as boolean
         end if
     else if m.homeFocusZone = "settings" then
         if key = "OK" then
+            m.top.openSettings = false
             m.top.openSettings = true
             return true
         else if key = "down" then

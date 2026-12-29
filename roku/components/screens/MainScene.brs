@@ -207,6 +207,8 @@ end sub
 
 sub onPlayerCloseRequested()
     m.player.visible = false
+    m.home.playChannel = invalid
+    m.tvGuide.playChannel = invalid
     if m.tvGuide.visible then
         m.tvGuide.callFunc("open", m.home.allChannels, m.prefs.favorites, m.prefs.region, m.prefs.locale)
     else
@@ -233,6 +235,7 @@ end sub
 
 sub onSettingsCloseRequested()
     m.settings.visible = false
+    m.home.openSettings = false
     m.prefs = m.settings.prefs
     m.home.prefs = m.prefs
     m.home.callFunc("setHomeFocusZone", "dock")
@@ -337,6 +340,7 @@ end sub
 
 sub onTvGuideCloseRequested()
     m.tvGuide.visible = false
+    m.home.openGuide = false
     m.home.callFunc("setHomeFocusZone", "guide")
 end sub
 
