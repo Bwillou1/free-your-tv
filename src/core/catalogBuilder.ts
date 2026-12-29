@@ -114,7 +114,7 @@ export async function buildMegaCatalog(
     if (isRegion) score += 30;
     if (isLang && isRegion) score += 35;
     if (channel.logo) score += 10;
-    if (isRegion || isLang) {
+    if (isRegion) {
       buckets[resolveCategory(channel.categories ?? [])].push({ score, item: channel });
     } else if (channel.logo) {
       buckets.world.push({ score, item: channel });
