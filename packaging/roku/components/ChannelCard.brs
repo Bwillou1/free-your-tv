@@ -2,6 +2,7 @@ sub init()
     m.border = m.top.findNode("border")
     m.cardBg = m.top.findNode("cardBg")
     m.numBadge = m.top.findNode("numBadge")
+    m.favBadge = m.top.findNode("favBadge")
     m.logo = m.top.findNode("logo")
     m.fallbackTitle = m.top.findNode("fallbackTitle")
     m.title = m.top.findNode("title")
@@ -17,6 +18,7 @@ sub onContentChanged()
     if item.shortDescriptionLine1 <> invalid then
         m.numBadge.text = item.shortDescriptionLine1
     end if
+    m.favBadge.visible = (item.releaseDate = "fav")
 
     if item.hdPosterUrl <> invalid and item.hdPosterUrl <> "" then
         m.logo.uri = item.hdPosterUrl

@@ -15,6 +15,30 @@ function fetchJson(url as string) as dynamic
     return ParseJson(raw)
 end function
 
+function fetchWeather(country as string) as string
+    coords = {
+        CA: { lat: "45.5017", lon: "-73.5673" },
+        US: { lat: "40.7128", lon: "-74.0060" },
+        MX: { lat: "19.4326", lon: "-99.1332" },
+        FR: { lat: "48.8566", lon: "2.3522" },
+        BE: { lat: "50.8503", lon: "4.3517" },
+        CH: { lat: "46.9480", lon: "7.4474" },
+        GB: { lat: "51.5074", lon: "-0.1278" },
+        DE: { lat: "52.5200", lon: "13.4050" },
+        AT: { lat: "48.2082", lon: "16.3738" },
+        ES: { lat: "40.4168", lon: "-3.7038" }
+    }
+    cc = UCase(country)
+    c = coords.Lookup(cc)
+    if c = invalid then c = coords.CA
+    url = "https://api.open-meteo.com/v1/forecast?latitude=" + c.lat + "&longitude=" + c.lon + "&current=temperature_2m&timezone=auto"
+    data = fetchJson(url)
+    if data <> invalid and data.current <> invalid and data.current.temperature_2m <> invalid then
+        return Str(Int(data.current.temperature_2m + 0.5)).Trim() + " C"
+    end if
+    return ""
+end function
+
 function isUrlDomainBlocked(url as string, blockedDomains as object) as boolean
     lower = LCase(url)
     for each dom in blockedDomains
@@ -27,23 +51,39 @@ function isUrlDomainBlocked(url as string, blockedDomains as object) as boolean
     return false
 end function
 
-function priorityScore(name as string, chId as string) as integer
+function priorityScore(name as string, chId as string, country as string) as integer
     n = LCase(name + " " + chId)
-    if Instr(1, n, "ici radio-canada") > 0 or Instr(1, n, "cbft") > 0 or Instr(1, n, "cbvt") > 0 then return 100
-    if Instr(1, n, "ici rdi") > 0 then return 98
-    if Instr(1, n, "lcn") > 0 then return 96
-    if Instr(1, n, "tva") > 0 then return 95
-    if Instr(1, n, "savoir media") > 0 or Instr(1, n, "savoir") > 0 then return 93
-    if Instr(1, n, "tv5") > 0 then return 92
-    if Instr(1, n, "cbc news") > 0 or Instr(1, n, "cbc television") > 0 then return 88
-    if Instr(1, n, "ctv") > 0 then return 86
-    if Instr(1, n, "cp24") > 0 then return 84
-    if Instr(1, n, "bnn bloomberg") > 0 then return 82
-    if Instr(1, n, "weather network") > 0 then return 80
-    if Instr(1, n, "tsn") > 0 or Instr(1, n, "sports") > 0 or Instr(1, n, "fight network") > 0 then return 76
-    if Instr(1, n, "love nature") > 0 or Instr(1, n, "naturetime") > 0 or Instr(1, n, "wild tv") > 0 then return 72
-    if Instr(1, n, "stingray") > 0 or Instr(1, n, "qello") > 0 then return 68
-    if Instr(1, n, "knowledge") > 0 or Instr(1, n, "tvokids") > 0 or Instr(1, n, "kidoodle") > 0 then return 66
+    cc = UCase(country)
+    if cc = "CA" then
+        if Instr(1, n, "ici radio-canada") > 0 or Instr(1, n, "cbft") > 0 or Instr(1, n, "cbvt") > 0 then return 100
+        if Instr(1, n, "ici rdi") > 0 then return 98
+        if Instr(1, n, "lcn") > 0 then return 96
+        if Instr(1, n, "tva") > 0 then return 95
+        if Instr(1, n, "savoir") > 0 then return 93
+        if Instr(1, n, "tv5") > 0 then return 92
+        if Instr(1, n, "cbc news") > 0 or Instr(1, n, "cbc television") > 0 then return 88
+        if Instr(1, n, "ctv") > 0 then return 86
+        if Instr(1, n, "cp24") > 0 then return 84
+        if Instr(1, n, "bnn bloomberg") > 0 then return 82
+        if Instr(1, n, "weather network") > 0 then return 80
+    else if cc = "FR" then
+        if Instr(1, n, "france 2") > 0 or Instr(1, n, "france 3") > 0 or Instr(1, n, "franceinfo") > 0 then return 98
+        if Instr(1, n, "arte") > 0 or Instr(1, n, "tv5") > 0 or Instr(1, n, "bfm") > 0 then return 94
+        if Instr(1, n, "france 24") > 0 or Instr(1, n, "euronews") > 0 or Instr(1, n, "cnews") > 0 then return 90
+    else if cc = "US" then
+        if Instr(1, n, "pbs") > 0 or Instr(1, n, "cbs news") > 0 or Instr(1, n, "nbc news") > 0 or Instr(1, n, "abc news") > 0 then return 96
+        if Instr(1, n, "nasa") > 0 or Instr(1, n, "bloomberg") > 0 or Instr(1, n, "reuters") > 0 then return 90
+    else if cc = "GB" then
+        if Instr(1, n, "bbc") > 0 or Instr(1, n, "itv") > 0 or Instr(1, n, "channel 4") > 0 or Instr(1, n, "sky news") > 0 then return 96
+    else if cc = "DE" or cc = "AT" then
+        if Instr(1, n, "ard") > 0 or Instr(1, n, "zdf") > 0 or Instr(1, n, "arte") > 0 or Instr(1, n, "dw") > 0 or Instr(1, n, "orf") > 0 then return 96
+    else if cc = "ES" or cc = "MX" then
+        if Instr(1, n, "rtve") > 0 or Instr(1, n, "24h") > 0 or Instr(1, n, "telemundo") > 0 or Instr(1, n, "canal") > 0 then return 92
+    end if
+    if Instr(1, n, "news") > 0 or Instr(1, n, "info") > 0 then return 60
+    if Instr(1, n, "sport") > 0 or Instr(1, n, "tsn") > 0 or Instr(1, n, "fight") > 0 then return 55
+    if Instr(1, n, "nature") > 0 or Instr(1, n, "doc") > 0 then return 50
+    if Instr(1, n, "stingray") > 0 or Instr(1, n, "music") > 0 then return 45
     return 10
 end function
 
@@ -52,20 +92,21 @@ function classifyCategory(name as string, cats as dynamic) as string
     if cats <> invalid and Type(cats) = "roArray" then
         for each c in cats
             cl = LCase(c)
-            if cl = "news" then return "Infos"
-            if cl = "sports" then return "Sport"
-            if cl = "music" then return "Musique"
-            if cl = "movies" or cl = "classic" then return "Cinema"
-            if cl = "kids" or cl = "animation" then return "Jeunesse"
+            if cl = "news" then return "News"
+            if cl = "sports" then return "Sports"
+            if cl = "music" then return "Music"
+            if cl = "movies" or cl = "classic" or cl = "series" then return "Movies"
+            if cl = "kids" or cl = "animation" then return "Kids"
             if cl = "documentary" or cl = "science" or cl = "education" then return "Docs"
         end for
     end if
-    if Instr(1, n, "news") > 0 or Instr(1, n, "rdi") > 0 or Instr(1, n, "lcn") > 0 or Instr(1, n, "cp24") > 0 or Instr(1, n, "weather") > 0 then return "Infos"
-    if Instr(1, n, "sport") > 0 or Instr(1, n, "tsn") > 0 or Instr(1, n, "fight") > 0 or Instr(1, n, "game+") > 0 then return "Sport"
-    if Instr(1, n, "stingray") > 0 or Instr(1, n, "music") > 0 or Instr(1, n, "qello") > 0 or Instr(1, n, "jazz") > 0 then return "Musique"
-    if Instr(1, n, "kid") > 0 or Instr(1, n, "tvo") > 0 then return "Jeunesse"
+    if Instr(1, n, "news") > 0 or Instr(1, n, "rdi") > 0 or Instr(1, n, "lcn") > 0 or Instr(1, n, "cp24") > 0 or Instr(1, n, "weather") > 0 then return "News"
+    if Instr(1, n, "sport") > 0 or Instr(1, n, "tsn") > 0 or Instr(1, n, "fight") > 0 or Instr(1, n, "game+") > 0 then return "Sports"
+    if Instr(1, n, "stingray") > 0 or Instr(1, n, "music") > 0 or Instr(1, n, "qello") > 0 or Instr(1, n, "jazz") > 0 then return "Music"
+    if Instr(1, n, "movie") > 0 or Instr(1, n, "cinema") > 0 or Instr(1, n, "film") > 0 then return "Movies"
+    if Instr(1, n, "kid") > 0 or Instr(1, n, "tvo") > 0 or Instr(1, n, "pbs kids") > 0 then return "Kids"
     if Instr(1, n, "nature") > 0 or Instr(1, n, "savoir") > 0 or Instr(1, n, "wild") > 0 then return "Docs"
-    return "Generaliste"
+    return "General"
 end function
 
 sub loadChannels()
@@ -97,6 +138,8 @@ sub loadChannels()
         blocklistUrls = cfg.blocklistUrls
     end if
     if country = "" and cfg.defaultCountry <> invalid then country = cfg.defaultCountry
+
+    m.top.weatherText = fetchWeather(country)
 
     blockedChannels = {}
     blockedDomains = []
@@ -180,14 +223,13 @@ sub loadChannels()
                         url: streamMap[chKey],
                         logo: logoUrl,
                         category: classifyCategory(ch.name, ch.categories),
-                        score: priorityScore(ch.name, ch.id)
+                        score: priorityScore(ch.name, ch.id, targetCountry)
                     })
                 end if
             end if
         end if
     end for
 
-    ' Simple selection sort by priorityScore descending (keep top 60 for Roku RAM)
     count = candidates.Count()
     for i = 0 to count - 2
         bestIdx = i

@@ -10,7 +10,7 @@
       id="border"
       width="324"
       height="194"
-      color="0xFFFFFF00" />
+      color="0xFFFFFF18" />
     <Rectangle
       id="cardBg"
       translation="[2, 2]"
@@ -20,12 +20,21 @@
     <Label
       id="numBadge"
       translation="[16, 12]"
-      width="60"
+      width="80"
       color="0x8E8E93FF"
       font="font:SmallestSystemFont" />
+    <Label
+      id="favBadge"
+      text="FAV"
+      translation="[218, 12]"
+      width="62"
+      horizAlign="right"
+      color="0xF4F4F5FF"
+      font="font:SmallestSystemFont"
+      visible="false" />
     <Rectangle
       id="liveDot"
-      translation="[290, 18]"
+      translation="[292, 19]"
       width="10"
       height="10"
       color="0x22C55EFF" />

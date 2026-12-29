@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <component name="MainScene" extends="Scene">
+  <script type="text/brightscript" uri="pkg:/source/i18n.brs" />
+  <script type="text/brightscript" uri="pkg:/source/storage.brs" />
   <script type="text/brightscript" uri="pkg:/components/MainScene.brs" />
   <children>
     <Rectangle
@@ -12,49 +14,65 @@
       id="wallpaper"
       width="1920"
       height="1080"
-      loadDisplayMode="scaleToFill"
-      uri="https://bwillou1.github.io/free-your-tv/app/wallpapers/06-osorezan-lake-usoriyama.jpg" />
+      loadDisplayMode="scaleToFill" />
 
     <Rectangle
       id="scrimTop"
       width="1920"
       height="340"
-      color="0x09090B88" />
+      color="0x09090B90" />
     <Rectangle
       id="scrimBottom"
-      translation="[0, 440]"
+      translation="[0, 400]"
       width="1920"
-      height="640"
-      color="0x09090BCC" />
+      height="680"
+      color="0x09090BD8" />
 
     <Label
       id="greeting"
       text="FREE-YOUR-TV"
-      translation="[88, 62]"
-      width="500"
+      translation="[88, 56]"
+      width="700"
       color="0xD4D4D8FF"
       font="font:SmallestSystemFont" />
 
     <Label
       id="clock"
       text="00:00"
-      translation="[88, 92]"
+      translation="[88, 86]"
       width="420"
       color="0xFFFFFFFF"
       font="font:LargeBoldSystemFont" />
 
     <Label
+      id="weather"
+      text=""
+      translation="[88, 152]"
+      width="500"
+      color="0xA1A1AAFF"
+      font="font:SmallSystemFont" />
+
+    <Label
       id="meta"
       text="CA  /  v1.0.1"
-      translation="[1440, 74]"
-      width="392"
+      translation="[1140, 68]"
+      width="692"
       horizAlign="right"
       color="0xD4D4D8FF"
       font="font:SmallSystemFont" />
 
     <Label
+      id="hint"
+      text="* Reglages  /  Replay: favori"
+      translation="[1140, 106]"
+      width="692"
+      horizAlign="right"
+      color="0x8E8E93FF"
+      font="font:SmallestSystemFont" />
+
+    <Label
       id="focusedTitle"
-      text="Chargement des chaines..."
+      text="free-your-tv"
       translation="[88, 420]"
       width="1400"
       color="0xFFFFFFFF"
@@ -62,7 +80,7 @@
 
     <Label
       id="focusedMeta"
-      text="Synchronisation de la blocklist et des flux publics"
+      text=""
       translation="[88, 492]"
       width="1400"
       color="0xA1A1AAFF"
@@ -70,7 +88,7 @@
 
     <RowList
       id="channelRows"
-      translation="[88, 560]"
+      translation="[88, 558]"
       itemComponentName="ChannelCard"
       numRows="2"
       itemSize="[1744, 246]"
@@ -82,6 +100,45 @@
       rowFocusAnimationStyle="floatingFocus"
       drawFocusFeedback="false"
       focusXOffset="[0]" />
+
+    <Group id="settingsOverlay" visible="false">
+      <Rectangle
+        width="1920"
+        height="1080"
+        color="0x09090BDD" />
+      <Rectangle
+        translation="[560, 220]"
+        width="800"
+        height="580"
+        color="0x111113FF" />
+      <Rectangle
+        translation="[560, 220]"
+        width="800"
+        height="2"
+        color="0xFFFFFF33" />
+      <Label
+        id="settingsTitle"
+        text="Settings"
+        translation="[620, 268]"
+        width="680"
+        color="0xFFFFFFFF"
+        font="font:LargeBoldSystemFont" />
+      <LabelList
+        id="settingsList"
+        translation="[620, 360]"
+        itemSize="[680, 74]"
+        numRows="5"
+        color="0xF4F4F5FF"
+        focusedColor="0x09090BFF"
+        focusRowColor="0xFFFFFFFF" />
+      <Label
+        id="settingsFooter"
+        text="OK: change  /  Back: close"
+        translation="[620, 730]"
+        width="680"
+        color="0x8E8E93FF"
+        font="font:SmallestSystemFont" />
+    </Group>
 
     <Video
       id="videoPlayer"
