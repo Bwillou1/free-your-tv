@@ -17,6 +17,12 @@
 
 ---
 
+> **In short: how does it work?**
+>
+> **free-your-tv** replaces your cluttered Smart TV home screen with a calm, ad-free TV interface. You open it on your TV or browser, pick your country, and watch free public channels that are already available online. There is no account, no subscription, no tracking, and no server behind the project: your TV talks directly to public community directories (`iptv-org`), skips broken or locked streams, and lets you use your phone as a private remote by scanning a QR code.
+
+---
+
 | Home Screen (OLED Obsidian) | 2-Hour TV Guide |
 | :---: | :---: |
 | ![free-your-tv home screen](site/images/home-oled.jpg) | ![free-your-tv 2-hour TV guide](site/images/guide-preview.jpg) |
