@@ -327,7 +327,7 @@ sub run()
         return
     end if
 
-    ' 6. Build logo map (first https logo per channel).
+    ' 6. Build logo map (first https logo per channel), then free logosData.
     logoMap = {}
     if logosData <> invalid and Type(logosData) = "roArray" then
         for each lg in logosData
@@ -344,8 +344,9 @@ sub run()
             end if
         end for
     end if
+    logosData = invalid
 
-    ' 7. Build stream map (first valid https stream per channel, respecting blocklist).
+    ' 7. Build stream map (first valid https stream per channel, respecting blocklist), then free streamsData.
     streamMap = {}
     for each st in streamsData
         if Type(st) = "roAssociativeArray" then
@@ -368,6 +369,7 @@ sub run()
             end if
         end if
     end for
+    streamsData = invalid
 
     ' 8. Build candidates for the target country (metadata + policy filtering first,
     '    no blocking network checks yet so we can sort by priority first).
@@ -430,6 +432,10 @@ sub run()
             end if
         end if
     end for
+
+    channelsData = invalid
+    logoMap = invalid
+    streamMap = invalid
 
     ' 9. Sort by score descending BEFORE live manifest verification so priority
     '    channels (Radio-Canada, RDI, LCN, TVA, CBC, CTV, etc.) appear first.

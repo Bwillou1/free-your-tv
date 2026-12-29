@@ -55,9 +55,9 @@ sub init()
     m.wallpaperTimer.repeat = true
     m.wallpaperTimer.observeField("fire", "onWallpaperRotateTick")
 
-    ' Automatic remote security/blocklist sync timer (default: 2 min = 120s).
+    ' Automatic remote security/blocklist sync timer (default: 3 min = 180s).
     m.securitySyncTimer = CreateObject("roSGNode", "Timer")
-    m.securitySyncTimer.duration = 120
+    m.securitySyncTimer.duration = 180
     m.securitySyncTimer.repeat = true
     m.securitySyncTimer.observeField("fire", "onSecuritySyncTick")
     m.securitySyncTimer.control = "start"
@@ -476,6 +476,11 @@ sub requestEpg(item as object)
     m.guideStrip.nextTitle = ""
     m.guideStrip.nextTime = ""
     m.guideStrip.callFunc("applyData")
+    ' Only fetch the large XMLTV file when the user actively focuses the guide strip
+    ' to avoid memory spikes on older Roku hardware (e.g. Roku Ultra 4640X) at launch.
+    if m.homeFocusZone <> "guide" then
+        return
+    end if
     if m.epgTask <> invalid then
         m.epgTask.control = "stop"
     end if
