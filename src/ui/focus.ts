@@ -21,9 +21,12 @@ export function scrollElementIntoView(
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isTizen =
+    typeof document !== 'undefined' &&
+    document.documentElement.classList.contains('platform-tizen');
   try {
     element.scrollIntoView({
-      behavior: reduceMotion ? 'auto' : 'smooth',
+      behavior: reduceMotion || isTizen ? 'auto' : 'smooth',
       inline: centered ? 'center' : 'nearest',
       block: 'nearest'
     });

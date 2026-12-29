@@ -1149,6 +1149,31 @@ html.platform-tizen .ag-dock-track {
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
 }
 
+.wallpaper-thumb-lite {
+  aspect-ratio: auto;
+  min-height: 44px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.wallpaper-thumb-lite .wallpaper-thumb-caption {
+  position: static;
+  padding: 0;
+  background: none;
+  opacity: 1;
+  font-size: 12px;
+}
+
+html.platform-tizen .settings-select:focus,
+html.platform-tizen .settings-action:focus,
+html.platform-tizen .settings-pill:focus,
+html.platform-tizen .wallpaper-thumb:focus {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
 .player-overlay[data-hardware-enhancement='true'] .player-video {
   filter: contrast(1.04) saturate(1.05) brightness(1.01);
 }

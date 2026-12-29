@@ -184,18 +184,21 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
             <span class="settings-section-title">${t('settings.wallpaperSection')}</span>
             <div class="wallpaper-grid" role="listbox" aria-label="${t('settings.wallpaperChoice')}">
               ${WALLPAPERS.map(
-                (wallpaper, index) => `
+                (wallpaper, index) => {
+                  const isTizen = document.documentElement.classList.contains('platform-tizen');
+                  return `
                   <button
                     type="button"
-                    class="wallpaper-thumb ${index === preferences.wallpaperIndex ? 'active' : ''}"
+                    class="wallpaper-thumb ${isTizen ? 'wallpaper-thumb-lite' : ''} ${index === preferences.wallpaperIndex ? 'active' : ''}"
                     data-wallpaper-index="${index}"
                     role="option"
                     aria-selected="${index === preferences.wallpaperIndex}"
                     title="${escapeHtml(wallpaper.caption)}"
                   >
-                    <img src="${escapeHtml(wallpaper.url)}" alt="${escapeHtml(wallpaper.caption)}" loading="lazy" />
+                    ${isTizen ? '' : `<img src="${escapeHtml(wallpaper.url)}" alt="${escapeHtml(wallpaper.caption)}" loading="lazy" decoding="async" />`}
                     <span class="wallpaper-thumb-caption">${escapeHtml(wallpaper.caption)}</span>
-                  </button>`
+                  </button>`;
+                }
               ).join('')}
             </div>
             <div class="settings-row">
@@ -508,9 +511,19 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
 
   const onNavigationKey = (event: KeyboardEvent): void => {
     if (destroyed) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      props.onClose();
+      return;
+    }
     const active = document.activeElement as HTMLElement | null;
-    if (active && (active.tagName === 'SELECT' || active.tagName === 'INPUT')) return;
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    const isTextInput =
+      active &&
+      active.tagName === 'INPUT' &&
+      ['text', 'url', 'search', 'email', 'password'].includes((active as HTMLInputElement).type);
+    if (isTextInput && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return;
     const focusable = Array.from(
       overlay.querySelectorAll<HTMLElement>('button, select, input, [tabindex="0"]')
     ).filter((element) => {
