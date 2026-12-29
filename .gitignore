@@ -159,3 +159,6 @@ vite.config.ts.timestamp-*
 # Python bytecode cache
 __pycache__/
 *.py[cod]
+
+# Tizen build output
+dist-tizen/

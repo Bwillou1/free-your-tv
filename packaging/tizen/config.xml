@@ -4,13 +4,33 @@
         id="https://bwillou1.github.io/free-your-tv"
         version="1.0.1"
         viewmodes="maximized">
-  <tizen:application id="FreeyourTV.app" package="FreeyourTV" required_version="2.3" />
+  <tizen:application id="FreeyourTV.app" package="FreeyourTV" required_version="4.0" />
   <content src="index.html" />
   <feature name="http://tizen.org/feature/screen.size.normal.1080.1920" />
   <icon src="icon.png" />
-  <name>free-your-tv</name>
+  <name>FreeYourTV</name>
+  <description>Reclaim your living room. A clean, ad-free TV experience, ready to watch: no subscriptions, no clutter, no tracking.</description>
+  <author href="https://github.com/Bwillou1/free-your-tv">William Guindon</author>
+  <license href="https://opensource.org/licenses/MIT">MIT</license>
+
+  <!-- Remote control, network, and application lifecycle privileges -->
+  <tizen:privilege name="http://tizen.org/privilege/internet" />
+  <tizen:privilege name="http://tizen.org/privilege/network.public" />
+  <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice" />
+  <tizen:privilege name="http://tizen.org/privilege/application.launch" />
+
+  <!-- Network access for dynamic client-side iptv-org metadata and user-selected HLS streams -->
   <access origin="*" subdomains="true" />
-  <tizen:allow-navigation>https://bwillou1.github.io/*</tizen:allow-navigation>
+  <tizen:allow-navigation>*</tizen:allow-navigation>
+
   <tizen:profile name="tv-samsung" />
-  <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable" encryption="disable" install-location="auto" hwkey-event="enable" />
+  <tizen:metadata key="http://samsung.com/tv/metadata/prelaunch.support" value="true" />
+  <tizen:setting
+    screen-orientation="landscape"
+    context-menu="disable"
+    background-support="disable"
+    encryption="disable"
+    install-location="auto"
+    hwkey-event="enable"
+    pointing-device-support="disable" />
 </widget>

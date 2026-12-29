@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>free-your-tv</title>
+    <title>FreeYourTV</title>
     <style>
       html, body {
         margin: 0;
@@ -12,28 +12,119 @@
         height: 100%;
         background: #09090b;
         color: #f4f4f5;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         display: flex;
         align-items: center;
         justify-content: center;
+        overflow: hidden;
+      }
+      .shell {
+        text-align: center;
+        padding: 48px;
+        max-width: 720px;
+      }
+      .brand {
+        font-size: 40px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        margin: 0 0 16px;
       }
       .status {
-        font-size: 18px;
-        letter-spacing: 0.02em;
-        color: #8e8e93;
+        font-size: 22px;
+        color: #a1a1aa;
+        margin: 0 0 28px;
+        line-height: 1.4;
+      }
+      .btn {
+        display: none;
+        padding: 16px 36px;
+        border-radius: 999px;
+        border: 2px solid #f4f4f5;
+        background: #f4f4f5;
+        color: #09090b;
+        font-size: 22px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .btn.visible {
+        display: inline-block;
       }
     </style>
   </head>
   <body>
-    <div class="status" id="status">Loading free-your-tv...</div>
+    <main class="shell">
+      <h1 class="brand">FreeYourTV</h1>
+      <p class="status" id="status">Starting FreeYourTV...</p>
+      <button class="btn" id="retryBtn" type="button">Retry</button>
+    </main>
+
+    <script src="./js/tizen-platform.js"></script>
+    <script src="./js/tizen-keys.js"></script>
     <script>
       (function () {
-        var target = 'https://bwillou1.github.io/free-your-tv/app/?platform=tizen';
-        try {
-          window.location.replace(target);
-        } catch (err) {
-          document.getElementById('status').textContent = 'Unable to open ' + target;
+        var COPY = {
+          en: {
+            starting: 'Starting FreeYourTV...',
+            offline: 'No network connection detected. Check your TV Wi-Fi or Ethernet and try again.',
+            missingBundle: 'Local app bundle not found. Run scripts/tizen/package-wgt.py to build the self-contained .wgt package.',
+            retry: 'Retry'
+          },
+          fr: {
+            starting: 'Demarrage de FreeYourTV...',
+            offline: 'Aucune connexion reseau detectee. Verifiez le Wi-Fi ou Ethernet de votre TV puis reessayez.',
+            missingBundle: 'Paquet local introuvable. Executez scripts/tizen/package-wgt.py pour compiler le fichier .wgt autonome.',
+            retry: 'Reessayer'
+          },
+          es: {
+            starting: 'Iniciando FreeYourTV...',
+            offline: 'No se detecto conexion de red. Verifica el Wi-Fi o Ethernet de tu TV e intentalo de nuevo.',
+            missingBundle: 'Paquete local no encontrado. Ejecuta scripts/tizen/package-wgt.py para crear el archivo .wgt autonomo.',
+            retry: 'Reintentar'
+          },
+          de: {
+            starting: 'FreeYourTV wird gestartet...',
+            offline: 'Keine Netzwerkverbindung erkannt. Prufe WLAN oder Ethernet deines TVs und versuche es erneut.',
+            missingBundle: 'Lokales App-Paket nicht gefunden. Fuhre scripts/tizen/package-wgt.py aus, um das .wgt-Paket zu erstellen.',
+            retry: 'Erneut versuchen'
+          }
+        };
+
+        var lang = window.FreeYourTVTizen ? window.FreeYourTVTizen.detectLocale() : 'en';
+        var strings = COPY[lang] || COPY.en;
+        var statusEl = document.getElementById('status');
+        var retryBtn = document.getElementById('retryBtn');
+        statusEl.textContent = strings.starting;
+        retryBtn.textContent = strings.retry;
+
+        function showError(message) {
+          statusEl.textContent = message;
+          retryBtn.className = 'btn visible';
+          retryBtn.focus();
         }
+
+        function boot() {
+          retryBtn.className = 'btn';
+          statusEl.textContent = strings.starting;
+
+          var launch = function () {
+            window.location.replace('./app/index.html?platform=tizen');
+          };
+
+          if (window.FreeYourTVTizen) {
+            window.FreeYourTVTizen.isNetworkConnected(function (connected) {
+              if (!connected) {
+                showError(strings.offline);
+                return;
+              }
+              launch();
+            });
+          } else {
+            launch();
+          }
+        }
+
+        retryBtn.addEventListener('click', boot);
+        boot();
       })();
     </script>
   </body>
