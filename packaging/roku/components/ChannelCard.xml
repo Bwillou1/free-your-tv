@@ -6,31 +6,25 @@
   </interface>
   <script type="text/brightscript" uri="pkg:/components/ChannelCard.brs" />
   <children>
-    <Rectangle
-      id="border"
+    <Poster
+      id="bgImg"
       width="308"
       height="173"
-      color="0xFFFFFF14" />
-    <Rectangle
-      id="cardBg"
-      translation="[2, 2]"
-      width="304"
-      height="169"
-      color="0x111113FF" />
+      uri="pkg:/images/card_bg.png" />
     <Label
       id="favBadge"
       text="FAV"
-      translation="[232, 10]"
-      width="60"
+      translation="[230, 11]"
+      width="62"
       horizAlign="right"
       color="0x22C55EFF"
       font="font:SmallestSystemFont"
       visible="false" />
     <Poster
       id="logo"
-      translation="[34, 24]"
+      translation="[34, 26]"
       width="240"
-      height="94"
+      height="92"
       loadDisplayMode="scaleToFit" />
     <Label
       id="fallbackTitle"
@@ -47,7 +41,7 @@
       translation="[16, 130]"
       width="276"
       horizAlign="center"
-      color="0x8E8E93FF"
+      color="0xA1A1AAFF"
       font="font:SmallestSystemFont" />
   </children>
 </component>

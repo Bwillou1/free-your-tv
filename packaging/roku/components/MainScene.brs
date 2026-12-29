@@ -6,20 +6,22 @@ sub init()
     m.locales = ["fr", "en", "es", "de"]
 
     m.wallpaper = m.top.findNode("wallpaper")
+    m.wallpaperCaption = m.top.findNode("wallpaperCaption")
     m.homeView = m.top.findNode("homeView")
     m.guideView = m.top.findNode("guideView")
     m.settingsOverlay = m.top.findNode("settingsOverlay")
     m.videoPlayer = m.top.findNode("videoPlayer")
 
     m.clockLabel = m.top.findNode("clock")
+    m.dateLabel = m.top.findNode("dateLabel")
     m.greetingLabel = m.top.findNode("greeting")
     m.weatherLabel = m.top.findNode("weather")
-    m.settingsBtnBorder = m.top.findNode("settingsBtnBorder")
-    m.settingsBtnBg = m.top.findNode("settingsBtnBg")
-    m.settingsBtnLabel = m.top.findNode("settingsBtnLabel")
-    m.focusedTitle = m.top.findNode("focusedTitle")
-    m.focusedMeta = m.top.findNode("focusedMeta")
+    m.settingsGear = m.top.findNode("settingsGear")
+    m.guideStripNowTag = m.top.findNode("guideStripNowTag")
+    m.guideStripNow = m.top.findNode("guideStripNow")
+    m.guidePillImg = m.top.findNode("guidePillImg")
     m.guidePillLabel = m.top.findNode("guidePillLabel")
+    m.focusedTitle = m.top.findNode("focusedTitle")
     m.homeDock = m.top.findNode("homeDock")
 
     m.guideTitle = m.top.findNode("guideTitle")
@@ -34,7 +36,8 @@ sub init()
     m.homeItems = []
     m.guideRowsData = []
     m.focusedChannel = invalid
-    m.topBtnFocused = false
+    ' Focus zones on home: "dock" | "guide" | "settings"
+    m.homeFocusZone = "dock"
     m.returnToGuide = false
 
     applyWallpaper()
@@ -53,22 +56,28 @@ sub init()
     m.guideRows.observeField("rowItemSelected", "onGuideSelected")
     m.settingsList.observeField("itemSelected", "onSettingSelected")
     m.videoPlayer.observeField("state", "onVideoStateChanged")
-    m.homeDock.setFocus(true)
+    setHomeFocusZone("dock")
 
     startFetch()
 end sub
 
-sub setTopButtonFocus(active as boolean)
-    m.topBtnFocused = active
-    if active then
-        m.settingsBtnBorder.color = "0xFFFFFFFF"
-        m.settingsBtnBg.color = "0xFFFFFFFF"
-        m.settingsBtnLabel.color = "0x09090BFF"
+sub setHomeFocusZone(zone as string)
+    m.homeFocusZone = zone
+    if zone = "settings" then
+        m.settingsGear.uri = "pkg:/images/gear_focus.png"
+        m.guidePillImg.uri = "pkg:/images/pill_btn.png"
+        m.guidePillLabel.color = "0xF4F4F5FF"
+        m.top.setFocus(true)
+    else if zone = "guide" then
+        m.settingsGear.uri = "pkg:/images/gear_btn.png"
+        m.guidePillImg.uri = "pkg:/images/pill_btn_focus.png"
+        m.guidePillLabel.color = "0x09090BFF"
         m.top.setFocus(true)
     else
-        m.settingsBtnBorder.color = "0xFFFFFF30"
-        m.settingsBtnBg.color = "0x09090BA8"
-        m.settingsBtnLabel.color = "0xF4F4F5FF"
+        m.settingsGear.uri = "pkg:/images/gear_btn.png"
+        m.guidePillImg.uri = "pkg:/images/pill_btn.png"
+        m.guidePillLabel.color = "0xF4F4F5FF"
+        m.homeDock.setFocus(true)
     end if
 end sub
 
@@ -77,13 +86,14 @@ sub applyWallpaper()
     if idx < 0 or idx >= m.wallpapers.Count() then idx = 0
     m.prefs.wallpaperIdx = idx
     m.wallpaper.uri = m.wallpapers[idx].url
+    m.wallpaperCaption.text = m.wallpapers[idx].name
 end sub
 
 sub applyStaticLabels()
     m.tr = getTranslations(m.prefs.locale)
-    m.settingsBtnLabel.text = m.tr.settingsTitle
     m.settingsTitle.text = m.tr.settingsTitle
     m.settingsFooter.text = "OK: change  /  " + m.tr.settingsClose
+    m.guideStripNowTag.text = m.tr.live
     if m.prefs.locale = "fr" then
         m.guidePillLabel.text = "Ouvrir le guide"
         m.guideTitle.text = "Guide TV (" + UCase(m.prefs.region) + ")"
@@ -105,7 +115,7 @@ end sub
 
 sub startFetch()
     m.focusedTitle.text = m.tr.loading
-    m.focusedMeta.text = m.tr.syncing
+    m.guideStripNow.text = m.tr.syncing
     m.fetchTask = CreateObject("roSGNode", "FetchTask")
     m.fetchTask.country = m.prefs.region
     m.fetchTask.observeField("channels", "onChannelsLoaded")
@@ -116,7 +126,7 @@ end sub
 sub onWeatherLoaded()
     w = m.fetchTask.weatherText
     if w <> invalid and w <> "" then
-        m.weatherLabel.text = UCase(m.prefs.region) + "  /  " + w
+        m.weatherLabel.text = w
     else
         m.weatherLabel.text = UCase(m.prefs.region)
     end if
@@ -132,6 +142,7 @@ sub updateClock()
     ms = Str(mi).Trim()
     if Len(ms) < 2 then ms = "0" + ms
     m.clockLabel.text = hs + ":" + ms
+    m.dateLabel.text = UCase(dt.GetWeekday().Left(3)) + ". " + Str(dt.GetDayOfMonth()).Trim() + " " + UCase(dt.AsDateString("short-month-no-weekday").Left(3)) + "."
     if h < 12 then
         m.greetingLabel.text = m.tr.morning
     else if h < 18 then
@@ -152,7 +163,7 @@ sub onChannelsLoaded()
         m.homeDock.content = invalid
         m.guideRows.content = invalid
         m.focusedTitle.text = "free-your-tv"
-        m.focusedMeta.text = err
+        m.guideStripNow.text = err
         return
     end if
 
@@ -197,7 +208,6 @@ sub rebuildViews()
         idx = idx + 1
     end for
 
-    ' Home single floating dock (favorites first, then featured)
     m.homeItems = []
     seen = {}
     for each item in rowFavs
@@ -215,7 +225,6 @@ sub rebuildViews()
     addRowNode(homeRoot, "", m.homeItems)
     m.homeDock.content = homeRoot
 
-    ' Full-screen Guide rows
     m.guideRowsData = []
     guideRoot = CreateObject("roSGNode", "ContentNode")
     if rowFavs.Count() > 0 then addGuideRow(guideRoot, m.tr.rowFavorites, rowFavs)
@@ -232,7 +241,7 @@ sub rebuildViews()
     if m.homeItems.Count() > 0 then
         m.focusedChannel = m.homeItems[0]
         m.focusedTitle.text = m.homeItems[0].title
-        m.focusedMeta.text = m.tr.live + "  /  " + m.homeItems[0].category + "  /  *: " + m.tr.rowFavorites
+        m.guideStripNow.text = m.homeItems[0].title + "  /  " + m.homeItems[0].category + "  /  " + Str(m.allChannels.Count()).Trim() + " " + m.tr.channelsUnit
     end if
 end sub
 
@@ -269,7 +278,7 @@ sub onHomeFocused()
     ch = m.homeItems[c]
     m.focusedChannel = ch
     m.focusedTitle.text = ch.title
-    m.focusedMeta.text = m.tr.live + "  /  " + ch.category + "  /  *: " + m.tr.rowFavorites
+    m.guideStripNow.text = ch.title + "  /  " + ch.category + "  /  *: " + m.tr.rowFavorites
 end sub
 
 sub onHomeSelected()
@@ -325,9 +334,9 @@ sub onVideoStateChanged()
         m.videoPlayer.control = "stop"
         m.videoPlayer.visible = false
         if Instr(1, errMsg, "403") > 0 or Instr(1, errMsg, "401") > 0 or Instr(1, errMsg, "451") > 0 or Instr(1, errMsg, "drm") > 0 or Instr(1, errMsg, "forbidden") > 0 or Instr(1, errMsg, "denied") > 0 then
-            m.focusedMeta.text = m.tr.drmStopped
+            m.guideStripNow.text = m.tr.drmStopped
         else
-            m.focusedMeta.text = m.tr.streamError
+            m.guideStripNow.text = m.tr.streamError
         end if
         restorePreviousView()
     end if
@@ -339,13 +348,11 @@ sub restorePreviousView()
     else
         m.guideView.visible = false
         m.homeView.visible = true
-        setTopButtonFocus(false)
-        m.homeDock.setFocus(true)
+        setHomeFocusZone("dock")
     end if
 end sub
 
 sub openGuide()
-    setTopButtonFocus(false)
     m.homeView.visible = false
     m.guideView.visible = true
     m.guideRows.setFocus(true)
@@ -354,7 +361,7 @@ end sub
 sub closeGuide()
     m.guideView.visible = false
     m.homeView.visible = true
-    m.homeDock.setFocus(true)
+    setHomeFocusZone("dock")
 end sub
 
 sub openSettings()
@@ -365,11 +372,7 @@ end sub
 
 sub closeSettings()
     m.settingsOverlay.visible = false
-    if m.guideView.visible then
-        m.guideRows.setFocus(true)
-    else
-        setTopButtonFocus(true)
-    end if
+    setHomeFocusZone("settings")
 end sub
 
 sub renderSettingsList()
@@ -447,7 +450,7 @@ function onKeyEvent(key as string, press as boolean) as boolean
 
     if m.videoPlayer.visible or m.settingsOverlay.visible then return false
 
-    ' Star (*) button toggles Favorite on the focused channel (native Roku convention)
+    ' Star (*) button toggles Favorite on the focused channel
     if key = "options" and m.focusedChannel <> invalid then
         m.prefs.favorites = toggleFavoriteId(m.prefs.favorites, m.focusedChannel.id)
         savePrefs(m.prefs)
@@ -455,28 +458,38 @@ function onKeyEvent(key as string, press as boolean) as boolean
         if m.guideView.visible then
             m.guideRows.setFocus(true)
         else
-            m.homeDock.setFocus(true)
+            setHomeFocusZone("dock")
         end if
         return true
     end if
 
-    ' Home navigation: Up -> Settings button, Down -> full-screen TV Guide
+    ' 3-stop guaranteed home navigation: dock <-> guide strip <-> settings gear
     if m.homeView.visible then
-        if m.topBtnFocused then
+        if m.homeFocusZone = "dock" then
+            if key = "up" then
+                setHomeFocusZone("guide")
+                return true
+            else if key = "down" then
+                openGuide()
+                return true
+            end if
+        else if m.homeFocusZone = "guide" then
+            if key = "OK" then
+                openGuide()
+                return true
+            else if key = "up" then
+                setHomeFocusZone("settings")
+                return true
+            else if key = "down" then
+                setHomeFocusZone("dock")
+                return true
+            end if
+        else if m.homeFocusZone = "settings" then
             if key = "OK" then
                 openSettings()
                 return true
             else if key = "down" then
-                setTopButtonFocus(false)
-                m.homeDock.setFocus(true)
-                return true
-            end if
-        else
-            if key = "up" then
-                setTopButtonFocus(true)
-                return true
-            else if key = "down" then
-                openGuide()
+                setHomeFocusZone("guide")
                 return true
             end if
         end if

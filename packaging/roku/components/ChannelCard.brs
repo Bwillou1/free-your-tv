@@ -1,6 +1,5 @@
 sub init()
-    m.border = m.top.findNode("border")
-    m.cardBg = m.top.findNode("cardBg")
+    m.bgImg = m.top.findNode("bgImg")
     m.favBadge = m.top.findNode("favBadge")
     m.logo = m.top.findNode("logo")
     m.fallbackTitle = m.top.findNode("fallbackTitle")
@@ -38,14 +37,11 @@ sub onLogoStatus()
 end sub
 
 sub onFocusChanged()
-    fp = m.top.focusPercent
-    if fp > 0.4 then
-        m.border.color = "0xFFFFFFFF"
-        m.cardBg.color = "0x18181BFF"
-        m.title.color = "0xF4F4F5FF"
+    if m.top.focusPercent > 0.4 then
+        m.bgImg.uri = "pkg:/images/card_focus.png"
+        m.title.color = "0xFFFFFFFF"
     else
-        m.border.color = "0xFFFFFF14"
-        m.cardBg.color = "0x111113FF"
-        m.title.color = "0x8E8E93FF"
+        m.bgImg.uri = "pkg:/images/card_bg.png"
+        m.title.color = "0xA1A1AAFF"
     end if
 end sub

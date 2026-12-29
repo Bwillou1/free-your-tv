@@ -16,109 +16,152 @@
       height="1080"
       loadDisplayMode="scaleToFill" />
 
-    <Rectangle
-      id="softWash"
+    <Poster
+      id="scrimTop"
       width="1920"
-      height="1080"
-      color="0x09090B44" />
+      height="220"
+      loadDisplayMode="scaleToFill"
+      uri="pkg:/images/scrim_top.png" />
+
+    <Poster
+      id="scrimBottom"
+      translation="[0, 560]"
+      width="1920"
+      height="520"
+      loadDisplayMode="scaleToFill"
+      uri="pkg:/images/scrim_bottom.png" />
 
     <Group id="homeView">
       <Label
         id="greeting"
-        text="FREE-YOUR-TV"
-        translation="[88, 56]"
-        width="700"
+        text="BONSOIR"
+        translation="[88, 52]"
+        width="420"
         color="0xE4E4E7FF"
         font="font:SmallestSystemFont" />
 
       <Label
         id="clock"
-        text="00:00"
-        translation="[88, 86]"
-        width="320"
+        text="20:19"
+        translation="[88, 78]"
+        width="200"
         color="0xFFFFFFFF"
         font="font:LargeBoldSystemFont" />
+
+      <Rectangle
+        translation="[282, 92]"
+        width="2"
+        height="40"
+        color="0xFFFFFF60" />
+
+      <Label
+        id="dateLabel"
+        text="LUN. 28 DEC."
+        translation="[302, 100]"
+        width="210"
+        color="0xF4F4F5FF"
+        font="font:SmallestSystemFont" />
+
+      <Rectangle
+        id="weatherDivider"
+        translation="[502, 92]"
+        width="2"
+        height="40"
+        color="0xFFFFFF60" />
 
       <Label
         id="weather"
         text=""
-        translation="[310, 108]"
-        width="400"
-        color="0xE4E4E7FF"
+        translation="[520, 100]"
+        width="160"
+        color="0xF4F4F5FF"
+        font="font:SmallestSystemFont" />
+
+      <Label
+        id="wallpaperCaption"
+        text=""
+        translation="[1300, 96]"
+        width="456"
+        horizAlign="right"
+        color="0xF4F4F5E8"
+        font="font:SmallestSystemFont" />
+
+      <Poster
+        id="settingsGear"
+        translation="[1772, 76]"
+        width="60"
+        height="60"
+        uri="pkg:/images/gear_btn.png" />
+
+      <!-- Rounded frosted GUIDE TV strip matching web UI -->
+      <Poster
+        id="guideStripBg"
+        translation="[132, 636]"
+        width="1656"
+        height="74"
+        uri="pkg:/images/guide_strip.png" />
+
+      <Label
+        id="guideStripLabel"
+        text="GUIDE TV"
+        translation="[166, 658]"
+        width="140"
+        color="0xD4D4D8FF"
+        font="font:SmallestSystemFont" />
+
+      <Label
+        id="guideStripNowTag"
+        text="EN DIRECT"
+        translation="[318, 646]"
+        width="300"
+        color="0xA1A1AAFF"
+        font="font:SmallestSystemFont" />
+
+      <Label
+        id="guideStripNow"
+        text=""
+        translation="[318, 668]"
+        width="1160"
+        color="0xF4F4F5FF"
         font="font:SmallSystemFont" />
 
-      <Rectangle
-        id="settingsBtnBorder"
-        translation="[1632, 62]"
-        width="204"
-        height="64"
-        color="0xFFFFFF30" />
-      <Rectangle
-        id="settingsBtnBg"
-        translation="[1634, 64]"
-        width="200"
-        height="60"
-        color="0x09090BA8" />
+      <Poster
+        id="guidePillImg"
+        translation="[1532, 650]"
+        width="232"
+        height="46"
+        uri="pkg:/images/pill_btn.png" />
+
       <Label
-        id="settingsBtnLabel"
-        text="Settings"
-        translation="[1634, 64]"
-        width="200"
-        height="60"
+        id="guidePillLabel"
+        text="Ouvrir le guide"
+        translation="[1532, 650]"
+        width="232"
+        height="46"
         horizAlign="center"
         vertAlign="center"
         color="0xF4F4F5FF"
-        font="font:SmallSystemFont" />
+        font="font:SmallestSystemFont" />
 
       <Label
         id="focusedTitle"
         text="free-your-tv"
-        translation="[140, 714]"
-        width="1200"
-        color="0xF4F4F5FF"
+        translation="[138, 734]"
+        width="1400"
+        color="0xFFFFFFFF"
         font="font:LargeBoldSystemFont" />
 
-      <Label
-        id="focusedMeta"
-        text=""
-        translation="[140, 774]"
-        width="1100"
-        color="0x8E8E93FF"
-        font="font:SmallSystemFont" />
-
-      <Rectangle
-        id="guidePillBg"
-        translation="[1522, 728]"
-        width="264"
-        height="56"
-        color="0x09090BB8" />
-      <Label
-        id="guidePillLabel"
-        text="Open guide"
-        translation="[1522, 728]"
-        width="264"
-        height="56"
-        horizAlign="center"
-        vertAlign="center"
-        color="0xF4F4F5FF"
-        font="font:SmallSystemFont" />
-
-      <Rectangle
-        id="dockBorder"
-        translation="[133, 815]"
-        width="1654"
-        height="215"
-        color="0xFFFFFF18" />
-      <Rectangle
-        id="dockBand"
-        translation="[134, 816]"
-        width="1652"
-        height="213"
-        color="0x09090BB8" />
+      <!-- Rounded frosted dock container matching web UI (86% width, 5x 16:9 tiles) -->
+      <Poster
+        id="dockGlassBg"
+        translation="[132, 816]"
+        width="1656"
+        height="212"
+        uri="pkg:/images/dock_glass.png" />
 
       <RowList
         id="homeDock"
-        translation="[150, 836]"
+        translation="[150, 835]"
         itemComponentName="ChannelCard"
         numRows="1"
         itemSize="[1620, 177]"
@@ -134,7 +177,7 @@
       <Rectangle
         width="1920"
         height="1080"
-        color="0x09090BF2" />
+        color="0x09090BF5" />
 
       <Label
         id="guideTitle"
@@ -146,7 +189,7 @@
 
       <Label
         id="guideHint"
-        text="OK: play  /  *: favorite  /  Back: home"
+        text="OK: lire  /  *: favori  /  Back: accueil"
         translation="[1080, 74]"
         width="752"
         horizAlign="right"
@@ -156,8 +199,8 @@
       <Rectangle
         translation="[0, 138]"
         width="1920"
-        height="2"
-        color="0xFFFFFF18" />
+        height="1"
+        color="0xFFFFFF20" />
 
       <RowList
         id="guideRows"
@@ -165,7 +208,7 @@
         itemComponentName="ChannelCard"
         numRows="3"
         itemSize="[1744, 246]"
-        rowItemSize="[[318, 182]]"
+        rowItemSize="[[308, 173]]"
         rowItemSpacing="[[22, 0]]"
         rowLabelOffset="[[0, 10]]"
         showRowLabel="[true]"
