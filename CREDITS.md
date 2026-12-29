@@ -110,10 +110,9 @@ Live public channel, stream, logo, feed, category, locale, guide-source, and blo
 
 ## Public playlist directories
 
-In addition to the JSON API above, `src/core/publicPlaylists.ts` fetches public regional and FAST playlist feeds dynamically client-side (zero static playlists or stream URLs are stored in this repository):
+In addition to the JSON API above, `src/core/publicPlaylists.ts` fetches public regional playlists dynamically client-side (zero static playlists or stream URLs are stored in this repository):
 
 - [`iptv-org/iptv`](https://github.com/iptv-org/iptv): public country playlists (for example `ca.m3u`, `fr.m3u`, `us.m3u`, `uk.m3u`, `de.m3u`, `es.m3u`, `be.m3u`, `ch.m3u`, `at.m3u`, `mx.m3u`) read dynamically in the browser to discover public channels that lack a `tvg-id` mapping.
-- [`BuddyChewChew/app-m3u-generator`](https://github.com/BuddyChewChew/app-m3u-generator): public generated FAST directory lists (such as Canadian Pluto TV and Samsung TV Plus feeds) fetched dynamically client-side where CORS allows.
 
 Each stream remains subject to its original broadcaster or provider terms and is filtered against the active blocklist before playback.
 

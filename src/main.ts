@@ -27,7 +27,7 @@ import {
   savePreferences,
   type TvPreferencesPatch
 } from './core/preferences';
-import { saveFavorites, saveLocale, saveRegion } from './core/storage';
+import { clearAllLocalData, saveFavorites, saveLocale, saveRegion } from './core/storage';
 import { attachDpad } from './core/dpad';
 import { attachNumericZap } from './core/numericZap';
 import { startReminderWatcher } from './core/reminders';
@@ -632,6 +632,11 @@ function openSettings(): void {
     getPseudonym: () => tvPseudonym,
     getShieldStatus: getStreamGuardStatus,
     onPreferencesChange: changePreferences,
+    onDetectRegion: async () => applySmartRegion(),
+    onClearLocalData: async () => {
+      await clearAllLocalData();
+      window.location.reload();
+    },
     onSynchronizeShield: () => {
       void synchronizeBlocklist();
       settingsHandle?.refresh();
@@ -872,11 +877,13 @@ function toggleMute(): void {
   video.muted = !video.muted;
 }
 
-async function applySmartRegion(): Promise<void> {
+async function applySmartRegion(): Promise<{ ok: boolean; region?: string; vpnDetected?: boolean }> {
   const requestedRegion = preferences.region;
   const requestedLocale = preferences.locale;
   const detected = await detectSmartRegion(requestedRegion, requestedLocale);
-  if (preferences.region !== requestedRegion || preferences.locale !== requestedLocale) return;
+  if (preferences.region !== requestedRegion || preferences.locale !== requestedLocale) {
+    return { ok: false };
+  }
   smartRegion = detected;
   if (detected.source !== 'ip' || !detected.location) {
     regionHint = undefined;
@@ -887,7 +894,7 @@ async function applySmartRegion(): Promise<void> {
     } else {
       render();
     }
-    return;
+    return { ok: false, vpnDetected: detected.vpnDetected };
   }
   regionHint = {
     country: detected.location.country,
@@ -898,6 +905,7 @@ async function applySmartRegion(): Promise<void> {
   // A coherent travel result can change the catalog country without changing
   // the user's saved language or explicit region preference.
   await loadRegionContent(detected.region);
+  return { ok: true, region: detected.region };
 }
 
 async function loadRegionContent(regionCode: string, restoreSavedState = false): Promise<void> {
@@ -1033,4 +1041,5 @@ startReminderWatcher((reminder) => {
 });
 
 void refreshWeather(activeRegion);
-void applySmartRegion();
+// ipwho.is is strictly opt-in: region detection is only triggered when the
+// user explicitly clicks the button in Settings.

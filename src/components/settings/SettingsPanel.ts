@@ -14,6 +14,12 @@ import type { RemoteCommand } from '../../sync/protocol';
 import { buildPairingUrl } from '../../sync/protocol';
 import type { TvPairingController } from '../../sync/TvPairingController';
 import {
+  addCustomStream,
+  clearCustomStreams,
+  loadCustomStreams,
+  removeCustomStream
+} from '../../core/customStreams';
+import {
   subscribeToStreamGuard,
   type StreamGuardStatus
 } from '../../streams/streamGuard';
@@ -34,6 +40,8 @@ export interface SettingsPanelProps {
   getPseudonym: () => string;
   getShieldStatus: () => StreamGuardStatus;
   onPreferencesChange: (patch: TvPreferencesPatch) => void;
+  onDetectRegion: () => Promise<{ ok: boolean; region?: string; vpnDetected?: boolean }>;
+  onClearLocalData: () => Promise<void>;
   onSynchronizeShield: () => void;
   onOpenScreensaver: () => void;
   onStopPairing: () => void;
@@ -66,6 +74,11 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
   let repoQrDataUrl = '';
   let shieldStatus = props.getShieldStatus();
   let destroyed = false;
+  let regionDetectBusy = false;
+  let regionDetectNotice = '';
+  let clearDataArmed = false;
+  let clearDataBusy = false;
+  let customStreamNotice = '';
 
   let pairingQrError = false;
 
@@ -129,6 +142,13 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
               ).join('')}
             </select>
           </div>
+          <div class="settings-subsection">
+            <button type="button" class="settings-action settings-action-quiet" data-role="detect-region" ${regionDetectBusy ? 'disabled' : ''}>
+              ${regionDetectBusy ? t('settings.detectRegionBusy') : t('settings.detectRegion')}
+            </button>
+            <p class="settings-credits-text">${t('settings.detectRegionHint')}</p>
+            ${regionDetectNotice ? `<p class="settings-credits-text" data-role="detect-region-notice">${escapeHtml(regionDetectNotice)}</p>` : ''}
+          </div>
           <div class="settings-row">
             <label for="settings-text-scale">${t('settings.textSize')}</label>
             <select id="settings-text-scale" class="settings-select" data-role="text-scale">
@@ -185,6 +205,49 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
             </div>
             <button type="button" class="settings-action settings-action-quiet" data-role="screensaver">${t('settings.screensaver')}</button>
           </div>
+        </div>
+
+        <div class="settings-section">
+          <span class="settings-section-title">${t('settings.customStreamsSection')}</span>
+          <p class="settings-credits-text">${t('settings.customStreamsNotice')}</p>
+          <div class="settings-custom-form">
+            <input type="text" class="settings-select" data-role="custom-stream-name" placeholder="${escapeHtml(t('settings.customStreamName'))}" maxlength="80" />
+            <input type="url" class="settings-select" data-role="custom-stream-url" placeholder="https://example.org/stream.m3u8" />
+            <label class="settings-toggle-row">
+              <span>${t('settings.customStreamConfirm')}</span>
+              <input type="checkbox" data-role="custom-stream-accept" />
+            </label>
+            <button type="button" class="settings-action settings-action-quiet" data-role="custom-stream-add">${t('settings.customStreamAdd')}</button>
+            ${customStreamNotice ? `<p class="settings-credits-text">${escapeHtml(customStreamNotice)}</p>` : ''}
+          </div>
+          ${(() => {
+            const customEntries = loadCustomStreams();
+            if (customEntries.length === 0) {
+              return `<p class="settings-credits-text">${t('settings.customStreamsEmpty')}</p>`;
+            }
+            return `
+              <ul class="settings-custom-list">
+                ${customEntries
+                  .map(
+                    (entry) => `
+                  <li class="settings-row">
+                    <span><strong>${escapeHtml(entry.name)}</strong> <small>(${escapeHtml(t('settings.customStreamBadge'))})</small></span>
+                    <button type="button" class="settings-pill" data-remove-custom="${escapeHtml(entry.id)}">${t('settings.customStreamRemove')}</button>
+                  </li>`
+                  )
+                  .join('')}
+              </ul>
+              <button type="button" class="settings-action settings-action-quiet" data-role="custom-stream-clear">${t('settings.customStreamsClearAll')}</button>
+            `;
+          })()}
+        </div>
+
+        <div class="settings-section">
+          <span class="settings-section-title">${t('settings.privacySection')}</span>
+          <p class="settings-credits-text">${t('settings.clearDataHint')}</p>
+          <button type="button" class="settings-action settings-action-quiet" data-role="clear-local-data" ${clearDataBusy ? 'disabled' : ''}>
+            ${clearDataBusy ? t('settings.clearDataBusy') : clearDataArmed ? t('settings.clearDataConfirm') : t('settings.clearData')}
+          </button>
         </div>
 
         <div class="settings-section settings-credits-section">
@@ -254,8 +317,72 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
     });
     overlay.querySelector<HTMLSelectElement>('[data-role="region"]')?.addEventListener('change', (event) => {
       const select = event.currentTarget as HTMLSelectElement;
+      regionDetectNotice = '';
       props.onPreferencesChange({ region: select.value });
       render();
+    });
+    overlay.querySelector('[data-role="detect-region"]')?.addEventListener('click', () => {
+      if (regionDetectBusy) return;
+      regionDetectBusy = true;
+      regionDetectNotice = '';
+      render();
+      void props
+        .onDetectRegion()
+        .then((result) => {
+          regionDetectNotice = result.ok && result.region
+            ? `${t('settings.detectRegionOk')} (${result.region})`
+            : result.vpnDetected
+              ? t('settings.detectRegionVpn')
+              : t('settings.detectRegionFail');
+        })
+        .catch(() => {
+          regionDetectNotice = t('settings.detectRegionFail');
+        })
+        .finally(() => {
+          regionDetectBusy = false;
+          render();
+        });
+    });
+    overlay.querySelector('[data-role="custom-stream-add"]')?.addEventListener('click', () => {
+      const nameInput = overlay.querySelector<HTMLInputElement>('[data-role="custom-stream-name"]');
+      const urlInput = overlay.querySelector<HTMLInputElement>('[data-role="custom-stream-url"]');
+      const acceptInput = overlay.querySelector<HTMLInputElement>('[data-role="custom-stream-accept"]');
+      const result = addCustomStream(
+        nameInput?.value ?? '',
+        urlInput?.value ?? '',
+        Boolean(acceptInput?.checked)
+      );
+      if (!result.ok) {
+        customStreamNotice = result.error;
+      } else {
+        customStreamNotice = t('settings.customStreamAdded');
+      }
+      render();
+    });
+    overlay.querySelectorAll<HTMLButtonElement>('[data-remove-custom]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const id = button.dataset.removeCustom;
+        if (!id) return;
+        removeCustomStream(id);
+        customStreamNotice = '';
+        render();
+      });
+    });
+    overlay.querySelector('[data-role="custom-stream-clear"]')?.addEventListener('click', () => {
+      clearCustomStreams();
+      customStreamNotice = '';
+      render();
+    });
+    overlay.querySelector('[data-role="clear-local-data"]')?.addEventListener('click', () => {
+      if (clearDataBusy) return;
+      if (!clearDataArmed) {
+        clearDataArmed = true;
+        render();
+        return;
+      }
+      clearDataBusy = true;
+      render();
+      void props.onClearLocalData();
     });
     overlay.querySelector<HTMLSelectElement>('[data-role="text-scale"]')?.addEventListener('change', (event) => {
       const select = event.currentTarget as HTMLSelectElement;

@@ -80,3 +80,11 @@ export function addCustomStream(
 export function removeCustomStream(id: string): void {
   saveCustomStreams(loadCustomStreams().filter((item) => item.id !== id));
 }
+
+export function clearCustomStreams(): void {
+  try {
+    localStorage.removeItem(CUSTOM_STREAMS_KEY);
+  } catch {
+    // Ignore storage errors.
+  }
+}

@@ -27,20 +27,6 @@ function getPublicPlaylistUrls(countryCode: string): Array<{ url: string; source
       lang: cc === 'fr' ? 'fra' : cc === 'de' || cc === 'at' ? 'deu' : cc === 'es' || cc === 'mx' ? 'spa' : 'eng'
     }
   ];
-  if (cc === 'ca') {
-    urls.push(
-      {
-        url: 'https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/plutotv_ca.m3u',
-        source: 'pluto',
-        lang: 'eng'
-      },
-      {
-        url: 'https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/samsungtvplus_ca.m3u',
-        source: 'samsung',
-        lang: 'eng'
-      }
-    );
-  }
   return urls;
 }
 
@@ -170,9 +156,9 @@ async function fetchOnePlaylist(
 }
 
 /**
- * Dynamically fetch and cache supplemental public channels (unmapped iptv-org
- * entries plus third-party regional FAST playlists; no rights or territorial
- * authorization is verified by this module).
+ * Dynamically fetch and cache supplemental public channels from unmapped
+ * iptv-org entries (no rights or territorial authorization is verified by this
+ * module).
  */
 export async function getSupplementalPublicChannels(countryCode: string): Promise<LiveChannel[]> {
   const code = countryCode.toUpperCase();

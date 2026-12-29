@@ -32,11 +32,10 @@ Third-party product, service, channel, and company names and logos (including Ro
 
 External services that may be contacted directly by the user's device include (see `CREDITS.md` for full list):
 - `iptv-org/api` and `iptv-org/iptv`
-- `BuddyChewChew/app-m3u-generator`
 - EPG providers: `epg.pw`, `epgshare01.online`
 - GitHub Pages (remote configuration and blocklist files)
 - Third-party broadcasters, logo hosts, and official streaming apps/links
-- Optional `ipwho.is` (approximate region estimation)
+- Optional `ipwho.is` (approximate region estimation — **disabled by default**, only called when the user explicitly clicks the detect-region button in Settings)
 - Optional user-selected Nostr relays (QR remote pairing)
 
 ## 4. Copyright and Rights-Holder Notices
