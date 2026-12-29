@@ -12,6 +12,7 @@ Features:
 Zero external dependencies (Python 3 standard library only).
 """
 
+import argparse
 import getpass
 import io
 import json
@@ -222,25 +223,38 @@ def choose_device() -> str:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="FreeYourTV Roku Local Installer (interactive or AI-agent CLI mode)")
+    parser.add_argument("--ip", help="Roku device IP address (skips SSDP discovery prompt)")
+    parser.add_argument("--password-env", default="ROKU_DEV_PASSWORD", help="Env var holding the rokudev password for non-interactive use")
+    parser.add_argument("--zip", dest="zip_path", help="Optional path to a prebuilt Roku .zip package")
+    parser.add_argument("--no-launch", action="store_true", help="Do not auto-launch after install")
+    args = parser.parse_args()
+
     print("=== FreeYourTV Roku Local Installer ===\n")
-    ip = choose_device()
+    ip = args.ip.strip() if args.ip else choose_device()
     wait_for_dev_mode(ip)
 
     script_root = Path(__file__).resolve().parent.parent
     local_roku = script_root / "roku"
-    if (local_roku / "manifest").is_file():
+    if args.zip_path:
+        zip_path = Path(args.zip_path)
+        print(f"\nUsing zip file: {zip_path}")
+        zip_bytes = zip_path.read_bytes()
+    elif (local_roku / "manifest").is_file():
         print(f"\nBuilding zip from local folder: {local_roku}")
         zip_bytes = build_zip_from_repo(local_roku)
     else:
         print("\nFetching latest FreeYourTV Roku release from GitHub...")
         zip_bytes = download_latest_release_zip()
 
-    password = getpass.getpass("\nEnter your Roku developer (rokudev) password: ")
+    password = os.environ.get(args.password_env, "").strip()
+    if not password:
+        password = getpass.getpass("\nEnter your Roku developer (rokudev) password: ")
     if not password:
         sys.exit("Cancelled: password cannot be empty.")
 
     print(f"\nUploading package ({len(zip_bytes) // 1024} KB) to http://{ip}...")
-    if install_zip_digest(ip, password, zip_bytes):
+    if install_zip_digest(ip, password, zip_bytes) and not args.no_launch:
         launch_dev_app(ip)
 
 

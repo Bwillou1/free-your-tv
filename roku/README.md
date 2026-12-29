@@ -28,7 +28,19 @@ All screenshots below are real captures from a Roku Streaming Stick 4K. Backgrou
 - **4 UI Languages**: synchronized `en`, `fr`, `es`, and `de` locales.
 - **Deep Linking Ready**: supports both launch arguments (`sub Main(args)`) and runtime `roInputEvent` (`supports_input_launch=1`), including neutral screen routes (`contentId=settings`, `contentId=guide`) and channel IDs.
 
-## Sideload Installation
+## Automatic Installer (Human or AI Agent)
+
+Use the zero-dependency Python installer to discover your Roku via SSDP, guide Developer Mode setup, upload the zip via the official local API, and launch FreeYourTV automatically:
+
+```bash
+# Interactive mode (SSDP discovery + guided prompt)
+python3 scripts/install-roku.py
+
+# Non-interactive mode (CI / AI agents)
+ROKU_DEV_PASSWORD="your-password" python3 scripts/install-roku.py --ip 192.168.1.50
+```
+
+## Manual Sideload Installation
 
 1. Enable **Developer Mode** on your Roku device (Home x3, Up x2, Right, Left, Right, Left, Right).
 2. Download `free-your-tv-roku-v1.0.1.zip` from the [GitHub Releases](https://github.com/Bwillou1/free-your-tv/releases) page.
