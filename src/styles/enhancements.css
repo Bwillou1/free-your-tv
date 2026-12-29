@@ -57,6 +57,10 @@
   scrollbar-width: thin;
 }
 
+.settings-pairing[hidden] {
+  display: none;
+}
+
 .settings-pairing {
   display: flex;
   flex-direction: column;
