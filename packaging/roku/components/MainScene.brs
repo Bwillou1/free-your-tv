@@ -54,9 +54,15 @@ end sub
 sub onVideoStateChanged()
     state = m.videoPlayer.state
     if state = "error" then
+        errMsg = ""
+        if m.videoPlayer.errorMsg <> invalid then errMsg = LCase(m.videoPlayer.errorMsg)
         m.videoPlayer.control = "stop"
         m.videoPlayer.visible = false
-        m.status.text = "Stream unavailable. Pick another channel."
+        if Instr(1, errMsg, "403") > 0 or Instr(1, errMsg, "401") > 0 or Instr(1, errMsg, "451") > 0 or Instr(1, errMsg, "drm") > 0 or Instr(1, errMsg, "forbidden") > 0 or Instr(1, errMsg, "denied") > 0 then
+            m.status.text = "Access restricted or DRM-protected stream stopped."
+        else
+            m.status.text = "Stream unavailable. Pick another channel."
+        end if
         m.channelList.setFocus(true)
     end if
 end sub

@@ -152,6 +152,11 @@ export function playHlsStream(
     hls.on(Hls.Events.ERROR, (_event, data) => {
       if (destroyed || rejected) return;
       if (inspectMetadata(data)) return;
+      const status = typeof data.response?.code === 'number' ? data.response.code : 0;
+      if (status === 401 || status === 403 || status === 451) {
+        reject({ reason: 'http', status, channel: channel?.name });
+        return;
+      }
       if (data.fatal) callbacks.onError?.();
     });
 
