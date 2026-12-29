@@ -1,7 +1,7 @@
 # Channel Details
 title=free-your-tv
-major_version=0
-minor_version=1
+major_version=1
+minor_version=0
 build_version=00001
 
 # Main Menu Icons (add these PNG files under images/ before zipping)

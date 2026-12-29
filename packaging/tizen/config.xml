@@ -2,7 +2,7 @@
 <widget xmlns="http://www.w3.org/ns/widgets"
         xmlns:tizen="http://tizen.org/ns/widgets"
         id="https://bwillou1.github.io/free-your-tv"
-        version="0.1.0"
+        version="1.0.1"
         viewmodes="maximized">
   <tizen:application id="FreeyourTV.app" package="FreeyourTV" required_version="2.3" />
   <content src="index.html" />

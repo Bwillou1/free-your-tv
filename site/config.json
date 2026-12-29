@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "version": "0.1.0",
+  "version": "1.0.1",
   "syncIntervalMinutes": 5,
   "message": "",
   "repoUrl": "https://github.com/Bwillou1/free-your-tv",

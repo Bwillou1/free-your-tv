@@ -272,12 +272,15 @@ export async function getProgrammeSchedule(
 
   const merged: Programme[] = [];
   const seen = new Set<string>();
+  const overlapsExisting = (candidate: Programme): boolean =>
+    merged.some((existing) => candidate.start < existing.stop && candidate.stop > existing.start);
+
   for (const id of ids.slice(0, 2)) {
     const list = index.byId.get(id);
     if (!list) continue;
     for (const p of list) {
       const key = `${p.start}:${p.title}`;
-      if (seen.has(key)) continue;
+      if (seen.has(key) || overlapsExisting(p)) continue;
       seen.add(key);
       merged.push(p);
     }
