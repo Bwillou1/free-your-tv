@@ -728,5 +728,380 @@
     "channel": "truTV.us",
     "reason": "pay-tv",
     "ref": "https://github.com/kineticman/FastChannels#source-notes"
+  },
+  {
+    "channel": "13emeRue.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "AXNBlack.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "AXNBlack.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "AXNCEE.es",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "AXNCrime.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "AXNLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "AXNWhite.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "AXNWhite.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "Bandamax.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "Boomerang.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "Boomerang.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "Boomerang.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "CanalJ.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "CartoonNetwork.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "CartoonNetwork.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "CartoonNetworkCEE.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "CartoonNetworkLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "Cinecanal.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "ComedyCentral.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "ComedyCentral.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "ComedyCentral.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "ComedyCentralLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "CrimePlusInvestigation.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "CrimePlusInvestigationCEE.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "DePeliculaLatinAmerica.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "DePeliculaPlus.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "DePeliculaUS.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "DistritoComedia.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "Golden.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "GoldenEdge.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "GoldenPlus.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "GoldenPremier.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "GoldenPremier2.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "HistoireTV.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "History.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "History.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "History2LatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "HistoryAsia.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "HistoryLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "MTV.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "MTV.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "MTV.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "MTVClassic.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "MTVLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "MTVLive.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "Mangas.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "MilitaryHistory.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "Nickelodeon.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "Nickelodeon.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "Nickelodeon.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "NickelodeonJunior.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "NickelodeonLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "NickelodeonTeen.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "NickelodeonToons.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "SerieClub.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "SkySportF1.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "SkySportGolf.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "SkySportMix.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "SkySportNews.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "SkySportTennis.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "SkySportTopEvent.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "SonyChannel.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "SonyChannelAndes.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "StarChannelLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "StudioUniversalLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "TUDN.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "TUDN.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "TVBreizh.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "TeleHit.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "TelehitMusica.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "Teva.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "UniversalTVLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "UshuaiaTV.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "WarnerChannel.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "WarnerTVAsia.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
   }
 ]
