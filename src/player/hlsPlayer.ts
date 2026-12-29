@@ -211,9 +211,14 @@ export function playHlsStream(
       reject(rejection);
       return;
     }
-    if (Hls.isSupported()) {
+    const isTizen = typeof window !== 'undefined' && 'tizen' in window;
+    const canNativeHls = Boolean(video.canPlayType('application/vnd.apple.mpegurl'));
+    if (isTizen && canNativeHls) {
+      // Prefer Samsung Tizen hardware-accelerated native HLS decoder (smooth on ARM32 TVs).
+      setupNativeHls();
+    } else if (Hls.isSupported()) {
       setupHls();
-    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+    } else if (canNativeHls) {
       setupNativeHls();
     } else {
       callbacks.onError?.();

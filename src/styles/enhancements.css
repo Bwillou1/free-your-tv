@@ -717,6 +717,29 @@ html.platform-tizen .ag-active-name {
   font-size: 2rem;
 }
 
+/* Disable expensive GPU blurs and live video backdrop on ARM32 Samsung Tizen TVs */
+html.platform-tizen .ag-dock,
+html.platform-tizen .home-epg,
+html.platform-tizen .glass-modal,
+html.platform-tizen .settings-panel,
+html.platform-tizen .player-mini-guide,
+html.platform-tizen .player-top-bar,
+html.platform-tizen .player-bottom-bar,
+html.platform-tizen .header-pill,
+html.platform-tizen .settings-btn {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-color: rgba(9, 9, 11, 0.88);
+}
+
+html.platform-tizen .live-backdrop-video {
+  display: none !important;
+}
+
+html.platform-tizen .ag-dock-track {
+  scroll-behavior: auto;
+}
+
 .home-epg-heading > span,
 .home-epg-programme > span {
   color: rgba(255, 255, 255, 0.65);
