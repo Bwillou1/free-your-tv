@@ -246,7 +246,7 @@ sub loadChannels()
     end for
 
     results = []
-    limit = 60
+    limit = 150
     if count < limit then limit = count
     for i = 0 to limit - 1
         results.Push(candidates[i])

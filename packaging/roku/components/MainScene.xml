@@ -108,7 +108,12 @@
         translation="[66, 816]"
         width="1788"
         height="218"
-        color="0x09090B9E" />
+        color="0x09090BB8" />
+      <Rectangle
+        translation="[66, 816]"
+        width="1788"
+        height="1"
+        color="0xFFFFFF38" />
 
       <RowList
         id="homeDock"
@@ -212,6 +217,8 @@
       id="videoPlayer"
       width="1920"
       height="1080"
+      enableUI="true"
+      enableTrickPlay="true"
       visible="false" />
   </children>
 </component>
