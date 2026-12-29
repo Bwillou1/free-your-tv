@@ -9,8 +9,8 @@ To add your TV model, open a Pull Request or Issue with the model name, OS versi
 | Android TV / Google TV | Thin WebView shell (`packaging/android-tv/`) | ADB sideload | Planned | Planned | Planned | Needs real-device report |
 | Fire TV Stick | Silk browser or WebView shell | Browser / ADB | Planned | Planned | Planned | Needs real-device report |
 | LG webOS | webOS browser or `.ipk` (`packaging/webos/`) | Browser / `ares-install` | Planned | Planned | Planned | Needs real-device report |
-| Samsung Tizen | Tizen browser or `.wgt` (`packaging/tizen/`) | Browser / `tizen install` | Planned | Planned | Planned | Needs real-device report |
-| Roku OS | Native BrightScript / SceneGraph (`packaging/roku/`) | Developer Mode ZIP | Starter ready | Starter ready | Not yet | Syncs `site/config.json` and `site/blocklist.json` |
+| Samsung Tizen | Tizen browser or `.wgt` (`packaging/tizen/`) | Browser / `tizen install` | Yes | Yes | Yes | Supported |
+| Roku OS | Native BrightScript / SceneGraph (`packaging/roku/`) | Developer Mode ZIP | Yes | Yes | Yes | Supported; syncs `site/config.json` and `site/blocklist.json` |
 
 ## Testing Checklist for Contributors
 
