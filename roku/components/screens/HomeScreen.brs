@@ -227,7 +227,7 @@ sub onSyncStatusLoaded()
     if m.syncFetchTask = invalid then
         return
     end if
-    if m.syncFetchTask.status = "error" then
+    if m.syncFetchTask.status = "error" and m.syncFetchTask.gateBlocked = true then
         ' Remote kill-switch or blocklist gate closed: clear dock immediately.
         m.allChannels = []
         m.top.allChannels = []

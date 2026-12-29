@@ -212,6 +212,7 @@ sub run()
     ' Fail-closed gatekeeper: if config is missing/invalid/disabled, load zero streams.
     if cfg = invalid or Type(cfg) <> "roAssociativeArray" then
         m.top.errorMessage = t("channels.error")
+        m.top.gateBlocked = true
         m.top.status = "error"
         m.top.channels = []
         return
@@ -222,6 +223,7 @@ sub run()
             msg = toStr(cfg.message)
         end if
         m.top.errorMessage = msg
+        m.top.gateBlocked = true
         m.top.status = "error"
         m.top.channels = []
         return
@@ -309,6 +311,7 @@ sub run()
             msg = m.killSwitchMessage
         end if
         m.top.errorMessage = msg
+        m.top.gateBlocked = true
         m.top.status = "error"
         m.top.channels = []
         return

@@ -8,6 +8,7 @@
     <field id="status" type="string" value="loading" />
     <field id="configSource" type="string" value="" />
     <field id="syncIntervalMinutes" type="integer" value="2" />
+    <field id="gateBlocked" type="boolean" value="false" />
   </interface>
   <script type="text/brightscript" uri="pkg:/source/utils/theme.brs" />
   <script type="text/brightscript" uri="pkg:/source/utils/strings.brs" />
