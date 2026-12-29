@@ -507,7 +507,8 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
     }
   };
 
-  focusElement(overlay.querySelector<HTMLElement>('[data-role="guide-close"]'));
+  overlay.tabIndex = -1;
+  focusElement(overlay);
 
   return {
     destroy: () => {
