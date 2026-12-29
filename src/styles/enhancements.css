@@ -637,13 +637,35 @@ html[data-text-scale='xlarge'] .remote-shell {
   font-size: 1.25rem;
 }
 
-/* Compact live EPG on the home screen, docked calmly above the channel ribbon. */
+/* Compact live EPG on the home screen, docked calmly above the channel ribbon (Roku / Apple TV layout). */
 .home-epg-slot {
   position: relative;
   z-index: 3;
   width: 86%;
   max-width: 1400px;
   margin: auto auto 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Channel title lives cleanly above the Guide TV bar (avoid duplicate inside dock) */
+.tv-shell.has-epg-strip .ag-active-caption {
+  display: none;
+}
+
+.tv-shell.has-epg-strip .ag-bottom-zone {
+  margin-top: 0;
+}
+
+.home-epg-channel-title {
+  padding: 0 8px;
+  font-size: clamp(26px, 2.2vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+  line-height: 1.1;
 }
 
 .home-epg-slot[hidden] {
@@ -651,27 +673,102 @@ html[data-text-scale='xlarge'] .remote-shell {
 }
 
 .home-epg {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  padding: 10px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
+  gap: 20px;
+  padding: 12px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
   outline: none;
-  background: rgba(9, 9, 11, 0.72);
+  background: rgba(12, 14, 20, 0.78);
   color: #f4f4f5;
   backdrop-filter: blur(24px) saturate(140%);
   -webkit-backdrop-filter: blur(24px) saturate(140%);
-  transition: border-color 180ms ease, background 180ms ease;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
+  transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+
+.home-epg-left {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.home-epg-badge {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(244, 244, 245, 0.72);
+  padding-right: 18px;
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.home-epg-now,
+.home-epg-next {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.home-epg-now {
+  flex: 1 1 auto;
+}
+
+.home-epg-next {
+  flex: 0 1 32%;
+  padding-left: 18px;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.home-epg-live {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #22c55e;
+}
+
+.home-epg-next > span {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(244, 244, 245, 0.6);
+  font-variant-numeric: tabular-nums;
+}
+
+.home-epg-now-title,
+.home-epg-next > strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 17px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.home-epg-next > strong {
+  color: rgba(244, 244, 245, 0.85);
+  font-weight: 500;
 }
 
 .home-epg.is-focused,
 .home-epg:focus,
 .home-epg:focus-visible {
-  border-color: rgba(255, 255, 255, 0.85);
-  background: rgba(15, 20, 28, 0.5);
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.92);
+  background: rgba(18, 22, 32, 0.88);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22), 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.home-epg.is-focused .epg-open {
+  background: #ffffff;
+  color: #09090b;
+  border-color: #ffffff;
 }
 
 .home-epg-heading,

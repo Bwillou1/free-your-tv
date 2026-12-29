@@ -15,30 +15,33 @@ export function renderEpgStrip(
   if (!channel) {
     container.innerHTML = '';
     container.hidden = true;
+    container.closest('.tv-shell')?.classList.remove('has-epg-strip');
     return;
   }
   container.hidden = false;
+  container.closest('.tv-shell')?.classList.add('has-epg-strip');
   const locale = getLocale();
-  const hasProgrammes = programmes.length > 0;
+  const current = programmes[0];
+  const next = programmes[1];
+  const nowTitle = current?.title ?? channel.name;
+
   setSafeHtml(container, `
-    <section class="home-epg ${hasProgrammes ? '' : 'is-compact'} ${focused ? 'is-focused' : ''}" data-role="epg-card" tabindex="0" aria-label="${escapeHtml(t('epg.title'))}: ${escapeHtml(channel.name)}">
-      ${hasProgrammes ? `
-        <div class="home-epg-heading">
-          <span>${t('epg.title')}</span>
+    <div class="home-epg-channel-title">${escapeHtml(channel.name)}</div>
+    <section class="home-epg ${focused ? 'is-focused' : ''}" data-role="epg-card" tabindex="0" aria-label="${escapeHtml(t('epg.title'))}: ${escapeHtml(channel.name)}">
+      <div class="home-epg-left">
+        <span class="home-epg-badge">${escapeHtml(t('epg.title'))}</span>
+        <div class="home-epg-now">
+          <span class="home-epg-live">${escapeHtml(t('hero.live'))}</span>
+          <strong class="home-epg-now-title">${escapeHtml(nowTitle)}</strong>
         </div>
-        <div class="home-epg-programmes">
-          ${programmes
-            .slice(0, 2)
-            .map((programme, index) => `
-              <div class="home-epg-programme ${index === 0 ? 'current' : ''}">
-                <span>${index === 0 ? t('epg.current') : escapeHtml(formatProgrammeTime(programme, locale))}</span>
-                <strong>${escapeHtml(programme.title)}</strong>
-              </div>
-            `)
-            .join('')}
-        </div>
-      ` : ''}
-      <button type="button" class="epg-open" data-role="epg-open">${t('epg.open')}</button>
+        ${next ? `
+          <div class="home-epg-next">
+            <span>${escapeHtml(formatProgrammeTime(next, locale))}</span>
+            <strong>${escapeHtml(next.title)}</strong>
+          </div>
+        ` : ''}
+      </div>
+      <button type="button" class="epg-open" data-role="epg-open">${escapeHtml(t('epg.open'))}</button>
     </section>
   `);
   if (focused && hadFocus) {
