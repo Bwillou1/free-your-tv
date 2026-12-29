@@ -178,10 +178,12 @@ sub setHomeFocusZone(zone as string)
     if zone = "settings" then
         m.gear.uri = "pkg:/images/gear_focus.png"
         m.guideStrip.focused = false
+        m.dock.setFocus(false)
         m.top.setFocus(true)
     else if zone = "guide" then
         m.gear.uri = "pkg:/images/gear_btn.png"
         m.guideStrip.focused = true
+        m.dock.setFocus(false)
         m.top.setFocus(true)
     else
         m.gear.uri = "pkg:/images/gear_btn.png"
@@ -434,6 +436,9 @@ sub onDockFocused()
 end sub
 
 sub onDockSelected()
+    if m.homeFocusZone <> "dock" then
+        return
+    end if
     sel = m.dock.rowItemSelected
     if sel = invalid or sel.Count() < 2 then
         return
@@ -442,7 +447,6 @@ sub onDockSelected()
     if c < 0 or c >= m.homeItems.Count() then
         return
     end if
-    m.homeFocusZone = "dock"
     item = m.homeItems[c]
     if item.kind = "channel" then
         ' Request playback via an observed field (reset first so re-selecting same channel always fires).

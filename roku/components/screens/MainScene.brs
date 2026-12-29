@@ -206,6 +206,7 @@ sub onPlayChannelRequested()
 end sub
 
 sub onPlayerCloseRequested()
+    m.player.requestClose = false
     m.player.visible = false
     m.home.playChannel = invalid
     m.tvGuide.playChannel = invalid
@@ -234,6 +235,7 @@ sub onOpenSettingsRequested()
 end sub
 
 sub onSettingsCloseRequested()
+    m.settings.requestClose = false
     m.settings.visible = false
     m.home.openSettings = false
     m.prefs = m.settings.prefs
@@ -275,6 +277,7 @@ sub onWallpaperPickerChanged()
 end sub
 
 sub onWallpaperPickerCloseRequested()
+    m.wallpaperPicker.requestClose = false
     m.wallpaperPicker.visible = false
     m.settings.prefs = m.prefs
     m.settings.visible = true
@@ -325,6 +328,7 @@ sub onOpenGithubQrRequested()
 end sub
 
 sub onPairingCloseRequested()
+    m.pairing.requestClose = false
     m.pairing.visible = false
     m.settings.visible = true
     m.settings.callFunc("open")
@@ -339,6 +343,7 @@ sub onOpenGuideRequested()
 end sub
 
 sub onTvGuideCloseRequested()
+    m.tvGuide.requestClose = false
     m.tvGuide.visible = false
     m.home.openGuide = false
     m.home.callFunc("setHomeFocusZone", "guide")
