@@ -1,12 +1,14 @@
-name: DMCA or blocklist report
-description: Report a channel removal request or a blocklist correction
+name: Blocklist correction (no personal data)
+description: Suggest a technical blocklist update for a public channel ID (do not post DMCA notices or personal information here)
 title: "[Blocklist]: "
-labels: ["blocklist", "dmca"]
+labels: ["blocklist"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for helping keep free-your-tv compliant. Do not include credentials, private keys, or personal information.
+        This public issue template is strictly for **technical blocklist corrections** and must contain **no personal information, credentials, private keys, or confidential evidence**.
+
+        For copyright takedown notices concerning content hosted on GitHub, use [GitHub's official DMCA takedown process](https://docs.github.com/en/site-policy/content-removal-policies/dmca-takedown-policy). Do **not** submit statutory DMCA notices or personal contact details in a public GitHub issue.
   - type: input
     id: channel
     attributes:
@@ -17,8 +19,8 @@ body:
   - type: textarea
     id: request
     attributes:
-      label: Removal request or blocklist correction
-      description: Explain the DMCA notice, takedown reference, or correction. Include a public reference URL when available.
+      label: Technical blocklist reason
+      description: Briefly describe why this public directory entry should be blocked (no personal data or legal notices).
     validations:
       required: true
   - type: input
@@ -31,7 +33,7 @@ body:
     attributes:
       label: Confirmation
       options:
-        - label: I confirm that this report contains no credentials or private information.
+        - label: I confirm that this report contains no personal data, credentials, private keys, or statutory legal notice.
           required: true
-        - label: I understand that free-your-tv does not host or circumvent protected streams.
+        - label: I understand that free-your-tv does not control third-party broadcast servers and cannot delete content hosted by third parties.
           required: true

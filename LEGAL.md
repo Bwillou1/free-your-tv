@@ -1,124 +1,88 @@
-# Legal Notice, Terms of Use, Privacy Policy, and DMCA Policy
+# Legal, Copyright, Privacy & Compliance Notice
 
-**Project:** `Bwillou1/free-your-tv`
-**License:** MIT License (see `LICENSE`)
-**Last Updated:** December 28, 2026
+**Last updated:** December 29, 2026
 
-> **Important Notice:** This document is provided as a transparent open-source project policy and disclaimer. It does not constitute formal legal advice. Users, contributors, and forks remain solely responsible for complying with the laws of their jurisdiction.
+> **Scope note:** This document describes the actual architecture and known limitations of `Bwillou1/free-your-tv` across its Web/PWA and native packages. It is not legal advice and does not claim automatic eligibility for any statutory safe harbor in any jurisdiction.
 
 ---
 
-## 1. Nature of the Software
+## 1. What the Project Does
 
-**free-your-tv** is a free, open-source, client-side web media player, regional TV launcher, and decentralized remote-control interface distributed under the MIT License.
+`free-your-tv` is an independent, volunteer-developed software interface. It may retrieve third-party channel directories, metadata, programme-guide data, and media URLs from external services. The Project does not own the third-party streams or other third-party content made accessible through the interface, and it grants no rights in that content. It is not operated by or affiliated with any broadcaster, streaming provider, device maker, or platform.
 
-- It is **not** a cable provider, broadcaster, IPTV reseller, or subscription service.
-- It operates **without** centralized application servers, user accounts, subscriptions, advertisements, or third-party analytics trackers.
-- It does **not** host, store, cache centrally, transcode, re-stream, record, or distribute any video, audio, or copyrighted broadcast files.
-- The source repository does **not** contain hardcoded `.m3u` or `.m3u8` video stream URLs or static playlists.
+The Project does not grant users any rights in third-party streams, schedules, logos, programme descriptions, or other content. A public URL, public directory entry, successful playback test, blocklist status, or availability over HTTPS is **not** evidence that a stream is authorized, licensed for your territory, or permitted by its provider's terms. Availability and permissions may change without notice.
 
----
+Unless a source is expressly identified in the Project's rights register as approved for a stated territory and use, the Project makes no representation that it is authorized for embedding, playback, caching, redistribution, or commercial use. Do not rely on this software to access a stream unless you are independently entitled to access it.
 
-## 2. Dynamic Third-Party Public Directories
+## 2. No Circumvention; User Responsibility; Platform Parity
 
-When executed in a user's browser or device, **free-your-tv** queries publicly available, community-maintained directories and metadata services directly from the client, such as:
+The Project is not designed to decrypt protected streams, defeat DRM, bypass authentication or payment requirements, evade geographic restrictions, or conceal access from a provider. Do not use the Project to circumvent a technological protection measure or access control.
 
-- `iptv-org/api` and `iptv-org/iptv` (public channel metadata, blocklist, and stream directory indexes)
-- `epg.pw` (public XMLTV electronic program guide schedules)
-- Regional free ad-supported streaming TV (FAST) playlist generators such as `BuddyChewChew/app-m3u-generator`
-- Official broadcaster websites and native app links (`ICI TOU.TV`, `TVA+`, `Noovo`, `Tele-Quebec`, `CBC Gem`, `Pluto TV`, `Tubi`, `YouTube`, `Plex`, `France.tv`, `Arte`, etc.)
+- **Web/PWA client:** checks HLS manifest encryption tags, EME/DRM metadata, and HTTP `401`/`403`/`451` responses, and disables software AES decryption and EME in `hls.js`. These technical checks reduce risk but do **not** certify that any stream is licensed or free of restrictions across all redirects or variants.
+- **Roku package:** does **not** currently implement an equivalent HLS manifest/DRM preflight shield. Automatic muted video previews on focus have been disabled in `MainScene.brs`.
+- **Remote configuration (`site/config.json`, `site/blocklist.json`):** allows maintainers to disable sources or pause the app, but transient network failures may retain a previously loaded state or snapshot. It is **not** an absolute guarantee of immediate cutoff.
 
-We do **not** control, operate, endorse, or guarantee the availability, legality, geographic licensing, or accuracy of any third-party stream, playlist, logo, or program schedule. All external media is fetched directly from the third-party host by the user's own device.
+If a stream requires credentials, a subscription, a territorial entitlement, or a provider's application, use the provider's authorized service instead. You are responsible for complying with applicable law and the terms of the relevant provider. A locally entered URL or playlist is not reviewed or endorsed by the maintainers. The Project may disable a source or feature at any time, including while a rights or security concern is reviewed.
 
----
+## 3. Third-Party Names, Marks & Services
 
-## 3. Anti-Circumvention and Stream Shield Policy
+Third-party product, service, channel, and company names and logos (including Roku, Android TV/Google TV, LG webOS, Samsung Tizen, YouTube, TVA+, Noovo, Télé-Québec, ICI TOU.TV, CBC Gem, France.tv, Arte, Pluto TV, Tubi, and Plex) belong to their respective owners and are used solely to identify the relevant third-party service or compatibility. Their appearance does **not** imply affiliation, sponsorship, endorsement, approval, licensing, or partnership.
 
-**free-your-tv** strictly prohibits and actively blocks DRM circumvention:
+`free-your-tv` is an independent project and is not endorsed by any broadcaster, streaming provider, device maker, or platform mentioned in the Project.
 
-- The built-in client-side Stream Shield rejects streams flagged on the public `iptv-org` blocklist.
-- The HLS player disables Encrypted Media Extensions (`emeEnabled: false`) and software AES decryption (`enableSoftwareAES: false`).
-- Encrypted HLS manifests (other than explicit `METHOD=NONE`) and DRM license systems are refused and stopped automatically.
-- Restricted HTTP responses (`401`, `403`, `451`) halt playback immediately.
-- We do **not** provide tools, proxies, VPNs, keys, or instructions to bypass paywalls, authentication, or geographic restrictions.
+External services that may be contacted directly by the user's device include (see `CREDITS.md` for full list):
+- `iptv-org/api` and `iptv-org/iptv`
+- `BuddyChewChew/app-m3u-generator`
+- EPG providers: `epg.pw`, `epgshare01.online`
+- GitHub Pages (remote configuration and blocklist files)
+- Third-party broadcasters, logo hosts, and official streaming apps/links
+- Optional `ipwho.is` (approximate region estimation)
+- Optional user-selected Nostr relays (QR remote pairing)
 
----
+## 4. Copyright and Rights-Holder Notices
 
-## 4. User Responsibility and Acceptable Use
+> **No public DMCA issues / no email address published here.** Do **not** post statutory legal notices, personal addresses, phone numbers, credentials, private keys, or non-public evidence in a public GitHub issue, comment, or pull request.
 
-By using **free-your-tv**, you agree that:
+- **For content hosted on GitHub** (code, files, releases, or pages hosted by GitHub), use [GitHub's official DMCA takedown process](https://docs.github.com/en/site-policy/content-removal-policies/dmca-takedown-policy). An issue in `Bwillou1/free-your-tv` does not replace GitHub's process.
+- **For rights-holder requests concerning non-GitHub elements controlled by the Project**, a private contact channel must be configured by the maintainer (`[PRIVATE RIGHTS CONTACT — to be configured]`). Do not use GitHub Private Vulnerability Reporting as a substitute for a formal IP notice channel.
+- **Technical blocklist corrections (no personal data, no legal notices)** may be submitted using `.github/ISSUE_TEMPLATE/dmca_or_blocklist.yml`.
 
-1. You are solely responsible for determining whether viewing or accessing any third-party stream or official shortcut is lawful in your country, province, or state.
-2. You will not use this software to infringe copyrights, bypass paywalls, circumvent geographic locks, or access unauthorized commercial broadcasts.
-3. If you supply or configure any custom stream or playlist locally on your device, you warrant that you have the legal right to access that content.
-4. You use official broadcaster shortcuts subject to each broadcaster's own terms of service and privacy policy.
-
----
-
-## 5. Privacy Policy (Zero-Tracking Architecture)
-
-**free-your-tv** is designed to collect **no personal data**:
-
-- **No accounts or passwords:** No registration, email address, phone number, or payment information is ever requested or stored by the project.
-- **No analytics or ad trackers:** The application contains no third-party advertising networks, tracking pixels, behavioral telemetry, or cookies for profiling.
-- **Local storage only:** Preferences (selected language, country, wallpaper, volume, text scale, and pinned favorite channel IDs) are stored exclusively in your own browser's `localStorage`.
-- **Optional IP-based region hint:** When estimating a local region, a client-side request may be sent directly from your browser to a public geolocation endpoint (`ipwho.is`). The response is never persisted, logged, or sent to any project server.
-- **Decentralized pairing (Nostr):** Optional mobile-to-TV remote pairing uses user-selected public Nostr relays with NIP-44 end-to-end encryption. Pairing keys are generated client-side on your devices.
+### Jurisdiction-Specific Notes (No Automatic Safe Harbor Claim)
+- **United States:** `17 U.S.C. §512(c)` applies to hosting user-stored material; `§512(d)` addresses information-location tools separately under statutory conditions (`§512(c)(3)`, `§512(i)`). This Project does **not** claim automatic eligibility for `§512` safe harbor or status as a registered DMCA-designated agent. A knowingly material misrepresentation in a notice may result in liability under `§512(f)`. Do **not** send a DMCA counter-notice without reviewing its legal consequences and obtaining qualified advice, as it can disclose personal information and lead to litigation.
+- **Canada / Quebec:** Canada does not have a DMCA regime. Under the *Copyright Act* (`ss. 27(2.3)–(2.4), 31.1, 41.25–41.27`), a service provided primarily to enable copyright infringement can incur liability if actual infringement results; statutory notice-and-notice rules apply only to designated categories of providers. A statutory notice under `s. 41.25` must not include settlement offers or payment demands.
+- **European Union:** The Digital Services Act (`Regulation (EU) 2022/2065`, art. 16) applies to hosting service providers; copyright rules (`Directive 2001/29/EC`, `C-527/15 Filmspeler`) remain distinct. This notice does not certify that the Project is exempt or qualifies as an intermediary host under the DSA.
 
 ---
 
-## 6. Trademarks and No Affiliation Disclaimer
+## 5. Privacy & Network Disclosure (Real Behavior)
 
-All channel names, logos, service marks, and trademarks displayed dynamically inside the interface belong to their respective owners.
+`free-your-tv` has no user accounts, no passwords, no payments, and no central application server operated by the Project. **However, "no central server" does NOT mean "no data transmitted"**:
 
-**free-your-tv** is an independent open-source project and is **not** affiliated with, endorsed by, sponsored by, or connected to any broadcaster, telecom operator, or hardware manufacturer, including but not limited to Videotron, Helix, Bell, CBC/Radio-Canada, TVA, Noovo, Tele-Quebec, Corus, Rogers, Roku, Apple, Google, Amazon, Samsung, LG, Pluto TV, Tubi, Plex, YouTube, France Televisions, or Arte.
+### Direct Network Requests
+When displaying channels, guides, logos, configuration, or streams, the user's device contacts third-party domains directly (listed in Section 3 and `CREDITS.md`). Each third party receives standard technical request data (including **source IP address**, timestamp, requested URL, and device/browser headers) according to its own privacy policy and retention rules.
 
----
+### Approximate Region (`ipwho.is`)
+When approximate region detection is active, the client sends a network request to `ipwho.is`, which necessarily reveals the **source IP address** to that provider. While the application does not persist the IP address or response beyond runtime memory, it cannot guarantee whether `ipwho.is` logs requests. Users may choose their region manually.
 
-## 7. Copyright, DMCA, and Removal Requests
+### Local On-Device Storage
+- **`localStorage`:** stores user preferences and flags (including `acceptedDisclaimer`, a boolean without legal audit proof).
+- **`IndexedDB` and `Cache API`:** cache dynamic API/catalog snapshots (which may include channel IDs, metadata, and stream URLs — **not** video files hosted by broadcasters). The 6-hour TTL governs freshness only; **stale cached copies may be reused when a source is unreachable**. Cached data stays on the device until evicted or cleared by the user via browser/device site-data settings.
+- **EU / ePrivacy (`Directive 2002/58/EC`, art. 5(3)):** `localStorage`, `IndexedDB`, and `Cache API` constitute storage/access on terminal equipment and must be evaluated per purpose against the strictly-necessary exception or consent requirements.
 
-Although **free-your-tv** does not host or store any media content or static stream URLs, we respect intellectual property rights and take removal requests seriously.
+### Nostr Remote Pairing (NIP-44)
+If the user enables QR remote pairing, message **bodies** are encrypted end-to-end with NIP-44 between paired devices. However, **relay connections and public event metadata** (such as public keys, timestamps, and tags) are visible to the relays chosen by the user. The Project does not operate those relays and cannot guarantee their logging, retention, or deletion policies.
 
-If you are a copyright holder or authorized agent and believe that:
-- This repository contains infringing code, imagery, or text, or
-- A specific channel name or official shortcut metadata entry should be removed,
-
-please submit your request on GitHub using **one** of these methods (no personal email address required):
-
-- **GitHub Issue (public):** open an issue at `https://github.com/Bwillou1/free-your-tv/issues` describing the item to remove (do not post sensitive personal contact details publicly).
-- **Pull Request (direct removal):** submit a pull request against the repository removing or correcting the relevant metadata entry.
-- **Private GitHub report:** use GitHub's private reporting option in the repository's **Security** tab (`Report a vulnerability` / private advisory) if you prefer not to post details publicly.
-
-Please include:
-1. Identification of the copyrighted work or trademark.
-2. Exact file path or metadata entry in question.
-3. Proof or statement of authority to act on behalf of the rights holder.
-4. Your preferred GitHub reference for follow-up.
-
-For issues concerning a **live stream URL** appearing dynamically from an upstream community directory, please also submit a removal request directly to the upstream maintainer (`iptv-org/database` or the relevant public playlist repository), as **free-your-tv** synchronizes dynamically from those upstream lists and its blocklist.
-
-Valid repository removal requests are reviewed promptly.
+### Legal Frameworks & Rights
+- **Quebec (`RLRQ, c. P-39.1` / Law 25):** applies where personal information is collected/used/disclosed in the course of carrying on an enterprise (see arts. 3.1–3.3, 8, 8.1–8.2, and art. 17 for transfers outside Quebec).
+- **Canada (`PIPEDA`, s. 4):** applies to commercial activities.
+- **European Union (`GDPR`, arts. 3, 4, 13):** an IP address may constitute personal data under art. 4; legal bases, recipients, transfers, and retention periods must be confirmed per deployment/edition.
 
 ---
 
-## 8. Disclaimer of Warranties and Limitation of Liability
+## 6. Disclaimer & Limitation of Liability
 
-This software is provided **"AS IS"**, without warranty of any kind, express or implied, including but not limited to warranties of merchantability, fitness for a particular purpose, uninterrupted availability, accuracy of program guides, and non-infringement.
+THE SOFTWARE AND ANY PROJECT MATERIALS ARE PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW. The maintainers do not warrant that the software, any directory, stream, programme guide, logo, or external service is accurate, lawful, available, secure, uninterrupted, suitable for a particular purpose, or non-infringing.
 
-In no event shall the authors, maintainers, or contributors be liable for any claim, damages, legal consequences, service interruptions, or other liability arising from, out of, or in connection with the software, third-party streams, external websites, or your use of the application.
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, NO MAINTAINER OR CONTRIBUTOR WILL BE LIABLE FOR INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL LOSS, OR FOR LOSS OF DATA, USE, GOODWILL, REVENUE, OR PROFITS, ARISING FROM OR RELATING TO THE SOFTWARE OR THIRD-PARTY SERVICES, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH LOSS.
 
----
-
-## 9. Jurisdictional Statutory Alignment
-
-**free-your-tv** is architected to align with major open-source, copyright, and privacy frameworks (primary statutory sources verified via Legal Data Hunter):
-
-- **Canada (Federal):** [Copyright Act, R.S.C., 1985, c. C-42](http://laws-lois.justice.gc.ca/eng/acts/C-42/index.html), including the Notice and Notice regime (sections 41.25, 41.26, and 41.27) and technological protection measure provisions (section 41.1). Because the project hosts no media and stores no subscriber records or personal IP logs, it maintains strict technical neutrality and disables DRM/AES decryption.
-- **United States:** Digital Millennium Copyright Act (DMCA), [17 U.S.C. § 512](https://www.law.cornell.edu/uscode/text/17/512) (online service provider liability limitations and notice-and-takedown framework) and [17 U.S.C. § 1201](https://www.law.cornell.edu/uscode/text/17/1201) (prohibition on circumventing technological protection measures).
-- **Quebec (Canada):** *Act respecting the protection of personal information in the private sector*, RLRQ c. P-39.1 (as modernized by Law 25; referenced in [DORS-2003-374](http://laws-lois.justice.gc.ca/fra/reglements/DORS-2003-374/index.html) recognizing substantial similarity under Canadian federal privacy law). By operating with zero accounts, zero analytics, zero tracking cookies, and client-side `localStorage` only, **free-your-tv** follows strict privacy-by-design minimization.
-
----
-
-## 10. Modifications
-
-This policy may be updated at any time by committing changes to `LEGAL.md` in the repository. Continued use of the software after updates constitutes acceptance of the revised terms.
+Nothing in this notice excludes or limits liability, remedies, or rights that cannot lawfully be excluded or limited, including any mandatory consumer rights (or non-excludable liability under Civil Code of Québec arts. 1471, 1474–1476). This notice does not grant permission to use third-party content, does not bind third-party rights holders, and does not assert that continued use after updates constitutes binding contractual acceptance where express assent is required by law.

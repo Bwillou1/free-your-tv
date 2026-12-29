@@ -1,6 +1,6 @@
 # free-your-tv
 
-Reclaim your living room. A clean, ad-free TV experience, ready to watch: no subscriptions, no clutter, no tracking.
+Reclaim your living room. A clean, open-source TV interface (MIT License). The application is free software; access to third-party services, content, and any subscriptions depends exclusively on each official provider.
 
 [English](README.md) | [Français](README.fr.md) | [Español](README.es.md) | [Deutsch](README.de.md)
 

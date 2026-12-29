@@ -1,17 +1,17 @@
 # free-your-tv
 
-Reprenez le contrôle de votre salon. Une expérience TV épurée, sans publicité et prête à regarder : sans abonnement, sans encombrement et sans pistage.
+Interface TV open source (licence MIT) et lecteur HLS web/PWA. L'application est gratuite ; l'accès aux services, contenus et abonnements éventuels dépend exclusivement de chaque fournisseur officiel.
 
 [English](README.md) | [Français](README.fr.md) | [Español](README.es.md) | [Deutsch](README.de.md)
 
 ## Présentation
 
-`free-your-tv` est un lanceur TV et lecteur HLS web/PWA open source (licence MIT). L'application fonctionne sans serveur central, n'héberge aucune vidéo et ne contient aucun lien de flux vidéo codé en dur.
+`free-your-tv` est un lanceur TV et lecteur HLS web/PWA open source (licence MIT). L'application fonctionne sans serveur applicatif central exploité par le projet et ne stocke aucun fichier vidéo sur son propre serveur. En revanche, l'appareil contacte directement des fournisseurs tiers (et peut mettre en cache certaines métadonnées et URL de catalogues dans `localStorage`, `IndexedDB` et `Cache API`).
 
-- **Découverte dynamique :** interroge l'API publique `iptv-org` côté client et vérifie la disponibilité des flux `#EXTM3U` dans le navigateur.
-- **Guide horaire (EPG) 2 heures :** lecture XMLTV à la demande (`epg.pw` compatible CORS et annuaire `iptv-org`).
-- **Télécommande QR décentralisée (Nostr NIP-44) :** appairage téléphone vers TV sans compte, sans mot de passe et sans serveur central.
-- **Bouclier de flux et goulot JSON (`site/config.json`, `site/blocklist.json`) :** refuse les flux DRM, chiffrés, bloqués ou renvoyant HTTP 401/403/451, y compris en cours de lecture.
+- **Découverte dynamique :** interroge l'API publique `iptv-org` côté client, analyse des listes `#EXTM3U` tierces et vérifie la disponibilité technique des flux dans le navigateur (sans certifier les droits ni l'autorisation territoriale).
+- **Guide horaire (EPG) 2 heures :** lecture XMLTV à la demande (`epg.pw`, `epgshare01.online` et annuaire `iptv-org`).
+- **Télécommande QR décentralisée (Nostr NIP-44) :** chiffrement du contenu des messages entre téléphone et TV sans compte ni serveur central ; les relais Nostr voient néanmoins la connexion réseau et les métadonnées publiques des événements.
+- **Bouclier de flux (Web) et configuration distante (`site/config.json`, `site/blocklist.json`) :** sur le client Web, refuse les flux présents dans les listes de blocage actives, DRM, chiffrés ou renvoyant HTTP 401/403/451. Ce contrôle de manifeste n'est **pas** implémenté à l'identique sur Roku (où l'aperçu vidéo automatique a été désactivé).
 - **Interface multilingue (4 langues) :** anglais, français, espagnol et allemand.
 
 ## Liens utiles

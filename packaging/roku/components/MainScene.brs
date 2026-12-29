@@ -79,24 +79,13 @@ sub stopMutedPreview()
 end sub
 
 sub scheduleMutedPreview()
+    ' Disabled for compliance consistency: Roku has no manifest/DRM preflight shield equivalent to the Web client.
     stopMutedPreview()
-    if m.homeView.visible and not m.videoPlayer.visible and not m.settingsOverlay.visible and m.focusedChannel <> invalid then
-        m.previewTimer.control = "start"
-    end if
 end sub
 
 sub startMutedPreview()
-    if not m.homeView.visible or m.videoPlayer.visible or m.settingsOverlay.visible then return
-    if m.homeFocusZone <> "dock" or m.focusedChannel = invalid then return
-    content = CreateObject("roSGNode", "ContentNode")
-    content.url = m.focusedChannel.url
-    content.streamFormat = "hls"
-    content.live = true
-    m.previewVideo.mute = true
-    m.previewVideo.content = content
-    m.previewVideo.visible = true
-    m.previewVideo.control = "play"
-    m.wallpaperCaption.visible = false
+    stopMutedPreview()
+    return
 end sub
 
 sub onPreviewStateChanged()

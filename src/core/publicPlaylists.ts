@@ -171,7 +171,8 @@ async function fetchOnePlaylist(
 
 /**
  * Dynamically fetch and cache supplemental public channels (unmapped iptv-org
- * entries plus legal regional FAST playlists like Pluto TV CA / Samsung TV Plus CA).
+ * entries plus third-party regional FAST playlists; no rights or territorial
+ * authorization is verified by this module).
  */
 export async function getSupplementalPublicChannels(countryCode: string): Promise<LiveChannel[]> {
   const code = countryCode.toUpperCase();
