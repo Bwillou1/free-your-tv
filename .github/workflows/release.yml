@@ -44,25 +44,19 @@ jobs:
       - name: Generate TV platform PNG icons
         run: python3 scripts/generate-tv-icons.py
 
-      - name: Build LG webOS (.ipk)
-        shell: bash
-        run: |
-          mkdir -p release-assets
-          npm install --no-save @webos-tools/cli
-          npx ares-package packaging/webos -o release-assets
-
       - name: Build Android TV / Fire TV (.apk)
         shell: bash
         run: |
           TAG="${GITHUB_REF_NAME#refs/tags/}"
           if [ -z "$TAG" ] || [ "$TAG" = "main" ]; then TAG="dev"; fi
+          mkdir -p release-assets
           rm -rf packaging/android-tv/app/src/main/assets/www
           mkdir -p packaging/android-tv/app/src/main/assets/www
           cp -r dist/. packaging/android-tv/app/src/main/assets/www/
           gradle -p packaging/android-tv assembleDebug --no-daemon
           cp packaging/android-tv/app/build/outputs/apk/debug/app-debug.apk "release-assets/free-your-tv-android-tv-${TAG}.apk"
 
-      - name: Package Roku channel (.zip), Samsung Tizen unsigned (.wgt), and Web/PWA (.zip)
+      - name: Package Web/PWA (.zip), Roku (.zip), and Samsung Tizen unsigned (.wgt)
         shell: bash
         run: |
           TAG="${GITHUB_REF_NAME#refs/tags/}"
@@ -70,6 +64,7 @@ jobs:
           (cd dist && zip -r "../release-assets/free-your-tv-web-${TAG}.zip" .)
           (cd roku && zip -r -X "../release-assets/free-your-tv-roku-${TAG}.zip" manifest source components data images locale -x "*.DS_Store" "*__MACOSX*")
           python3 scripts/tizen/package-wgt.py --output "release-assets/free-your-tv-tizen-unsigned-${TAG}.wgt"
+          (cd release-assets && sha256sum free-your-tv-* > SHA256SUMS.txt)
           ls -lh release-assets
 
       - name: Create or update GitHub Release

@@ -16,7 +16,8 @@ Every platform stays connected to two lightweight JSON files deployed by GitHub 
 | Android TV / Google TV / Fire TV | `packaging/android-tv/` | `.apk` (Kotlin `WebViewAssetLoader` shell) | Self-contained (`dist/` bundled inside APK) | Yes (`config.json` + `blocklist.json`) |
 | Samsung Tizen | `packaging/tizen/` | `.wgt` (Tizen TV web package) | Self-contained (`dist/` bundled inside `.wgt`) | Yes (`config.json` + `blocklist.json`) |
 | Roku OS | `../roku/` | `.zip` (native BrightScript / SceneGraph) | Native Roku channel (`rsg_version=1.3`) | Yes (`config.json` + `blocklist.json`) |
-| LG webOS | `packaging/webos/` | `.ipk` (webOS web app) | Template (`ares-package`) | Yes (`config.json` + `blocklist.json`) |
+
+> Note: `packaging/webos/` contains an untested starter template only. LG webOS is **not supported yet** and is intentionally excluded from GitHub Releases. Contributors who want to help port and test webOS are welcome (see [`../CONTRIBUTING.md`](../CONTRIBUTING.md)).
 
 ## Quick Build Commands
 
@@ -50,15 +51,6 @@ zip -r -X ../free-your-tv-roku.zip manifest source components data images locale
 ```
 
 (The older `packaging/roku/` folder is retained only as a minimal reference skeleton.)
-
-### 4. LG webOS (`.ipk`)
-
-Requires `@webos-tools/cli` (`ares-package`, `ares-install`). Add `icon.png` (80x80) and `largeIcon.png` (130x130) inside `packaging/webos/` before packaging.
-
-```bash
-ares-package packaging/webos
-ares-install com.bwillou1.freeyourtv_1.0.1_all.ipk --device <your-tv>
-```
 
 ## Legal and DMCA Notice
 

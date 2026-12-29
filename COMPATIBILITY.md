@@ -10,7 +10,7 @@ To add your TV model, open a Pull Request or Issue with the model name, OS versi
 | Roku OS | Roku Streaming Stick 4K (Roku OS 16.1.4, `rsg_version=1.3`) | Native BrightScript / SceneGraph `.zip` (`roku/`) | Yes | Yes | Yes | Verified on real hardware; passes Roku Static Analysis with 0 errors |
 | Android TV / Google TV | Native Kotlin `WebViewAssetLoader` shell (`packaging/android-tv/`) | ADB sideload `.apk` (`scripts/android/build-apk.py`) | Ready | Ready | Ready | Self-contained APK with Leanback banner, media keys, and overscan margins; community device reports welcome |
 | Fire TV Stick | Amazon Silk browser or `WebViewAssetLoader` APK | Browser / ADB | Ready | Ready | Ready | Community device reports welcome |
-| LG webOS | webOS browser or `.ipk` (`packaging/webos/`) | Browser / `ares-install` | Browser ready | Browser ready | Browser ready | `.ipk` template available; community device reports welcome |
+| LG webOS | Not supported yet | Planned | No | No | No | Untested starter template in `packaging/webos/`; not in releases. Contributors welcome (see `CONTRIBUTING.md`) |
 
 ## Testing Checklist for Contributors
 

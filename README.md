@@ -54,7 +54,8 @@ Smart TV home screens are increasingly crowded with sponsored tiles, autoplay pr
 | **Samsung Tizen TV** | Self-contained `.wgt` (`scripts/tizen/package-wgt.py`) | [Tizen Guide](packaging/tizen/README.md) | Verified on Samsung Q60C (Tizen 9.0, `armv7`) |
 | **Roku OS** | Native BrightScript / SceneGraph `.zip` (`roku/`) | [Roku Guide](roku/README.md) | Verified on Roku Streaming Stick 4K (Roku OS 16.1.4) |
 | **Android TV / Google TV / Fire TV** | Self-contained APK (`WebViewAssetLoader` + Leanback banner) | [Android TV Guide](packaging/android-tv/README.md) | Ready to sideload (`dist-android/FreeYourTV.apk`) |
-| **LG webOS** | Browser or `.ipk` (`packaging/webos/`) | [Packaging Guide](packaging/README.md) | Browser ready / `.ipk` template |
+
+*LG webOS is not supported yet and is not included in GitHub Releases. If you own an LG webOS TV and want to help build or test a port, see [`CONTRIBUTING.md`](CONTRIBUTING.md).*
 
 See [`COMPATIBILITY.md`](COMPATIBILITY.md) for the full community matrix and how to submit a TV report.
 
@@ -86,7 +87,6 @@ docs/
 packaging/
   android-tv/   Native Kotlin WebViewAssetLoader shell + Leanback banner
   tizen/        Samsung Tizen config.xml, 512x512 icon, ES5 key & platform bridges
-  webos/        LG webOS appinfo.json template
 roku/           Full native BrightScript / SceneGraph channel (rsg_version=1.3)
 scripts/        Self-contained packagers, diagnostics, demos & AI install prompts
 site/           Static landing page, docs, privacy page, config.json & blocklist.json
@@ -125,6 +125,7 @@ cd roku && zip -r -X ../free-your-tv-roku.zip manifest source components data im
 ## Contributing, CI & Legal
 
 - **Automated repository guards (`.github/workflows/`):** Every push and release runs dedicated compliance checks (`compliance.yml`), DMCA/blocklist monitoring (`dmca-watch.yml`), sensitive-file guards (`sensitive-guard.yml`), static Pages deployment (`pages.yml`), and multi-platform release packaging (`release.yml`).
+- **How to contribute:** Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for local setup, PR guidelines, translation rules, and how to help port new platforms (such as LG webOS).
 - **Compatibility reports:** Open a PR or Issue following [`COMPATIBILITY.md`](COMPATIBILITY.md). Never include personal IP addresses, Wi-Fi names, certificates, DUIDs, or stream URLs.
 - **Takedown / blocklist requests:** Use the GitHub Issues / DMCA template or the private Security tab.
 - **Credits & sources:** [`CREDITS.md`](CREDITS.md)
