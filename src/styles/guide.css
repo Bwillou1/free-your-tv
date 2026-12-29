@@ -137,6 +137,8 @@
 
 .tvguide-preview-clock {
   align-self: flex-start;
+  flex-shrink: 0;
+  white-space: nowrap;
   margin-top: 44px;
   font-size: 20px;
   font-weight: 400;

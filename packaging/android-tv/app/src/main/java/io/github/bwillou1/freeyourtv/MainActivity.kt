@@ -2,6 +2,7 @@ package io.github.bwillou1.freeyourtv
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Bundle
 import android.view.KeyEvent
@@ -45,7 +46,12 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.parseColor("#09090B"))
             isFocusable = true
             isFocusableInTouchMode = true
-            webChromeClient = WebChromeClient()
+            webChromeClient = object : WebChromeClient() {
+                override fun getDefaultVideoPoster(): Bitmap {
+                    // Replace Android WebView's default grey play-icon poster with a dark 1x1 frame.
+                    return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+                }
+            }
             webViewClient = object : WebViewClient() {
                 override fun shouldInterceptRequest(
                     view: WebView,
