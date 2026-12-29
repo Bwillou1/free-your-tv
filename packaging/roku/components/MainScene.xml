@@ -17,95 +17,163 @@
       loadDisplayMode="scaleToFill" />
 
     <Rectangle
-      id="scrimTop"
+      id="softWash"
       width="1920"
-      height="340"
-      color="0x09090B90" />
-    <Rectangle
-      id="scrimBottom"
-      translation="[0, 400]"
-      width="1920"
-      height="680"
-      color="0x09090BD8" />
+      height="1080"
+      color="0x09090B44" />
 
-    <Label
-      id="greeting"
-      text="FREE-YOUR-TV"
-      translation="[88, 56]"
-      width="700"
-      color="0xD4D4D8FF"
-      font="font:SmallestSystemFont" />
+    <Group id="homeView">
+      <Label
+        id="greeting"
+        text="FREE-YOUR-TV"
+        translation="[88, 56]"
+        width="700"
+        color="0xE4E4E7FF"
+        font="font:SmallestSystemFont" />
 
-    <Label
-      id="clock"
-      text="00:00"
-      translation="[88, 86]"
-      width="420"
-      color="0xFFFFFFFF"
-      font="font:LargeBoldSystemFont" />
+      <Label
+        id="clock"
+        text="00:00"
+        translation="[88, 86]"
+        width="320"
+        color="0xFFFFFFFF"
+        font="font:LargeBoldSystemFont" />
 
-    <Label
-      id="weather"
-      text=""
-      translation="[88, 152]"
-      width="500"
-      color="0xA1A1AAFF"
-      font="font:SmallSystemFont" />
+      <Label
+        id="weather"
+        text=""
+        translation="[310, 108]"
+        width="400"
+        color="0xE4E4E7FF"
+        font="font:SmallSystemFont" />
 
-    <Label
-      id="meta"
-      text="CA  /  v1.0.1"
-      translation="[1140, 68]"
-      width="692"
-      horizAlign="right"
-      color="0xD4D4D8FF"
-      font="font:SmallSystemFont" />
+      <Rectangle
+        id="settingsBtnBorder"
+        translation="[1632, 62]"
+        width="204"
+        height="64"
+        color="0xFFFFFF30" />
+      <Rectangle
+        id="settingsBtnBg"
+        translation="[1634, 64]"
+        width="200"
+        height="60"
+        color="0x09090BA8" />
+      <Label
+        id="settingsBtnLabel"
+        text="Settings"
+        translation="[1634, 64]"
+        width="200"
+        height="60"
+        horizAlign="center"
+        vertAlign="center"
+        color="0xF4F4F5FF"
+        font="font:SmallSystemFont" />
 
-    <Label
-      id="hint"
-      text="* Reglages  /  Replay: favori"
-      translation="[1140, 106]"
-      width="692"
-      horizAlign="right"
-      color="0x8E8E93FF"
-      font="font:SmallestSystemFont" />
+      <Label
+        id="focusedTitle"
+        text="free-your-tv"
+        translation="[88, 706]"
+        width="1260"
+        color="0xFFFFFFFF"
+        font="font:LargeBoldSystemFont" />
 
-    <Label
-      id="focusedTitle"
-      text="free-your-tv"
-      translation="[88, 420]"
-      width="1400"
-      color="0xFFFFFFFF"
-      font="font:LargeBoldSystemFont" />
+      <Label
+        id="focusedMeta"
+        text=""
+        translation="[88, 768]"
+        width="1100"
+        color="0xD4D4D8FF"
+        font="font:SmallSystemFont" />
 
-    <Label
-      id="focusedMeta"
-      text=""
-      translation="[88, 492]"
-      width="1400"
-      color="0xA1A1AAFF"
-      font="font:SmallSystemFont" />
+      <Rectangle
+        id="guidePillBg"
+        translation="[1568, 718]"
+        width="264"
+        height="58"
+        color="0x09090BB8" />
+      <Label
+        id="guidePillLabel"
+        text="Guide (Down)"
+        translation="[1568, 718]"
+        width="264"
+        height="58"
+        horizAlign="center"
+        vertAlign="center"
+        color="0xF4F4F5FF"
+        font="font:SmallSystemFont" />
 
-    <RowList
-      id="channelRows"
-      translation="[88, 558]"
-      itemComponentName="ChannelCard"
-      numRows="2"
-      itemSize="[1744, 246]"
-      rowItemSize="[[324, 194]]"
-      rowItemSpacing="[[22, 0]]"
-      rowLabelOffset="[[0, 12]]"
-      showRowLabel="[true]"
-      rowLabelColor="0xA1A1AAFF"
-      rowFocusAnimationStyle="floatingFocus"
-      drawFocusFeedback="false"
-      focusXOffset="[0]" />
+      <Rectangle
+        id="dockBand"
+        translation="[66, 816]"
+        width="1788"
+        height="218"
+        color="0x09090B9E" />
+
+      <RowList
+        id="homeDock"
+        translation="[88, 834]"
+        itemComponentName="ChannelCard"
+        numRows="1"
+        itemSize="[1744, 186]"
+        rowItemSize="[[318, 182]]"
+        rowItemSpacing="[[22, 0]]"
+        showRowLabel="[false]"
+        rowFocusAnimationStyle="floatingFocus"
+        drawFocusFeedback="false"
+        focusXOffset="[0]" />
+    </Group>
+
+    <Group id="guideView" visible="false">
+      <Rectangle
+        width="1920"
+        height="1080"
+        color="0x09090BF2" />
+
+      <Label
+        id="guideTitle"
+        text="Guide TV"
+        translation="[88, 56]"
+        width="900"
+        color="0xFFFFFFFF"
+        font="font:LargeBoldSystemFont" />
+
+      <Label
+        id="guideHint"
+        text="OK: play  /  *: favorite  /  Back: home"
+        translation="[1080, 74]"
+        width="752"
+        horizAlign="right"
+        color="0xA1A1AAFF"
+        font="font:SmallSystemFont" />
+
+      <Rectangle
+        translation="[0, 138]"
+        width="1920"
+        height="2"
+        color="0xFFFFFF18" />
+
+      <RowList
+        id="guideRows"
+        translation="[88, 168]"
+        itemComponentName="ChannelCard"
+        numRows="3"
+        itemSize="[1744, 246]"
+        rowItemSize="[[318, 182]]"
+        rowItemSpacing="[[22, 0]]"
+        rowLabelOffset="[[0, 10]]"
+        showRowLabel="[true]"
+        rowLabelColor="0xA1A1AAFF"
+        rowFocusAnimationStyle="floatingFocus"
+        drawFocusFeedback="false"
+        focusXOffset="[0]" />
+    </Group>
 
     <Group id="settingsOverlay" visible="false">
       <Rectangle
         width="1920"
         height="1080"
-        color="0x09090BDD" />
+        color="0x09090BE0" />
       <Rectangle
         translation="[560, 220]"
         width="800"

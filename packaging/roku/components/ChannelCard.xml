@@ -8,47 +8,35 @@
   <children>
     <Rectangle
       id="border"
-      width="324"
-      height="194"
-      color="0xFFFFFF18" />
+      width="318"
+      height="182"
+      color="0xFFFFFF00" />
     <Rectangle
       id="cardBg"
-      translation="[2, 2]"
-      width="320"
-      height="190"
-      color="0x111113EE" />
-    <Label
-      id="numBadge"
-      translation="[16, 12]"
-      width="80"
-      color="0x8E8E93FF"
-      font="font:SmallestSystemFont" />
+      translation="[3, 3]"
+      width="312"
+      height="176"
+      color="0x111114D8" />
     <Label
       id="favBadge"
       text="FAV"
-      translation="[218, 12]"
+      translation="[236, 12]"
       width="62"
       horizAlign="right"
-      color="0xF4F4F5FF"
+      color="0x22C55EFF"
       font="font:SmallestSystemFont"
       visible="false" />
-    <Rectangle
-      id="liveDot"
-      translation="[292, 19]"
-      width="10"
-      height="10"
-      color="0x22C55EFF" />
     <Poster
       id="logo"
-      translation="[60, 44]"
-      width="200"
-      height="92"
+      translation="[46, 28]"
+      width="226"
+      height="100"
       loadDisplayMode="scaleToFit" />
     <Label
       id="fallbackTitle"
-      translation="[16, 72]"
-      width="288"
-      height="50"
+      translation="[18, 56]"
+      width="282"
+      height="54"
       horizAlign="center"
       vertAlign="center"
       wrap="true"
@@ -56,10 +44,10 @@
       font="font:SmallBoldSystemFont" />
     <Label
       id="title"
-      translation="[16, 152]"
-      width="288"
-      horizAlign="left"
-      color="0xD4D4D8FF"
+      translation="[18, 138]"
+      width="282"
+      horizAlign="center"
+      color="0xA1A1AAFF"
       font="font:SmallestSystemFont" />
   </children>
 </component>
