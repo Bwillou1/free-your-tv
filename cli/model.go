@@ -21,6 +21,7 @@ const (
 	viewPairCodeInput
 	viewWorking
 	viewResult
+	viewLogs
 )
 
 type tickMsg time.Time
@@ -50,8 +51,17 @@ type model struct {
 	workingMsg  string
 	frame       int
 	result      doneMsg
+	logs        []string
 	logger      *log.Logger
 	quitting    bool
+}
+
+func (m *model) addLog(entry string) {
+	ts := time.Now().Format("15:04:05")
+	m.logs = append(m.logs, fmt.Sprintf("[%s] %s", ts, entry))
+	if len(m.logs) > 20 {
+		m.logs = m.logs[len(m.logs)-20:]
+	}
 }
 
 func initialModel(logger *log.Logger, locale Locale) model {
@@ -66,6 +76,7 @@ func initialModel(logger *log.Logger, locale Locale) model {
 		adbPath: adb,
 		adbErr:  err,
 		devices: devs,
+		logs:    []string{fmt.Sprintf("[%s] FreeYourTV CLI v%s started (%d device(s))", time.Now().Format("15:04:05"), version, len(devs))},
 		logger:  logger,
 	}
 }
@@ -95,6 +106,7 @@ func (m model) menuItems() []string {
 		s.MenuRemoteCheck,
 		s.MenuLanguage,
 		s.MenuDiag,
+		s.MenuLogs,
 		s.MenuQuit,
 	}
 }
@@ -185,6 +197,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case remoteStatusMsg:
 		m.remote = msg.status
 		m.remoteReady = true
+		m.addLog(fmt.Sprintf("config.json online=%v latest=v%s update=%v forced=%v blocklist=%v", msg.status.Online, msg.status.LatestVersion, msg.status.HasUpdate, msg.status.Forced, msg.status.BlocklistOK))
 		if m.state == viewWorking && m.workingMsg == s.WorkingRemote {
 			m.state = viewResult
 			m.result = m.buildRemoteReport()
@@ -198,8 +211,10 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.devices, _ = listADBDevices(m.adbPath)
 		}
 		if msg.err != nil {
+			m.addLog("ERROR: " + msg.title + " - " + msg.err.Error())
 			m.logger.Error(msg.title, "err", msg.err)
 		} else {
+			m.addLog("OK: " + msg.title)
 			m.logger.Info(msg.title)
 		}
 		return m, nil
@@ -286,7 +301,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					}
 					m.state = viewResult
 					m.result = doneMsg{title: s.DiagTitle, lines: lines}
-				case 6: // Quit
+				case 6: // Live logs
+					m.state = viewLogs
+				case 7: // Quit
 					m.quitting = true
 					return m, tea.Quit
 				}
@@ -387,7 +404,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				}
 			}
 
-		case viewResult:
+		case viewResult, viewLogs:
 			switch msg.String() {
 			case "ctrl+c", "q":
 				m.quitting = true
@@ -534,6 +551,19 @@ func (m model) View() string {
 		}
 		for _, line := range m.result.lines {
 			b.WriteString("  " + line + "\n")
+		}
+		body = panelStyle.Render(strings.TrimRight(b.String(), "\n")) +
+			"\n" + hintStyle.Render(s.HintResult)
+
+	case viewLogs:
+		var b strings.Builder
+		b.WriteString(titleStyle.Render(s.LogsTitle) + "\n\n")
+		if len(m.logs) == 0 {
+			b.WriteString(hintStyle.Render(s.LogsEmpty))
+		} else {
+			for _, line := range m.logs {
+				b.WriteString(subtitleStyle.Render("│ ") + line + "\n")
+			}
 		}
 		body = panelStyle.Render(strings.TrimRight(b.String(), "\n")) +
 			"\n" + hintStyle.Render(s.HintResult)

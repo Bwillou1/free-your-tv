@@ -31,7 +31,10 @@ type Strings struct {
 	MenuRemoteCheck  string
 	MenuLanguage     string
 	MenuDiag         string
+	MenuLogs         string
 	MenuQuit         string
+	LogsTitle        string
+	LogsEmpty        string
 	SelectTV         string
 	EnterIP          string
 	EnterPairAddr    string
@@ -111,7 +114,10 @@ func getStrings(l Locale) Strings {
 			MenuRemoteCheck:   "Vérifier config.json et les mises à jour en direct",
 			MenuLanguage:      "Changer de langue  [FR -> ES]",
 			MenuDiag:          "Diagnostic des outils et TV connectées",
+			MenuLogs:          "Voir les journaux en direct (Logs)",
 			MenuQuit:          "Quitter",
+			LogsTitle:         "Journaux en direct (FreeYourTV CLI)",
+			LogsEmpty:         "Aucun événement enregistré pour l'instant.",
 			SelectTV:          "Choisis une TV connectée :",
 			EnterIP:           "Adresse IP de la TV (le port :5555 est ajouté automatiquement) :",
 			EnterPairAddr:     "IP:PORT de jumelage affiché sur la TV :",
@@ -162,7 +168,10 @@ func getStrings(l Locale) Strings {
 			MenuRemoteCheck:   "Comprobar config.json y actualizaciones en vivo",
 			MenuLanguage:      "Cambiar idioma  [ES -> DE]",
 			MenuDiag:          "Diagnóstico de herramientas y TV conectadas",
+			MenuLogs:          "Ver registros en vivo (Logs)",
 			MenuQuit:          "Salir",
+			LogsTitle:         "Registros en vivo (FreeYourTV CLI)",
+			LogsEmpty:         "Aún no hay eventos registrados.",
 			SelectTV:          "Elige una TV conectada:",
 			EnterIP:           "Dirección IP de la TV (el puerto :5555 se añade solo):",
 			EnterPairAddr:     "IP:PUERTO mostrado en la TV:",
@@ -213,7 +222,10 @@ func getStrings(l Locale) Strings {
 			MenuRemoteCheck:   "config.json und Updates live prüfen",
 			MenuLanguage:      "Sprache wechseln  [DE -> EN]",
 			MenuDiag:          "Diagnose von Tools und verbundenen TVs",
+			MenuLogs:          "Live-Logs anzeigen",
 			MenuQuit:          "Beenden",
+			LogsTitle:         "Live-Logs (FreeYourTV CLI)",
+			LogsEmpty:         "Noch keine Einträge vorhanden.",
 			SelectTV:          "Verbundenen TV auswählen:",
 			EnterIP:           "TV-IP-Adresse (Port :5555 wird automatisch ergänzt):",
 			EnterPairAddr:     "IP:PORT vom TV-Bildschirm:",
@@ -264,7 +276,10 @@ func getStrings(l Locale) Strings {
 			MenuRemoteCheck:   "Check live config.json & updates",
 			MenuLanguage:      "Switch language  [EN -> FR]",
 			MenuDiag:          "Diagnostics for local tools & connected TVs",
+			MenuLogs:          "View live logs",
 			MenuQuit:          "Quit",
+			LogsTitle:         "Live Logs (FreeYourTV CLI)",
+			LogsEmpty:         "No events recorded yet.",
 			SelectTV:          "Select a connected TV:",
 			EnterIP:           "Enter TV IP address (port :5555 added automatically):",
 			EnterPairAddr:     "Pairing IP:PORT shown on TV:",
