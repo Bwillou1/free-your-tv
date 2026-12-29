@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="MainScene" extends="Scene">
+  <script type="text/brightscript" uri="pkg:/components/MainScene.brs" />
+  <children>
+    <Rectangle
+      id="bg"
+      width="1920"
+      height="1080"
+      color="0x09090BFF" />
+    <Label
+      id="title"
+      text="free-your-tv"
+      translation="[120, 420]"
+      width="1680"
+      horizAlign="left"
+      color="0xF4F4F5FF"
+      font="font:LargeBoldSystemFont" />
+    <Label
+      id="subtitle"
+      text="Roku OS does not support remote HTML/JS WebViews. Open https://bwillou1.github.io/free-your-tv/app/ on a Smart TV browser, PC, or tablet, or extend this BrightScript starter with your own public API feed."
+      translation="[120, 500]"
+      width="1400"
+      wrap="true"
+      color="0x8E8E93FF"
+      font="font:SmallSystemFont" />
+  </children>
+</component>

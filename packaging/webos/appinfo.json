@@ -1,0 +1,16 @@
+{
+  "id": "com.bwillou1.freeyourtv",
+  "version": "0.1.0",
+  "vendor": "William Guindon",
+  "type": "web",
+  "main": "index.html",
+  "title": "free-your-tv",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "resolution": "1920x1080",
+  "bgColor": "#09090b",
+  "disableBackHistoryAPI": false,
+  "requiredPermissions": [
+    "network"
+  ]
+}
