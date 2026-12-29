@@ -43,7 +43,7 @@ External services that may be contacted directly by the user's device include (s
 > **No public DMCA issues / no email address published here.** Do **not** post statutory legal notices, personal addresses, phone numbers, credentials, private keys, or non-public evidence in a public GitHub issue, comment, or pull request.
 
 - **For content hosted on GitHub** (code, files, releases, or pages hosted by GitHub), use [GitHub's official DMCA takedown process](https://docs.github.com/en/site-policy/content-removal-policies/dmca-takedown-policy). An issue in `Bwillou1/free-your-tv` does not replace GitHub's process.
-- **For rights-holder requests concerning non-GitHub elements controlled by the Project**, a private contact channel must be configured by the maintainer (`[PRIVATE RIGHTS CONTACT — to be configured]`). Do not use GitHub Private Vulnerability Reporting as a substitute for a formal IP notice channel.
+- **For rights-holder requests concerning non-GitHub elements controlled by the Project**, use the [private notice form](https://forms.gle/urCYH4BS1yDmVh2L9) (responses are kept private and are not published on GitHub). Do not use GitHub Private Vulnerability Reporting as a substitute for a formal IP notice channel.
 - **Technical blocklist corrections (no personal data, no legal notices)** may be submitted using `.github/ISSUE_TEMPLATE/dmca_or_blocklist.yml`.
 
 ### Jurisdiction-Specific Notes (No Automatic Safe Harbor Claim)
