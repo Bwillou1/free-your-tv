@@ -96,14 +96,28 @@
 }
 
 .pairing-qr {
-  width: 260px;
-  min-height: 260px;
+  width: 240px;
+  min-height: 240px;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: 12px;
   background: #ffffff;
+  color: #09090b;
+}
+
+.pairing-qr .spinner {
+  border-color: rgba(9, 9, 11, 0.16);
+  border-top-color: #09090b;
+}
+
+.pairing-qr-fallback {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #09090b;
 }
 
 .pairing-qr img {
@@ -401,19 +415,25 @@
   background: rgba(255, 255, 255, 0.045);
 }
 
+.settings-credits-section {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 18px;
+}
+
 .settings-credits-layout {
   display: flex;
-  align-items: flex-start;
-  gap: 18px;
+  align-items: center;
+  gap: 16px;
 }
 
 .settings-repo-qr {
-  flex: 0 0 112px;
-  width: 112px;
-  height: 112px;
-  border-radius: 10px;
+  flex: 0 0 80px;
+  width: 80px;
+  height: 80px;
+  border-radius: 8px;
   overflow: hidden;
   background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -428,27 +448,44 @@
 .settings-credits-copy {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
+}
+
+.settings-credits-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #8e8e93;
 }
 
 .settings-credits-links {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.settings-credits-sep {
+  color: rgba(255, 255, 255, 0.2);
+  font-size: 12px;
 }
 
 .settings-credits-link {
-  color: #22c55e;
-  font-family: var(--font-mono);
+  color: #d4d4d8;
   font-size: 12px;
+  font-weight: 500;
   text-decoration: none;
-  word-break: break-all;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  padding-bottom: 1px;
+  transition: color 0.15s ease, border-color 0.15s ease;
 }
 
 .settings-credits-link:hover,
 .settings-credits-link:focus-visible {
-  text-decoration: underline;
+  color: #ffffff;
+  border-bottom-color: #ffffff;
 }
 
 [data-role='shield-status'][data-status='ready'] {

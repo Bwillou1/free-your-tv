@@ -101,6 +101,8 @@ interface CacheEnvelope<T> {
   data: T;
 }
 
+import { isGateEnabled } from './remoteGate';
+
 const DEFAULT_TTL_MS = 6 * 60 * 60 * 1000;
 const DB_NAME = 'free-your-tv-client';
 const DB_VERSION = 1;
@@ -265,6 +267,9 @@ async function loadWithCache<T>(
   parse: (response: Response) => Promise<T>,
   options: FetchOptions
 ): Promise<T> {
+  if (!isGateEnabled()) {
+    throw new Error('Remote gate is disabled.');
+  }
   const ttlMs = options.ttlMs ?? DEFAULT_TTL_MS;
   if (!options.force) {
     const cached = await readSnapshot(key);

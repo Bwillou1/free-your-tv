@@ -67,21 +67,26 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
   let shieldStatus = props.getShieldStatus();
   let destroyed = false;
 
+  let pairingQrError = false;
+
   const startPairingIfNeeded = (): void => {
     if (pairingStarted) return;
     pairingStarted = true;
+    pairingQrError = false;
     void toDataURL(pairingUrl, {
-      width: 260,
+      width: 240,
       margin: 2,
       errorCorrectionLevel: 'M',
-      color: { dark: '#05070c', light: '#ffffff' }
+      color: { dark: '#09090b', light: '#ffffff' }
     })
       .then((dataUrl) => {
         qrDataUrl = dataUrl;
+        pairingQrError = false;
         updatePairing();
       })
       .catch(() => {
         qrDataUrl = '';
+        pairingQrError = true;
         updatePairing();
       });
     void props.pairing.start();
@@ -182,18 +187,20 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
           </div>
         </div>
 
-        <div class="settings-section">
+        <div class="settings-section settings-credits-section">
           <span class="settings-section-title">${t('settings.legalSection')}</span>
           <div class="settings-credits-layout">
             <div class="settings-repo-qr" data-role="repo-qr" aria-label="GitHub repository QR code"></div>
             <div class="settings-credits-copy">
-              <p class="glass-modal-text">${t('settings.licenseText')}</p>
-              <p class="glass-modal-text">${t('settings.creditsText')}</p>
-              <div class="settings-credits-links">
-                <a class="settings-credits-link" href="https://github.com/Bwillou1/free-your-tv" target="_blank" rel="noopener noreferrer">github.com/Bwillou1/free-your-tv</a>
-                <a class="settings-credits-link" href="https://bwillou1.github.io/free-your-tv/app/?lang=${encodeURIComponent(activeLocale)}&region=${encodeURIComponent(preferences.region)}" target="_blank" rel="noopener noreferrer">bwillou1.github.io/free-your-tv/app (${escapeHtml(activeLocale.toUpperCase())} / ${escapeHtml(preferences.region)})</a>
+              <p class="settings-credits-text">${t('settings.licenseText')}</p>
+              <p class="settings-credits-text">${t('settings.creditsText')}</p>
+              <nav class="settings-credits-links" aria-label="Project links">
+                <a class="settings-credits-link" href="https://github.com/Bwillou1/free-your-tv" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <span class="settings-credits-sep" aria-hidden="true">/</span>
+                <a class="settings-credits-link" href="https://bwillou1.github.io/free-your-tv/app/?lang=${encodeURIComponent(activeLocale)}&region=${encodeURIComponent(preferences.region)}" target="_blank" rel="noopener noreferrer">${escapeHtml(activeLocale.toUpperCase())}-${escapeHtml(preferences.region)}</a>
+                <span class="settings-credits-sep" aria-hidden="true">/</span>
                 <a class="settings-credits-link" href="https://github.com/iptv-org/database" target="_blank" rel="noopener noreferrer">${t('settings.creditsLink')}</a>
-              </div>
+              </nav>
             </div>
           </div>
         </div>
@@ -310,12 +317,16 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
       status.dataset.status = pairingStatus;
     }
     const qr = overlay.querySelector<HTMLElement>('[data-role="pairing-qr"]');
-    if (qr && qrDataUrl) {
-      qr.innerHTML = `<img src="${qrDataUrl}" alt="${t('pairing.title')}" width="260" height="260" />`;
+    if (qr) {
+      if (qrDataUrl) {
+        qr.innerHTML = `<img src="${qrDataUrl}" alt="${t('pairing.title')}" width="240" height="240" />`;
+      } else if (pairingQrError) {
+        qr.innerHTML = `<span class="pairing-qr-fallback">${escapeHtml(shortPairCode())}</span>`;
+      }
     }
     const repoQr = overlay.querySelector<HTMLElement>('[data-role="repo-qr"]');
     if (repoQr && repoQrDataUrl) {
-      repoQr.innerHTML = `<img src="${repoQrDataUrl}" alt="GitHub Bwillou1/free-your-tv" width="112" height="112" />`;
+      repoQr.innerHTML = `<img src="${repoQrDataUrl}" alt="GitHub Bwillou1/free-your-tv" width="80" height="80" />`;
     }
   };
 
@@ -398,7 +409,7 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
   });
 
   void toDataURL('https://github.com/Bwillou1/free-your-tv', {
-    width: 112,
+    width: 80,
     margin: 1,
     errorCorrectionLevel: 'M',
     color: { dark: '#09090b', light: '#ffffff' }
