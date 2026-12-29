@@ -22,9 +22,9 @@
       visible="false" />
     <Poster
       id="logo"
-      translation="[34, 26]"
-      width="240"
-      height="92"
+      translation="[42, 30]"
+      width="224"
+      height="84"
       loadDisplayMode="scaleToFit" />
     <Label
       id="fallbackTitle"

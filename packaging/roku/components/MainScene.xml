@@ -19,7 +19,7 @@
     <Poster
       id="scrimTop"
       width="1920"
-      height="220"
+      height="260"
       loadDisplayMode="scaleToFill"
       uri="pkg:/images/scrim_top.png" />
 
@@ -96,23 +96,23 @@
       <!-- Rounded frosted GUIDE TV strip matching web UI -->
       <Poster
         id="guideStripBg"
-        translation="[132, 636]"
+        translation="[132, 628]"
         width="1656"
-        height="74"
+        height="82"
         uri="pkg:/images/guide_strip.png" />
 
       <Label
         id="guideStripLabel"
         text="GUIDE TV"
-        translation="[166, 658]"
+        translation="[166, 656]"
         width="140"
-        color="0xD4D4D8FF"
+        color="0xE4E4E7FF"
         font="font:SmallestSystemFont" />
 
       <Label
         id="guideStripNowTag"
         text="EN DIRECT"
-        translation="[318, 646]"
+        translation="[318, 638]"
         width="300"
         color="0xA1A1AAFF"
         font="font:SmallestSystemFont" />
@@ -122,12 +122,12 @@
         text=""
         translation="[318, 668]"
         width="1160"
-        color="0xF4F4F5FF"
+        color="0xFFFFFFFF"
         font="font:SmallSystemFont" />
 
       <Poster
         id="guidePillImg"
-        translation="[1532, 650]"
+        translation="[1532, 646]"
         width="232"
         height="46"
         uri="pkg:/images/pill_btn.png" />
@@ -135,12 +135,12 @@
       <Label
         id="guidePillLabel"
         text="Ouvrir le guide"
-        translation="[1532, 650]"
+        translation="[1532, 646]"
         width="232"
         height="46"
         horizAlign="center"
         vertAlign="center"
-        color="0xF4F4F5FF"
+        color="0xFFFFFFFF"
         font="font:SmallestSystemFont" />
 
       <Label

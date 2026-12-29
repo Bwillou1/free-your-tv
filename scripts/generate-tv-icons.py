@@ -171,15 +171,15 @@ def main() -> None:
     make_logo_icon(1920, 1080, roku_img / "splash_screen_fhd.png")
 
     # Roku OS liquid-glass rounded UI assets & smooth alpha gradients
-    make_vertical_gradient(roku_img / "scrim_top.png", 64, 220, 150, 0)
-    make_vertical_gradient(roku_img / "scrim_bottom.png", 64, 520, 0, 225)
+    make_vertical_gradient(roku_img / "scrim_top.png", 64, 260, 205, 0)
+    make_vertical_gradient(roku_img / "scrim_bottom.png", 64, 520, 0, 228)
     make_rounded_panel(
         roku_img / "dock_glass.png", 1656, 212, 22,
         fill=(9, 9, 11, 194), border=(255, 255, 255, 36), border_width=1, top_highlight_alpha=72
     )
     make_rounded_panel(
-        roku_img / "guide_strip.png", 1656, 74, 18,
-        fill=(9, 9, 11, 186), border=(255, 255, 255, 36), border_width=1, top_highlight_alpha=64
+        roku_img / "guide_strip.png", 1656, 82, 18,
+        fill=(9, 9, 11, 200), border=(255, 255, 255, 40), border_width=1, top_highlight_alpha=72
     )
     make_rounded_panel(
         roku_img / "pill_btn.png", 232, 46, 23,
