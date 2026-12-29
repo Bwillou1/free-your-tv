@@ -1,0 +1,214 @@
+name: PR Advisory Review Bots
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  legal-dmca-bot:
+    name: Legal & DMCA Bot
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Audit PR for DMCA, stream URLs, and blocklist changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess
+
+          base, head = os.environ["BASE_SHA"], os.environ["HEAD_SHA"]
+          diff = subprocess.check_output(["git", "diff", "-U0", f"{base}...{head}"], text=True, errors="ignore")
+          added = []
+          removed = []
+          current_file = ""
+          for line in diff.splitlines():
+              if line.startswith("+++ b/"):
+                  current_file = line[6:]
+              elif line.startswith("+") and not line.startswith("+++"):
+                  added.append((current_file, line[1:]))
+              elif line.startswith("-") and not line.startswith("---"):
+                  removed.append((current_file, line[1:]))
+
+          stream_re = re.compile(r"https?://[^\s'\"`<>]+\.(?:m3u8|m3u|mpd)(?:[?#][^\s'\"`<>]*)?", re.I)
+          drm_re = re.compile(r"(#KODIPROP|license_key|license_type|cors-anywhere|hdnea=|hdnts=)", re.I)
+          findings = []
+
+          for fpath, text in added:
+              if fpath.endswith((".md", ".yml", ".yaml")):
+                  continue
+              for m in stream_re.finditer(text):
+                  url = m.group(0).lower()
+                  if "example.org/" in url or "example.com/" in url:
+                      continue
+                  if "raw.githubusercontent.com/iptv-org/iptv/master/streams/${" in m.group(0):
+                      continue
+                  findings.append(f"BLOCKER: Hardcoded stream URL in `{fpath}`: `{m.group(0)[:90]}`")
+              if drm_re.search(text) and "streamGuard.ts" not in fpath and "publicPlaylists.ts" not in fpath and "config.json" not in fpath:
+                  findings.append(f"WARNING: DRM/token/CORS-proxy keyword in `{fpath}`: `{text.strip()[:90]}`")
+
+          removed_bl = [t for f, t in removed if f == "site/blocklist.json" and ('"domain"' in t or '"channel"' in t)]
+          if removed_bl:
+              findings.append(f"WARNING: {len(removed_bl)} entry line(s) removed from `site/blocklist.json`. Review carefully before merging.")
+
+          changed_cfg = [t for f, t in added if f == "site/config.json" and re.search(r'"(?:enabled|blockDrm|blockTokenAuth|blockLicenseDirectives|blockVodFiles|remotePairing)"\s*:\s*false', t)]
+          if changed_cfg:
+              findings.append("WARNING: Critical switch disabled in `site/config.json`. Verify this is intentional.")
+
+          report = ["## Legal & DMCA Bot", ""]
+          if findings:
+              report.extend(f"- {item}" for item in findings)
+          else:
+              report.append("- OK: No hardcoded stream URLs, DRM/proxy keywords, or risky blocklist removals detected.")
+
+          text_out = "\n".join(report) + "\n"
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+              out.write(text_out)
+          print(text_out)
+          if any(f.startswith("BLOCKER:") for f in findings):
+              raise SystemExit(1)
+          PY
+
+  security-privacy-bot:
+    name: Security & Privacy Bot
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Audit PR for secrets, trackers, and unsafe patterns
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess
+
+          base, head = os.environ["BASE_SHA"], os.environ["HEAD_SHA"]
+          diff = subprocess.check_output(["git", "diff", "-U0", f"{base}...{head}"], text=True, errors="ignore")
+          added = []
+          current_file = ""
+          for line in diff.splitlines():
+              if line.startswith("+++ b/"):
+                  current_file = line[6:]
+              elif line.startswith("+") and not line.startswith("+++"):
+                  added.append((current_file, line[1:]))
+
+          secret_re = re.compile(r"(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AIza[0-9A-Za-z\-_]{20,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9]{20,})")
+          tracker_re = re.compile(r"(google-analytics\.com|googletagmanager\.com|doubleclick\.net|connect\.facebook\.net|mixpanel\.com|amplitude\.com)", re.I)
+          unsafe_re = re.compile(r"\b(eval\(|new Function\(|document\.write\()")
+          http_re = re.compile(r"http://(?!localhost|127\.0\.0\.1|www\.w3\.org|example\.(?:com|org))[a-z0-9.-]+\.[a-z]{2,}", re.I)
+
+          findings = []
+          for fpath, text in added:
+              if secret_re.search(text):
+                  findings.append(f"BLOCKER: Possible secret/API key in `{fpath}`.")
+              if tracker_re.search(text):
+                  findings.append(f"WARNING: Third-party tracker/analytics domain in `{fpath}`.")
+              if unsafe_re.search(text) and fpath.endswith((".ts", ".js", ".html")):
+                  findings.append(f"WARNING: Unsafe JS execution pattern in `{fpath}`: `{text.strip()[:80]}`")
+              if http_re.search(text) and fpath.endswith((".ts", ".js", ".html", ".json")):
+                  findings.append(f"INFO: Plain HTTP URL in `{fpath}`: `{http_re.search(text).group(0)}`")
+
+          report = ["## Security & Privacy Bot", ""]
+          if findings:
+              report.extend(f"- {item}" for item in findings)
+          else:
+              report.append("- OK: No secrets, trackers, or unsafe execution patterns detected.")
+
+          text_out = "\n".join(report) + "\n"
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+              out.write(text_out)
+          print(text_out)
+          if any(f.startswith("BLOCKER:") for f in findings):
+              raise SystemExit(1)
+          PY
+
+  architecture-i18n-bot:
+    name: Architecture & i18n Bot
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Audit PR for AGENTS.md rules and locale sync
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+
+          base, head = os.environ["BASE_SHA"], os.environ["HEAD_SHA"]
+          changed_files = subprocess.check_output(["git", "diff", "--name-only", f"{base}...{head}"], text=True).splitlines()
+          diff = subprocess.check_output(["git", "diff", "-U0", f"{base}...{head}"], text=True, errors="ignore")
+
+          findings = []
+
+          # 1. Check locale key parity across en, fr, es, de
+          locales = ["en", "fr", "es", "de"]
+          def flatten(obj, prefix=""):
+              keys = set()
+              for k, v in obj.items():
+                  full = f"{prefix}.{k}" if prefix else k
+                  if isinstance(v, dict):
+                      keys |= flatten(v, full)
+                  else:
+                      keys.add(full)
+              return keys
+
+          locale_keys = {}
+          for loc in locales:
+              path = f"src/i18n/{loc}.json"
+              if os.path.exists(path):
+                  with open(path, encoding="utf-8") as f:
+                      locale_keys[loc] = flatten(json.load(f))
+          if len(locale_keys) == 4:
+              ref = locale_keys["en"]
+              for loc in ("fr", "es", "de"):
+                  missing = sorted(ref - locale_keys[loc])
+                  extra = sorted(locale_keys[loc] - ref)
+                  if missing:
+                      findings.append(f"WARNING: `src/i18n/{loc}.json` is missing {len(missing)} key(s): {', '.join(missing[:5])}")
+                  if extra:
+                      findings.append(f"INFO: `src/i18n/{loc}.json` has {len(extra)} extra key(s): {', '.join(extra[:5])}")
+
+          # 2. Check em-dash / en-dash rule in Markdown files
+          current_file = ""
+          for line in diff.splitlines():
+              if line.startswith("+++ b/"):
+                  current_file = line[6:]
+              elif line.startswith("+") and not line.startswith("+++") and current_file.endswith(".md"):
+                  if "—" in line or "–" in line:
+                      findings.append(f"INFO: Em/en-dash added in `{current_file}` (AGENTS.md prefers colons/commas/hyphens).")
+                      break
+
+          # 3. Check for large single-file additions
+          numstat = subprocess.check_output(["git", "diff", "--numstat", f"{base}...{head}"], text=True)
+          for row in numstat.splitlines():
+              parts = row.split("\t")
+              if len(parts) == 3 and parts[0].isdigit() and int(parts[0]) >= 500:
+                  findings.append(f"INFO: Large addition ({parts[0]} lines) in `{parts[2]}` — consider modularizing.")
+
+          report = ["## Architecture & i18n Bot", ""]
+          if findings:
+              report.extend(f"- {item}" for item in findings)
+          else:
+              report.append("- OK: All 4 locales in sync, style rules clean, and changes look modular.")
+
+          text_out = "\n".join(report) + "\n"
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+              out.write(text_out)
+          print(text_out)
+          PY
