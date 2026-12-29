@@ -41,6 +41,8 @@ def _is_allowed_public_index(raw_url: str) -> bool:
         return True
     if raw_url.lower() == "https://raw.githubusercontent.com/free-tv/iptv/master/playlist.m3u8":
         return True
+    if raw_url.startswith("https://raw.githubusercontent.com/iptv-org/iptv/master/streams/${"):
+        return True
     return False
 
 
