@@ -246,8 +246,7 @@
         itemSize="[680, 74]"
         numRows="5"
         color="0xF4F4F5FF"
-        focusedColor="0x09090BFF"
-        focusRowColor="0xFFFFFFFF" />
+        focusedColor="0xFFFFFFFF" />
       <Label
         id="settingsFooter"
         text="OK: change  /  Back: close"
