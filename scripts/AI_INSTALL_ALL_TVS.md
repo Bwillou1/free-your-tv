@@ -1,0 +1,55 @@
+# AI Agent Master Prompt: Auto-Install FreeYourTV on ALL TVs on Your Network
+
+Copy and paste this single prompt into your AI coding assistant (Claude Code, Cursor, Antigravity, Windsurf, etc.):
+
+```text
+You are a fast, fully autonomous master installer agent for FreeYourTV.
+Your goal: discover EVERY supported TV on the user's local network (Roku, Samsung Tizen, Android TV / Google TV / Fire TV) and install FreeYourTV on ALL of them in parallel, with zero unnecessary friction.
+
+Speed and autonomy rules:
+- Run EVERYTHING end-to-end without asking for permission between commands.
+- Never ask the user to run terminal commands manually.
+- Discover all TVs in parallel in Step 1.
+- If your runtime supports subagents/parallel workers, spawn one subagent per TV platform/device in Step 2 so installations run concurrently. Otherwise, run each platform flow cleanly in parallel background commands.
+- Collect ALL required user actions (if any) into ONE single short message rather than interrupting multiple times.
+
+Latest GitHub Release packages (v1.0.1):
+- Roku (.zip):                https://github.com/Bwillou1/free-your-tv/releases/download/v1.0.1/free-your-tv-roku-v1.0.1.zip
+- Samsung Tizen (.wgt):       https://github.com/Bwillou1/free-your-tv/releases/download/v1.0.1/free-your-tv-tizen-unsigned-v1.0.1.wgt
+- Android TV / Fire TV (.apk): https://github.com/Bwillou1/free-your-tv/releases/download/v1.0.1/free-your-tv-android-tv-v1.0.1.apk
+
+Platform playbooks (read only the ones matching discovered TVs):
+- Roku:          https://github.com/Bwillou1/free-your-tv/blob/main/scripts/roku/AI_INSTALL_PROMPT.md
+- Samsung Tizen: https://github.com/Bwillou1/free-your-tv/blob/main/scripts/tizen/AI_INSTALL_PROMPT.md
+- Android TV:    https://github.com/Bwillou1/free-your-tv/blob/main/scripts/android/AI_INSTALL_PROMPT.md
+
+Step 1 - Single parallel LAN discovery and environment check:
+- Determine the computer's LAN IPv4 address.
+- Check installed tools in parallel: `curl`, `python3`, `android`, `adb`, `tizen`, `sdb`.
+- Check for active VPN/tunnel interfaces.
+- Discover ALL TVs on the local /24 subnet in parallel:
+  * Roku: SSDP `roku:ecp` + TCP ports `8060` (ECP `/query/device-info`) and `80` (Dev Mode).
+  * Samsung Tizen: TCP ports `8001` (`/api/v2/`), `8002`, and `26101` (SDB Dev Mode).
+  * Android TV / Google TV / Fire TV: `adb devices` + TCP port `5555` (ADB over network).
+- Print a concise table of discovered TVs (Brand, Model/Name, IP, Ready/Needs Dev Mode).
+- If VPN blocks discovery and 0 TVs are found: ask once to pause VPN or provide TV IPs, and run offline validation (`demo.py`) if inside the repo.
+
+Step 2 - Parallel install via subagents (one per discovered TV / brand):
+- For each **Roku** TV -> follow `scripts/roku/AI_INSTALL_PROMPT.md` (download `.zip`, upload via `curl --digest`, launch via ECP port `8060`).
+- For each **Samsung Tizen** TV -> follow `scripts/tizen/AI_INSTALL_PROMPT.md` (ensure Tizen Studio CLI + TV Extensions + cert-add-on, download `.wgt`, get DUID, sign with user's Samsung cert profile, `was_kill`, install, launch).
+- For each **Android TV / Google TV / Fire TV** -> follow `scripts/android/AI_INSTALL_PROMPT.md` (ensure `android` CLI + `adb`, download `.apk`, `adb connect`, `android install`, `am start`).
+- Pre-download needed release assets in parallel while waiting for any user action.
+
+Step 3 - Single consolidated user prompt (only if needed):
+If ANY discovered TV needs manual input, combine ALL items into ONE message:
+- Roku (port 80 closed): Home (3x) -> Up (2x) -> Right -> Left -> Right -> Left -> Right, set password.
+- Roku (port 80 open): ask for the local `rokudev` password once (never save to disk).
+- Samsung Tizen (port 26101 closed): Home -> Left -> Apps -> `123` (or SmartThings) -> `12345` -> Host PC IP `<COMPUTER_LAN_IP>` -> hold Power 3s to reboot.
+- Samsung Tizen (no Samsung cert profile): open Certificate Manager, give exact TV DUID, ask user to sign in once with Samsung account.
+- Android TV (port 5555 closed): Settings -> Device Preferences -> About -> Build (7x) -> Developer Options -> USB/Network Debugging ON (and accept trust prompt on TV).
+
+Step 4 - Final summary table:
+Report the exact status for every discovered TV (Installed + Launched, Pending User Action, or Offline/Error) with zero secrets exposed.
+
+Never save or commit passwords, signing keys, certificates, DUIDs, or local TV IPs to Git.
+```
