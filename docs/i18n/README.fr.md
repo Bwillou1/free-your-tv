@@ -2,7 +2,7 @@
 
 Interface TV open source (licence MIT) et lecteur HLS web/PWA. L'application est gratuite ; l'accès aux services, contenus et abonnements éventuels dépend exclusivement de chaque fournisseur officiel.
 
-[English](README.md) | [Français](README.fr.md) | [Español](README.es.md) | [Deutsch](README.de.md)
+[English](../../README.md) | [Français](README.fr.md) | [Español](README.es.md) | [Deutsch](README.de.md)
 
 ## Présentation
 
@@ -18,11 +18,14 @@ Interface TV open source (licence MIT) et lecteur HLS web/PWA. L'application est
 
 - Site web : https://bwillou1.github.io/free-your-tv/
 - Application en direct : https://bwillou1.github.io/free-your-tv/app/
-- Installation TV assistée par IA : [PROMPT.md](PROMPT.md)
-- Formats TV (webOS, Tizen, Android TV / Fire TV, Roku) : [packaging/README.md](packaging/README.md)
-- Matrice de compatibilité TV : [COMPATIBILITY.md](COMPATIBILITY.md)
-- Sources et crédits : [CREDITS.md](CREDITS.md)
-- Informations juridiques : [LEGAL.md](LEGAL.md)
+- Installation TV assistée par IA (toutes les TV) : [scripts/AI_INSTALL_ALL_TVS.md](../../scripts/AI_INSTALL_ALL_TVS.md)
+- Formats TV (webOS, Tizen, Android TV / Fire TV, Roku) : [packaging/README.md](../../packaging/README.md)
+- Guide Roku natif : [roku/README.md](../../roku/README.md)
+- Guide Samsung Tizen : [packaging/tizen/README.md](../../packaging/tizen/README.md)
+- Guide Android TV : [packaging/android-tv/README.md](../../packaging/android-tv/README.md)
+- Matrice de compatibilité TV : [COMPATIBILITY.md](../../COMPATIBILITY.md)
+- Sources et crédits : [CREDITS.md](../../CREDITS.md)
+- Informations juridiques : [LEGAL.md](../../LEGAL.md)
 
 ## Développement
 

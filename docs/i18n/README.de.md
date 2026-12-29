@@ -2,7 +2,7 @@
 
 Hol dir dein Wohnzimmer zurück. Ein aufgeräumtes, werbefreies TV-Erlebnis: ohne Abos, ohne Ballast und ohne Tracking.
 
-[English](README.md) | [Français](README.fr.md) | [Español](README.es.md) | [Deutsch](README.de.md)
+[English](../../README.md) | [Français](README.fr.md) | [Español](README.es.md) | [Deutsch](README.de.md)
 
 ## Überblick
 
@@ -18,11 +18,14 @@ Hol dir dein Wohnzimmer zurück. Ein aufgeräumtes, werbefreies TV-Erlebnis: ohn
 
 - Website: https://bwillou1.github.io/free-your-tv/
 - Live-App: https://bwillou1.github.io/free-your-tv/app/
-- KI-gestützte TV-Installation: [PROMPT.md](PROMPT.md)
-- TV-Pakete (webOS, Tizen, Android TV / Fire TV, Roku): [packaging/README.md](packaging/README.md)
-- TV-Kompatibilitätsliste: [COMPATIBILITY.md](COMPATIBILITY.md)
-- Quellen und Danksagungen: [CREDITS.md](CREDITS.md)
-- Rechtliche Hinweise: [LEGAL.md](LEGAL.md)
+- KI-gestützte TV-Installation (alle TVs): [scripts/AI_INSTALL_ALL_TVS.md](../../scripts/AI_INSTALL_ALL_TVS.md)
+- TV-Pakete (webOS, Tizen, Android TV / Fire TV, Roku): [packaging/README.md](../../packaging/README.md)
+- Native Roku-Anleitung: [roku/README.md](../../roku/README.md)
+- Samsung-Tizen-Anleitung: [packaging/tizen/README.md](../../packaging/tizen/README.md)
+- Android-TV-Anleitung: [packaging/android-tv/README.md](../../packaging/android-tv/README.md)
+- TV-Kompatibilitätsliste: [COMPATIBILITY.md](../../COMPATIBILITY.md)
+- Quellen und Danksagungen: [CREDITS.md](../../CREDITS.md)
+- Rechtliche Hinweise: [LEGAL.md](../../LEGAL.md)
 
 ## Entwicklung
 

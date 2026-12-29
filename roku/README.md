@@ -43,10 +43,10 @@ python3 scripts/roku/diagnose.py --json
 python3 scripts/roku/demo.py
 
 # Read BrightScript debug logs & official beacons (port 8085)
-python3 scripts/roku/logs.py --ip 192.168.1.50 --json
+python3 scripts/roku/logs.py --ip <ROKU_IP> --json
 
 # Non-interactive mode (CI / AI agents)
-ROKU_DEV_PASSWORD="your-password" python3 scripts/install-roku.py --ip 192.168.1.50
+ROKU_DEV_PASSWORD="your-password" python3 scripts/install-roku.py --ip <ROKU_IP>
 ```
 
 See [scripts/roku/AI_INSTALL_PROMPT.md](../scripts/roku/AI_INSTALL_PROMPT.md) for a ready-to-use prompt with the full error-handling decision tree for AI agents.

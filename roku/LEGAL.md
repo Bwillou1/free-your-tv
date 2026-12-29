@@ -1,4 +1,4 @@
-# LEGAL — free-your-tv (Roku port)
+# LEGAL - free-your-tv (Roku port)
 
 This Roku SceneGraph port of **free-your-tv** does not host, transmit, or
 index any video content. It is a neutral directory browser for public

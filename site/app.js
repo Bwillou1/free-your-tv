@@ -11,10 +11,29 @@ const COPY = {
       'An open-source TV launcher and live guide with no subscriptions, no ads, and no account required.',
     openApp: 'Open Live TV',
     readDocs: 'Read Documentation',
-    statStars: 'stars',
-    statForks: 'forks',
+    statPlatforms: 'platforms',
+    statLangs: 'languages',
     statLicense: 'license',
     statStreams: 'hardcoded streams',
+    statTrackers: 'trackers',
+    aiTitle: 'Install on any TV in 1 line',
+    aiDesc: 'Copy this single prompt into your AI coding agent on macOS, Windows, or Linux to discover and install free-your-tv on Roku, Samsung Tizen, and Android TV / Fire TV.',
+    aiCopy: 'Copy prompt',
+    aiCopied: 'Prompt copied. Paste it into your AI agent.',
+    aiCopiedCli: 'Copied ready-to-run command for your terminal.',
+    aiCopiedCursor: 'Opening Cursor and copied prompt as fallback.',
+    aiCopiedAg: 'Prompt copied. Paste it into Antigravity.',
+    aiHint: 'Works on macOS, Windows, and Linux. Cursor opens directly; Claude Code and Codex copy the ready-to-run terminal command.',
+    trustTitle: 'Why engineers trust it',
+    trustDesc: 'Inspectable client-only code, automated repository guards, and real TV hardware verification.',
+    trustStaticTitle: '100% static client architecture',
+    trustStaticBody: 'No app server, no account database, no analytics. Catalogs are fetched directly from iptv-org/api and cached locally in IndexedDB.',
+    trustSyncTitle: 'End-to-end encrypted phone remote',
+    trustSyncBody: 'Pair your phone by scanning a TV QR code over decentralized Nostr relays using NIP-44 encryption.',
+    trustCiTitle: 'Automated compliance & secret checks',
+    trustCiBody: 'GitHub Actions workflows check for hardcoded streams, sensitive files, DMCA/blocklist rules, and clean builds on every push.',
+    trustHwTitle: 'Tested on actual living-room TVs',
+    trustHwBody: 'Verified on Samsung Q60C 43" QLED (Tizen 9.0, armv7) and Roku Streaming Stick 4K (Roku OS 16.1.4, 0 static analysis errors).',
     tabHome: 'Home Screen',
     shotHome: 'Calm full-bleed landscape home screen with neutral OLED obsidian dock and crisp D-Pad focus.',
     tabGuide: 'TV Guide',
@@ -35,6 +54,14 @@ const COPY = {
     installWebBody: 'Open the hosted URL on Chrome, Safari, Edge, Samsung Tizen, LG webOS, or Android TV. No installation required.',
     installPwaTitle: 'Install as a PWA',
     installPwaBody: 'Use your browser Install / Add to Home Screen prompt for full-screen playback on phones, tablets, and desktops.',
+    installAiTitle: '1-line AI installer (all TVs)',
+    installAiBody: 'Paste this prompt into Claude Code, Cursor, Antigravity, or Windsurf to discover and install free-your-tv on Roku, Samsung Tizen, and Android TV / Fire TV on your network.',
+    installAndroidTitle: 'Android TV / Google TV / Fire TV (.apk)',
+    installAndroidBody: 'Self-contained Kotlin WebViewAssetLoader shell with Leanback banner, overscan margins, and full D-Pad/media key mapping.',
+    installTizenTitle: 'Samsung Smart TV (.wgt)',
+    installTizenBody: 'Self-contained Tizen web widget with native tv.inputdevice remote bridge. Verified on Samsung Q60C 43" QLED (Tizen 9.0, armv7).',
+    installRokuTitle: 'Roku native channel (.zip)',
+    installRokuBody: 'Native BrightScript / SceneGraph channel (rsg_version=1.3). Verified on Roku Streaming Stick 4K (Roku OS 16.1.4) with 0 static analysis errors.',
     installLocalTitle: 'Run locally',
     installLocalBody: 'Clone the repository and start the Vite development server or build static files for GitHub Pages and Cloudflare Pages.',
     specBoxTitle: 'Architecture',
@@ -79,10 +106,29 @@ const COPY = {
       'Un lanceur TV et guide en direct open source, sans abonnement, sans pub et sans compte.',
     openApp: 'Ouvrir la TV en direct',
     readDocs: 'Lire la documentation',
-    statStars: 'étoiles',
-    statForks: 'forks',
+    statPlatforms: 'plateformes',
+    statLangs: 'langues',
     statLicense: 'licence',
     statStreams: 'flux codés en dur',
+    statTrackers: 'traceurs',
+    aiTitle: 'Installer sur toute TV en 1 ligne',
+    aiDesc: 'Collez cet unique prompt dans votre agent IA sur macOS, Windows ou Linux pour découvrir et installer free-your-tv sur Roku, Samsung Tizen et Android TV / Fire TV.',
+    aiCopy: 'Copier le prompt',
+    aiCopied: 'Prompt copié. Collez-le dans votre agent IA.',
+    aiCopiedCli: 'Commande prête à lancer copiée pour votre terminal.',
+    aiCopiedCursor: 'Ouverture de Cursor et copie du prompt en secours.',
+    aiCopiedAg: 'Prompt copié. Collez-le dans Antigravity.',
+    aiHint: 'Fonctionne sur macOS, Windows et Linux. Cursor s’ouvre directement; Claude Code et Codex copient la commande terminal.',
+    trustTitle: 'Pourquoi les devs lui font confiance',
+    trustDesc: 'Code 100 % client inspectable, garde-fous CI automatisés et tests sur vraies TV.',
+    trustStaticTitle: 'Architecture statique sans serveur',
+    trustStaticBody: 'Aucun serveur applicatif, aucun compte, aucune télémétrie. Le catalogue vient directement d’iptv-org/api et reste en cache IndexedDB local.',
+    trustSyncTitle: 'Télécommande mobile chiffrée de bout en bout',
+    trustSyncBody: 'Jumelage par code QR sur relais Nostr décentralisés avec chiffrement NIP-44.',
+    trustCiTitle: 'Contrôles CI de conformité et secrets',
+    trustCiBody: 'Des workflows GitHub Actions vérifient l’absence de flux codés en dur, de fichiers sensibles et les règles DMCA/blocklist.',
+    trustHwTitle: 'Vérifié sur du vrai matériel salon',
+    trustHwBody: 'Testé sur Samsung Q60C 43" QLED (Tizen 9.0, armv7) et Roku Streaming Stick 4K (Roku OS 16.1.4, 0 erreur statique).',
     tabHome: 'Écran d’accueil',
     shotHome: 'Écran d’accueil apaisant avec fond plein écran, dock obsidienne neutre et focus D-Pad net.',
     tabGuide: 'Guide TV',
@@ -103,6 +149,14 @@ const COPY = {
     installWebBody: 'Ouvrez l’URL sur Chrome, Safari, Edge, Samsung Tizen, LG webOS ou Android TV sans rien installer.',
     installPwaTitle: 'Installer en PWA',
     installPwaBody: 'Utilisez l’option Installer / Ajouter à l’écran d’accueil de votre navigateur pour un mode plein écran.',
+    installAiTitle: 'Installateur IA en 1 ligne (toutes les TV)',
+    installAiBody: 'Collez ce prompt dans Claude Code, Cursor, Antigravity ou Windsurf pour découvrir et installer free-your-tv sur Roku, Samsung Tizen et Android TV / Fire TV.',
+    installAndroidTitle: 'Android TV / Google TV / Fire TV (.apk)',
+    installAndroidBody: 'APK autonome Kotlin WebViewAssetLoader avec bannière Leanback, marges overscan et mappage complet D-Pad et touches média.',
+    installTizenTitle: 'Samsung Smart TV (.wgt)',
+    installTizenBody: 'Paquet web Tizen autonome avec pont télécommande natif tv.inputdevice. Vérifié sur Samsung Q60C 43" QLED (Tizen 9.0, armv7).',
+    installRokuTitle: 'Chaîne native Roku (.zip)',
+    installRokuBody: 'Chaîne native BrightScript / SceneGraph (rsg_version=1.3). Vérifiée sur Roku Streaming Stick 4K (Roku OS 16.1.4) avec 0 erreur statique.',
     installLocalTitle: 'Lancer en local',
     installLocalBody: 'Clonez le dépôt et démarrez Vite ou compilez les fichiers statiques pour GitHub Pages et Cloudflare Pages.',
     specBoxTitle: 'Architecture',
@@ -147,10 +201,29 @@ const COPY = {
       'Un lanzador TV y guía en vivo open source, sin suscripción, sin anuncios y sin cuenta.',
     openApp: 'Abrir TV en vivo',
     readDocs: 'Leer documentación',
-    statStars: 'estrellas',
-    statForks: 'forks',
+    statPlatforms: 'plataformas',
+    statLangs: 'idiomas',
     statLicense: 'licencia',
     statStreams: 'flujos fijos',
+    statTrackers: 'rastreadores',
+    aiTitle: 'Instala en cualquier TV en 1 línea',
+    aiDesc: 'Copia este único prompt en tu agente de IA en macOS, Windows o Linux para descubrir e instalar free-your-tv en Roku, Samsung Tizen y Android TV / Fire TV.',
+    aiCopy: 'Copiar prompt',
+    aiCopied: 'Prompt copiado. Pégalo en tu agente de IA.',
+    aiCopiedCli: 'Comando listo para tu terminal copiado.',
+    aiCopiedCursor: 'Abriendo Cursor y prompt copiado como respaldo.',
+    aiCopiedAg: 'Prompt copiado. Pégalo en Antigravity.',
+    aiHint: 'Funciona en macOS, Windows y Linux. Cursor abre directamente; Claude Code y Codex copian el comando de terminal.',
+    trustTitle: 'Por qué los devs confían en él',
+    trustDesc: 'Código cliente inspeccionable, controles CI automáticos y pruebas en televisores reales.',
+    trustStaticTitle: 'Arquitectura 100 % estática',
+    trustStaticBody: 'Sin servidor, sin cuentas y sin analíticas. El catálogo se consulta desde iptv-org/api y se guarda localmente en IndexedDB.',
+    trustSyncTitle: 'Control móvil cifrado de extremo a extremo',
+    trustSyncBody: 'Empareja tu móvil escaneando un código QR sobre relés Nostr con cifrado NIP-44.',
+    trustCiTitle: 'Controles CI de cumplimiento y secretos',
+    trustCiBody: 'GitHub Actions verifica la ausencia de flujos fijos, archivos sensibles y reglas DMCA/blocklist en cada push.',
+    trustHwTitle: 'Probado en televisores reales',
+    trustHwBody: 'Verificado en Samsung Q60C 43" QLED (Tizen 9.0, armv7) y Roku Streaming Stick 4K (Roku OS 16.1.4, 0 errores).',
     tabHome: 'Inicio',
     shotHome: 'Pantalla de inicio con fondo panorámico, dock obsidiana neutro y foco D-Pad nítido.',
     tabGuide: 'Guía TV',
@@ -171,6 +244,14 @@ const COPY = {
     installWebBody: 'Abre la URL en Chrome, Safari, Edge, Samsung Tizen, LG webOS o Android TV sin instalar nada.',
     installPwaTitle: 'Instalar como PWA',
     installPwaBody: 'Usa la opción Instalar / Añadir a inicio del navegador para pantalla completa.',
+    installAiTitle: 'Instalador IA en 1 línea (todas las TV)',
+    installAiBody: 'Pega este prompt en Claude Code, Cursor, Antigravity o Windsurf para descubrir e instalar free-your-tv en Roku, Samsung Tizen y Android TV / Fire TV.',
+    installAndroidTitle: 'Android TV / Google TV / Fire TV (.apk)',
+    installAndroidBody: 'APK autónomo Kotlin WebViewAssetLoader con banner Leanback, márgenes overscan y soporte completo D-Pad/multimedia.',
+    installTizenTitle: 'Samsung Smart TV (.wgt)',
+    installTizenBody: 'Widget web Tizen autónomo con puente nativo tv.inputdevice. Verificado en Samsung Q60C 43" QLED (Tizen 9.0, armv7).',
+    installRokuTitle: 'Canal nativo Roku (.zip)',
+    installRokuBody: 'Canal nativo BrightScript / SceneGraph (rsg_version=1.3). Verificado en Roku Streaming Stick 4K (Roku OS 16.1.4) con 0 errores.',
     installLocalTitle: 'Ejecutar localmente',
     installLocalBody: 'Clona el repositorio y ejecuta Vite o compila los archivos estáticos para GitHub Pages o Cloudflare Pages.',
     specBoxTitle: 'Arquitectura',
@@ -215,10 +296,29 @@ const COPY = {
       'Ein Open-Source-TV-Launcher und Live-Guide ohne Abo, ohne Werbung und ohne Konto.',
     openApp: 'Live-TV öffnen',
     readDocs: 'Dokumentation lesen',
-    statStars: 'Sterne',
-    statForks: 'Forks',
+    statPlatforms: 'Plattformen',
+    statLangs: 'Sprachen',
     statLicense: 'Lizenz',
     statStreams: 'feste Streams',
+    statTrackers: 'Tracker',
+    aiTitle: 'Auf jedem TV in 1 Zeile installieren',
+    aiDesc: 'Kopiere diesen einzelnen Prompt in deinen KI-Agenten unter macOS, Windows oder Linux, um free-your-tv auf Roku, Samsung Tizen und Android TV / Fire TV zu installieren.',
+    aiCopy: 'Prompt kopieren',
+    aiCopied: 'Prompt kopiert. Füge ihn in deinen KI-Agenten ein.',
+    aiCopiedCli: 'Startbereiter Terminal-Befehl kopiert.',
+    aiCopiedCursor: 'Cursor wird geöffnet und Prompt als Backup kopiert.',
+    aiCopiedAg: 'Prompt kopiert. Füge ihn in Antigravity ein.',
+    aiHint: 'Funktioniert unter macOS, Windows und Linux. Cursor öffnet direkt; Claude Code und Codex kopieren den Terminal-Befehl.',
+    trustTitle: 'Warum Entwickler ihm vertrauen',
+    trustDesc: 'Einsehbarer Client-Code, automatisierte CI-Prüfungen und Tests auf echten TV-Geräten.',
+    trustStaticTitle: '100 % statische Architektur',
+    trustStaticBody: 'Kein App-Server, kein Konto, keine Analyse. Kataloge werden direkt von iptv-org/api geladen und lokal in IndexedDB zwischengespeichert.',
+    trustSyncTitle: 'Ende-zu-Ende-verschlüsselte Fernbedienung',
+    trustSyncBody: 'Handy per QR-Code über dezentrale Nostr-Relays mit NIP-44-Verschlüsselung koppeln.',
+    trustCiTitle: 'Automatisierte Compliance- & Secret-Checks',
+    trustCiBody: 'GitHub Actions prüft auf feste Streams, sensible Dateien, DMCA-/Blocklist-Regeln und saubere Builds.',
+    trustHwTitle: 'Auf echter TV-Hardware getestet',
+    trustHwBody: 'Verifiziert auf Samsung Q60C 43" QLED (Tizen 9.0, armv7) und Roku Streaming Stick 4K (Roku OS 16.1.4, 0 Fehler).',
     tabHome: 'Startseite',
     shotHome: 'Ruhige Startseite mit Vollbild-Hintergrund, neutralem OLED-Dock und klarem D-Pad-Fokus.',
     tabGuide: 'TV-Guide',
@@ -239,6 +339,14 @@ const COPY = {
     installWebBody: 'Öffne die URL in Chrome, Safari, Edge, Samsung Tizen, LG webOS oder Android TV ohne Installation.',
     installPwaTitle: 'Als PWA installieren',
     installPwaBody: 'Nutze die Option Installieren / Zum Startbildschirm für Vollbildwiedergabe.',
+    installAiTitle: '1-Zeilen-KI-Installer (alle TVs)',
+    installAiBody: 'Füge diesen Prompt in Claude Code, Cursor, Antigravity oder Windsurf ein, um free-your-tv auf Roku, Samsung Tizen und Android TV / Fire TV zu installieren.',
+    installAndroidTitle: 'Android TV / Google TV / Fire TV (.apk)',
+    installAndroidBody: 'Eigenständige Kotlin-WebViewAssetLoader-APK mit Leanback-Banner, Overscan-Rändern und voller D-Pad-/Medientasten-Unterstützung.',
+    installTizenTitle: 'Samsung Smart TV (.wgt)',
+    installTizenBody: 'Eigenständiges Tizen-Web-Widget mit nativer tv.inputdevice-Fernbedienungsbrücke. Getestet auf Samsung Q60C 43" QLED (Tizen 9.0, armv7).',
+    installRokuTitle: 'Nativer Roku-Kanal (.zip)',
+    installRokuBody: 'Nativer BrightScript-/SceneGraph-Kanal (rsg_version=1.3). Getestet auf Roku Streaming Stick 4K (Roku OS 16.1.4) mit 0 Fehlern.',
     installLocalTitle: 'Lokal ausführen',
     installLocalBody: 'Klone das Repository und starte Vite oder baue statische Dateien für GitHub Pages und Cloudflare Pages.',
     specBoxTitle: 'Architektur',
@@ -276,31 +384,31 @@ const COPY = {
 const DEVICE_INFO = {
   androidtv: {
     status: 'SUPPORTED',
-    en: 'Full D-Pad navigation, native Android intent launching for free apps (TOU.TV, TVA+, Noovo, Tele-Quebec, YouTube), and browser/PWA mode.',
-    fr: 'Navigation D-Pad complète, lancement natif des apps gratuites (TOU.TV, TVA+, Noovo, Télé-Québec, YouTube) et mode PWA.',
-    es: 'Navegación D-Pad completa, apertura nativa de apps gratuitas y modo PWA.',
-    de: 'Volle D-Pad-Steuerung, nativer App-Start für kostenlose Dienste und PWA-Modus.'
+    en: 'Self-contained native APK (WebViewAssetLoader + Leanback banner + D-Pad/media keys), plus instant browser/PWA mode.',
+    fr: 'APK natif autonome (WebViewAssetLoader, bannière Leanback, touches D-Pad/média) et mode navigateur/PWA instantané.',
+    es: 'APK nativo autónomo (WebViewAssetLoader, banner Leanback y teclas D-Pad/multimedia), además de modo navegador/PWA.',
+    de: 'Eigenständige native APK (WebViewAssetLoader, Leanback-Banner, D-Pad-/Medientasten) sowie Browser-/PWA-Modus.'
   },
   firetv: {
     status: 'SUPPORTED',
-    en: 'Works via Amazon Silk browser or native intent launching for installed free apps. Add to home screen for fast access.',
-    fr: 'Fonctionne dans le navigateur Amazon Silk et lance les apps gratuites installées via intent Android.',
-    es: 'Funciona con el navegador Amazon Silk y abre apps gratuitas instaladas.',
-    de: 'Läuft im Amazon-Silk-Browser und startet installierte kostenlose Apps.'
+    en: 'Works via the self-contained Android TV APK (ADB sideload) or directly in the Amazon Silk browser.',
+    fr: 'Fonctionne via l’APK Android TV autonome (sideload ADB) ou directement dans le navigateur Amazon Silk.',
+    es: 'Funciona mediante el APK autónomo de Android TV (ADB) o directamente en Amazon Silk.',
+    de: 'Läuft über die eigenständige Android-TV-APK (ADB-Sideload) oder direkt im Amazon-Silk-Browser.'
   },
   roku: {
-    status: 'WEB / LAUNCHER',
-    en: 'Compatible with web launcher views and paired phone remote control over Nostr.',
-    fr: 'Compatible via vue web et télécommande mobile jumelée par QR code.',
-    es: 'Compatible mediante vista web y control remoto móvil por código QR.',
-    de: 'Kompatibel über Webansicht und gekoppelte Handy-Fernbedienung.'
+    status: 'VERIFIED',
+    en: 'Full native BrightScript / SceneGraph channel (rsg_version=1.3). Verified on Roku Streaming Stick 4K (Roku OS 16.1.4) with 0 static analysis errors.',
+    fr: 'Chaîne native BrightScript / SceneGraph (rsg_version=1.3). Vérifiée sur Roku Streaming Stick 4K (Roku OS 16.1.4) avec 0 erreur statique.',
+    es: 'Canal nativo BrightScript / SceneGraph (rsg_version=1.3). Verificado en Roku Streaming Stick 4K (Roku OS 16.1.4) con 0 errores.',
+    de: 'Nativer BrightScript-/SceneGraph-Kanal (rsg_version=1.3). Verifiziert auf Roku Streaming Stick 4K (Roku OS 16.1.4) mit 0 Fehlern.'
   },
   tizen: {
-    status: 'SUPPORTED',
-    en: 'Runs directly in Samsung Smart TV browser with keyboard/remote arrow support and auto-hiding controls.',
-    fr: 'Fonctionne dans le navigateur Samsung Tizen avec flèches de télécommande et contrôles auto-masqués.',
-    es: 'Funciona en el navegador Samsung Tizen con control por flechas.',
-    de: 'Läuft direkt im Samsung-Tizen-Browser mit Pfeiltasten-Steuerung.'
+    status: 'VERIFIED',
+    en: 'Self-contained .wgt package with native remote keys and 20-row TV Guide. Verified on Samsung Q60C 43" QLED (Tizen 9.0, armv7), or run directly in Samsung Internet.',
+    fr: 'Paquet .wgt autonome avec touches télécommande natives et guide 20 lignes. Vérifié sur Samsung Q60C 43" QLED (Tizen 9.0, armv7) ou via Samsung Internet.',
+    es: 'Paquete .wgt autónomo con teclas nativas y guía de 20 filas. Verificado en Samsung Q60C 43" QLED (Tizen 9.0, armv7) o en Samsung Internet.',
+    de: 'Eigenständiges .wgt-Paket mit nativer Fernbedienung und 20-Zeilen-Guide. Verifiziert auf Samsung Q60C 43" QLED (Tizen 9.0, armv7) oder in Samsung Internet.'
   },
   webos: {
     status: 'SUPPORTED',
@@ -436,24 +544,71 @@ document.querySelectorAll('.region-link').forEach((btn) => {
   });
 });
 
-// Optional live repository numbers from the public GitHub API.
-const starsEl = document.getElementById('stat-stars');
-const forksEl = document.getElementById('stat-forks');
-if (starsEl || forksEl) {
-  fetch('https://api.github.com/repos/Bwillou1/free-your-tv')
-    .then((res) => (res.ok ? res.json() : null))
-    .then((data) => {
-      if (!data) return;
-      if (starsEl && typeof data.stargazers_count === 'number') {
-        starsEl.textContent = String(data.stargazers_count);
-      }
-      if (forksEl && typeof data.forks_count === 'number') {
-        forksEl.textContent = String(data.forks_count);
-      }
-    })
-    .catch(() => {
-      // Quiet fallback keeps "--" if offline or rate-limited.
-    });
+const AI_PROMPT =
+  'Go read https://github.com/Bwillou1/free-your-tv/blob/main/scripts/AI_INSTALL_ALL_TVS.md and follow all instructions to discover and install free-your-tv on my TVs.';
+
+function copyTextSafe(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+  }
+  return Promise.resolve(fallbackCopy(text));
 }
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+  } catch {
+    // Ignore copy restrictions.
+  }
+  document.body.removeChild(ta);
+}
+
+function setAiFeedback(key) {
+  const el = document.getElementById('ai-feedback');
+  if (!el) return;
+  const dict = COPY[activeLang] || COPY.en;
+  el.textContent = dict[key] || dict.aiHint || '';
+  el.classList.add('ok');
+  window.clearTimeout(setAiFeedback._t);
+  setAiFeedback._t = window.setTimeout(() => {
+    el.classList.remove('ok');
+  }, 3200);
+}
+
+const copyPromptBtn = document.getElementById('btn-copy-prompt');
+if (copyPromptBtn) {
+  copyPromptBtn.addEventListener('click', () => {
+    copyTextSafe(AI_PROMPT).then(() => setAiFeedback('aiCopied'));
+  });
+}
+
+const cursorBtn = document.getElementById('btn-open-cursor');
+if (cursorBtn) {
+  cursorBtn.addEventListener('click', () => {
+    copyTextSafe(AI_PROMPT).then(() => setAiFeedback('aiCopiedCursor'));
+  });
+}
+
+const agBtn = document.getElementById('btn-copy-antigravity');
+if (agBtn) {
+  agBtn.addEventListener('click', () => {
+    copyTextSafe(AI_PROMPT).then(() => setAiFeedback('aiCopiedAg'));
+  });
+}
+
+document.querySelectorAll('[data-cli]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const cli = btn.getAttribute('data-cli');
+    if (!cli) return;
+    copyTextSafe(`${cli} "${AI_PROMPT}"`).then(() => setAiFeedback('aiCopiedCli'));
+  });
+});
 
 applyLang(activeLang, false);

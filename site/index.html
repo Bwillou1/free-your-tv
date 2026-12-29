@@ -39,7 +39,7 @@
         "@type": "SoftwareApplication",
         "name": "free-your-tv",
         "applicationCategory": "MultimediaApplication",
-        "operatingSystem": "Web, Android TV, Google TV, Fire TV, Tizen, webOS",
+        "operatingSystem": "Web, Android TV, Google TV, Fire TV, Samsung Tizen, Roku OS, LG webOS",
         "url": "https://bwillou1.github.io/free-your-tv/",
         "offers": {
           "@type": "Offer",
@@ -48,7 +48,7 @@
         }
       }
     </script>
-    <link rel="stylesheet" href="./styles.css?v=5" />
+    <link rel="stylesheet" href="./styles.css?v=8" />
   </head>
   <body>
     <header class="topbar">
@@ -89,11 +89,12 @@
           </a>
           <a class="btn-secondary" href="./docs.html" data-internal data-i18n="readDocs">Read Documentation</a>
         </div>
-        <div class="live-stats" aria-label="Repository stats">
-          <span><strong id="stat-stars">--</strong> <span data-i18n="statStars">stars</span></span>
-          <span><strong id="stat-forks">--</strong> <span data-i18n="statForks">forks</span></span>
+        <div class="live-stats" aria-label="Technical highlights">
+          <span><strong>4</strong> <span data-i18n="statPlatforms">platforms</span></span>
+          <span><strong>4</strong> <span data-i18n="statLangs">languages</span></span>
           <span><strong>MIT</strong> <span data-i18n="statLicense">license</span></span>
           <span><strong>0</strong> <span data-i18n="statStreams">hardcoded streams</span></span>
+          <span><strong>0</strong> <span data-i18n="statTrackers">trackers</span></span>
         </div>
       </section>
 
@@ -110,6 +111,67 @@
             Calm full-bleed landscape home screen with neutral OLED obsidian dock and crisp D-Pad focus.
           </figcaption>
         </figure>
+      </section>
+
+      <section id="ai-install" class="section">
+        <div class="section-grid">
+          <div class="section-head">
+            <h2 data-i18n="aiTitle">Install on any TV in 1 line</h2>
+            <p data-i18n="aiDesc">Copy this single prompt into your AI coding agent on macOS, Windows, or Linux to discover and install free-your-tv on Roku, Samsung Tizen, and Android TV / Fire TV.</p>
+          </div>
+          <div class="ai-card">
+            <div class="ai-prompt-wrap">
+              <code id="ai-prompt-text">Go read https://github.com/Bwillou1/free-your-tv/blob/main/scripts/AI_INSTALL_ALL_TVS.md and follow all instructions to discover and install free-your-tv on my TVs.</code>
+            </div>
+            <div class="ai-actions" role="group" aria-label="Launch in AI agent">
+              <button type="button" class="ai-btn ai-btn-primary" id="btn-copy-prompt" data-i18n="aiCopy">Copy prompt</button>
+              <a class="ai-btn" id="btn-open-cursor" href="cursor://anysphere.cursor-deeplink/prompt?text=Go%20read%20https%3A%2F%2Fgithub.com%2FBwillou1%2Ffree-your-tv%2Fblob%2Fmain%2Fscripts%2FAI_INSTALL_ALL_TVS.md%20and%20follow%20all%20instructions%20to%20discover%20and%20install%20free-your-tv%20on%20my%20TVs.">Cursor</a>
+              <button type="button" class="ai-btn" id="btn-copy-claude" data-cli="claude">Claude Code</button>
+              <button type="button" class="ai-btn" id="btn-copy-codex" data-cli="codex">Codex</button>
+              <button type="button" class="ai-btn" id="btn-copy-antigravity">Antigravity</button>
+            </div>
+            <p class="ai-feedback" id="ai-feedback" aria-live="polite" data-i18n="aiHint">Works on macOS, Windows, and Linux. Cursor opens directly; Claude Code and Codex copy the ready-to-run terminal command.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="architecture-summary" class="section">
+        <div class="section-grid">
+          <div class="section-head">
+            <h2 data-i18n="trustTitle">Why engineers trust it</h2>
+            <p data-i18n="trustDesc">Inspectable client-only code, automated repository guards, and real TV hardware verification.</p>
+          </div>
+          <div class="doc-list">
+            <div class="doc-item">
+              <div class="doc-key">Zero backend</div>
+              <div class="doc-val">
+                <h3 data-i18n="trustStaticTitle">100% static client architecture</h3>
+                <p data-i18n="trustStaticBody">No app server, no account database, no analytics. Catalogs are fetched directly from iptv-org/api and cached locally in IndexedDB.</p>
+              </div>
+            </div>
+            <div class="doc-item">
+              <div class="doc-key">NIP-44 + QR</div>
+              <div class="doc-val">
+                <h3 data-i18n="trustSyncTitle">End-to-end encrypted phone remote</h3>
+                <p data-i18n="trustSyncBody">Pair your phone by scanning a TV QR code over decentralized Nostr relays using NIP-44 encryption.</p>
+              </div>
+            </div>
+            <div class="doc-item">
+              <div class="doc-key">CI Guards</div>
+              <div class="doc-val">
+                <h3 data-i18n="trustCiTitle">Automated compliance &amp; secret checks</h3>
+                <p data-i18n="trustCiBody">GitHub Actions workflows check for hardcoded streams, sensitive files, DMCA/blocklist rules, and clean builds on every push.</p>
+              </div>
+            </div>
+            <div class="doc-item">
+              <div class="doc-key">Real hardware</div>
+              <div class="doc-val">
+                <h3 data-i18n="trustHwTitle">Tested on actual living-room TVs</h3>
+                <p data-i18n="trustHwBody">Verified on Samsung Q60C 43&quot; QLED (Tizen 9.0, armv7) and Roku Streaming Stick 4K (Roku OS 16.1.4, 0 static analysis errors).</p>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section id="compat" class="section">
@@ -167,6 +229,6 @@
       </span>
     </footer>
 
-    <script src="./app.js?v=4"></script>
+    <script src="./app.js?v=8"></script>
   </body>
 </html>

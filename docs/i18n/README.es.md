@@ -2,7 +2,7 @@
 
 Recupera tu sala de estar. Una experiencia de TV limpia, sin anuncios y lista para ver: sin suscripciones, sin desorden y sin rastreo.
 
-[English](README.md) | [Français](README.fr.md) | [Español](README.es.md) | [Deutsch](README.de.md)
+[English](../../README.md) | [Français](README.fr.md) | [Español](README.es.md) | [Deutsch](README.de.md)
 
 ## Descripción
 
@@ -18,11 +18,14 @@ Recupera tu sala de estar. Una experiencia de TV limpia, sin anuncios y lista pa
 
 - Sitio web: https://bwillou1.github.io/free-your-tv/
 - Aplicación en vivo: https://bwillou1.github.io/free-your-tv/app/
-- Instalación TV asistida por IA: [PROMPT.md](PROMPT.md)
-- Formatos TV (webOS, Tizen, Android TV / Fire TV, Roku): [packaging/README.md](packaging/README.md)
-- Matriz de compatibilidad TV: [COMPATIBILITY.md](COMPATIBILITY.md)
-- Fuentes y créditos: [CREDITS.md](CREDITS.md)
-- Información legal: [LEGAL.md](LEGAL.md)
+- Instalación TV asistida por IA (todas las TV): [scripts/AI_INSTALL_ALL_TVS.md](../../scripts/AI_INSTALL_ALL_TVS.md)
+- Formatos TV (webOS, Tizen, Android TV / Fire TV, Roku): [packaging/README.md](../../packaging/README.md)
+- Guía nativa Roku: [roku/README.md](../../roku/README.md)
+- Guía Samsung Tizen: [packaging/tizen/README.md](../../packaging/tizen/README.md)
+- Guía Android TV: [packaging/android-tv/README.md](../../packaging/android-tv/README.md)
+- Matriz de compatibilidad TV: [COMPATIBILITY.md](../../COMPATIBILITY.md)
+- Fuentes y créditos: [CREDITS.md](../../CREDITS.md)
+- Información legal: [LEGAL.md](../../LEGAL.md)
 
 ## Desarrollo
 

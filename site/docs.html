@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#09090b" />
     <title>Docs | free-your-tv</title>
-    <link rel="stylesheet" href="./styles.css?v=3" />
+    <link rel="stylesheet" href="./styles.css?v=8" />
   </head>
   <body>
     <header class="topbar">
@@ -61,7 +61,42 @@
               </div>
             </div>
             <div class="doc-item">
-              <div class="doc-key">03 / Source</div>
+              <div class="doc-key">03 / AI Agent</div>
+              <div class="doc-val">
+                <h3 data-i18n="installAiTitle">1-line AI installer (all TVs)</h3>
+                <p data-i18n="installAiBody">Paste this prompt into Claude Code, Cursor, Antigravity, or Windsurf to discover and install free-your-tv on Roku, Samsung Tizen, and Android TV / Fire TV on your network.</p>
+                <pre>Go read https://github.com/Bwillou1/free-your-tv/blob/main/scripts/AI_INSTALL_ALL_TVS.md and follow all instructions to discover and install free-your-tv on my TVs.</pre>
+              </div>
+            </div>
+            <div class="doc-item">
+              <div class="doc-key">04 / Android TV</div>
+              <div class="doc-val">
+                <h3 data-i18n="installAndroidTitle">Android TV / Google TV / Fire TV (.apk)</h3>
+                <p data-i18n="installAndroidBody">Self-contained Kotlin WebViewAssetLoader shell with Leanback banner, overscan margins, and full D-Pad/media key mapping.</p>
+                <pre>python3 scripts/android/build-apk.py --build-web
+adb connect &lt;TV_IP&gt;:5555
+adb -s &lt;TV_IP&gt;:5555 install -r dist-android/FreeYourTV.apk</pre>
+              </div>
+            </div>
+            <div class="doc-item">
+              <div class="doc-key">05 / Samsung Tizen</div>
+              <div class="doc-val">
+                <h3 data-i18n="installTizenTitle">Samsung Smart TV (.wgt)</h3>
+                <p data-i18n="installTizenBody">Self-contained Tizen web widget with native tv.inputdevice remote bridge. Verified on Samsung Q60C 43&quot; QLED (Tizen 9.0, armv7).</p>
+                <pre>python3 scripts/tizen/package-wgt.py --build
+tizen package -t wgt -s &lt;PROFILE&gt; -o dist-tizen/signed -- dist-tizen/unsigned</pre>
+              </div>
+            </div>
+            <div class="doc-item">
+              <div class="doc-key">06 / Roku OS</div>
+              <div class="doc-val">
+                <h3 data-i18n="installRokuTitle">Roku native channel (.zip)</h3>
+                <p data-i18n="installRokuBody">Native BrightScript / SceneGraph channel (rsg_version=1.3). Verified on Roku Streaming Stick 4K (Roku OS 16.1.4) with 0 static analysis errors.</p>
+                <pre>ROKU_DEV_PASSWORD=&quot;your-password&quot; python3 scripts/install-roku.py</pre>
+              </div>
+            </div>
+            <div class="doc-item">
+              <div class="doc-key">07 / Source</div>
               <div class="doc-val">
                 <h3 data-i18n="installLocalTitle">Run locally</h3>
                 <p data-i18n="installLocalBody">Clone the repository and start the Vite development server or build static files for GitHub Pages and Cloudflare Pages.</p>
@@ -140,6 +175,6 @@ cd free-your-tv && npm install && npm run dev</pre>
       </span>
     </footer>
 
-    <script src="./app.js?v=3"></script>
+    <script src="./app.js?v=8"></script>
   </body>
 </html>

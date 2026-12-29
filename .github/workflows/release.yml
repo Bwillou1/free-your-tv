@@ -56,6 +56,9 @@ jobs:
         run: |
           TAG="${GITHUB_REF_NAME#refs/tags/}"
           if [ -z "$TAG" ] || [ "$TAG" = "main" ]; then TAG="dev"; fi
+          rm -rf packaging/android-tv/app/src/main/assets/www
+          mkdir -p packaging/android-tv/app/src/main/assets/www
+          cp -r dist/. packaging/android-tv/app/src/main/assets/www/
           gradle -p packaging/android-tv assembleDebug --no-daemon
           cp packaging/android-tv/app/build/outputs/apk/debug/app-debug.apk "release-assets/free-your-tv-android-tv-${TAG}.apk"
 
@@ -65,8 +68,8 @@ jobs:
           TAG="${GITHUB_REF_NAME#refs/tags/}"
           if [ -z "$TAG" ] || [ "$TAG" = "main" ]; then TAG="dev"; fi
           (cd dist && zip -r "../release-assets/free-your-tv-web-${TAG}.zip" .)
-          (cd packaging/roku && zip -r "../../release-assets/free-your-tv-roku-${TAG}.zip" manifest source components images)
-          (cd packaging/tizen && zip -r "../../release-assets/free-your-tv-tizen-unsigned-${TAG}.wgt" config.xml index.html icon.png)
+          (cd roku && zip -r -X "../release-assets/free-your-tv-roku-${TAG}.zip" manifest source components data images locale -x "*.DS_Store" "*__MACOSX*")
+          python3 scripts/tizen/package-wgt.py --output "release-assets/free-your-tv-tizen-unsigned-${TAG}.wgt"
           ls -lh release-assets
 
       - name: Create or update GitHub Release
