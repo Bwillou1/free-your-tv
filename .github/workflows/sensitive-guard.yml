@@ -45,6 +45,8 @@ jobs:
               ("phone", re.compile(r"(?<!\w)(?:\+?\d{1,3}[\s.-]?)?(?:\(\d{3}\)|\d{3})[\s.-]\d{3}[\s.-]\d{4}(?!\w)")),
           ]
 
+          stream_url_re = re.compile(r"https?://[^\s'\"`<>]+\.(?:m3u8|m3u|mpd)(?:[?#][^\s'\"`<>]*)?", re.I)
+
           matched = []
           for name, rx in patterns:
               if rx.search(body):
@@ -52,6 +54,15 @@ jobs:
                   if name == "email" and "users.noreply.github.com" in body.lower():
                       continue
                   matched.append(name)
+
+          for m in stream_url_re.finditer(body):
+              url_l = m.group(0).lower()
+              if "example.com/" in url_l or "example.org/" in url_l:
+                  continue
+              if "github.com/github/dmca/" in url_l or "github.com/iptv-org/" in url_l:
+                  continue
+              if "stream_url" not in matched:
+                  matched.append("stream_url")
 
           if not matched:
               print("No sensitive data detected.")
@@ -81,8 +92,8 @@ jobs:
               "[REDACTED_BY_BOT]\n\n"
               "This message was automatically hidden because it appeared to contain sensitive or "
               "personal information (`" + ", ".join(matched) + "`).\n\n"
-              "Do **not** post legal notices, private keys, tokens, emails, or phone numbers in public GitHub issues. "
-              "Use the private notice channel documented in `LEGAL.md` instead.\n\n"
+              "Do **not** post legal notices, raw stream/playlist URLs (`.m3u`/`.m3u8`/`.mpd`), private keys, tokens, emails, or phone numbers in public GitHub issues. "
+              "Submit only bare channel IDs or hostnames for blocklist corrections, or use the private notice channel documented in `LEGAL.md`.\n\n"
               "If a secret or private key was exposed, revoke/rotate it immediately."
           )
 
