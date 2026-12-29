@@ -745,6 +745,15 @@ html.platform-tizen .player-back-btn {
   font-size: 1.45rem;
 }
 
+html.platform-tizen .tvguide-top-actions {
+  right: 48px;
+}
+
+html.platform-tizen .tvguide-top-actions .player-back-btn {
+  font-size: 1.05rem;
+  padding: 8px 18px;
+}
+
 html.platform-tizen .mini-guide-name {
   font-size: 1.25rem;
 }

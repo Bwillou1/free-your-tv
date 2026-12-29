@@ -228,7 +228,7 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
         const clampedStart = Math.max(windowStart, prog.start);
         const clampedStop = Math.min(windowEnd, prog.stop);
         const left = ((clampedStart - windowStart) / (windowEnd - windowStart)) * 100;
-        const width = Math.max(12, ((clampedStop - clampedStart) / (windowEnd - windowStart)) * 100);
+        const width = Math.max(2, ((clampedStop - clampedStart) / (windowEnd - windowStart)) * 100);
         const active = isRowFocused && pIdx === 0;
         return `
           <button
@@ -436,16 +436,30 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
       });
   }
 
+  const updateActiveRow = (nextIdx: number, list: LiveChannel[]): void => {
+    const rowsEl = overlay.querySelector<HTMLElement>('[data-role="guide-rows"]');
+    if (!rowsEl) return;
+    rowsEl.querySelectorAll('.tvguide-row.is-focused').forEach((r) => r.classList.remove('is-focused'));
+    rowsEl.querySelectorAll('.tvguide-slot.is-active').forEach((s) => s.classList.remove('is-active'));
+    focusedChannelIdx = nextIdx;
+    const activeRow = rowsEl.querySelector<HTMLElement>(`.tvguide-row[data-row-idx="${focusedChannelIdx}"]`);
+    if (activeRow) {
+      activeRow.classList.add('is-focused');
+      activeRow.querySelector<HTMLElement>('.tvguide-slot')?.classList.add('is-active');
+      activeRow.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+    }
+    renderPreview(list[focusedChannelIdx]);
+  };
+
   const navigate = (direction: 'left' | 'right' | 'up' | 'down'): void => {
     if (destroyed) return;
     const list = visibleChannels();
     if (list.length === 0) return;
     if (direction === 'down' || direction === 'up') {
-      const next = focusedChannelIdx + (direction === 'down' ? 1 : -1);
-      focusedChannelIdx = Math.max(0, Math.min(list.length - 1, next));
-      renderGrid();
-      const activeRow = overlay.querySelector<HTMLElement>(`.tvguide-row[data-row-idx="${focusedChannelIdx}"]`);
-      activeRow?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      const next = Math.max(0, Math.min(list.length - 1, focusedChannelIdx + (direction === 'down' ? 1 : -1)));
+      if (next !== focusedChannelIdx) {
+        updateActiveRow(next, list);
+      }
     }
   };
 
