@@ -1,1 +1,492 @@
-[]
+[
+  {
+    "domain": "allchannelsgyanibro.github.io",
+    "reason": "dmca",
+    "ref": "https://github.com/github/dmca/blob/master/2024/04/2024-04-29-bcci-2.md"
+  },
+  {
+    "domain": "bpcdnmanprod.nexttv.ht.hr",
+    "reason": "dmca",
+    "ref": "https://github.com/github/dmca/blob/master/2025/11/2025-11-21-rtl-hrvatska.md"
+  },
+  {
+    "domain": "d1cs5tlhj75jxe.cloudfront.net",
+    "reason": "dmca",
+    "ref": "https://github.com/github/dmca/blob/master/2025/11/2025-11-21-rtl-hrvatska.md"
+  },
+  {
+    "domain": "d1rzyyum8t0q1e.cloudfront.net",
+    "reason": "dmca",
+    "ref": "https://github.com/github/dmca/blob/master/2025/11/2025-11-21-rtl-hrvatska.md"
+  },
+  {
+    "domain": "gyanibroreal.github.io",
+    "reason": "dmca",
+    "ref": "https://github.com/github/dmca/blob/master/2024/04/2024-04-29-bcci-2.md"
+  },
+  {
+    "domain": "mahmo0udsabry.github.io",
+    "reason": "dmca",
+    "ref": "https://github.com/github/dmca/blob/master/2025/03/2025-03-04-m7.md"
+  },
+  {
+    "domain": "mdas109.github.io",
+    "reason": "dmca",
+    "ref": "https://github.com/github/dmca/blob/master/2024/04/2024-04-29-bcci-3.md"
+  },
+  {
+    "domain": "media.joj.sk",
+    "reason": "dmca",
+    "ref": "https://github.com/github/dmca/blob/master/2025/10/2025-10-29-streaming-urls.md"
+  },
+  {
+    "domain": "mt01.utako.moe",
+    "reason": "dmca",
+    "ref": "https://github.com/github/dmca/blob/master/2025/10/2025-10-24-ibcap.md"
+  },
+  {
+    "domain": "prod-ent-live-gm.jiocinema.com",
+    "reason": "dmca",
+    "ref": "https://github.com/github/dmca/blob/master/2024/04/2024-04-29-bcci-2.md"
+  },
+  {
+    "domain": "stream.sainaertebat.com",
+    "reason": "dmca",
+    "ref": "https://github.com/github/dmca/blob/master/2025/03/2025-03-04-m7.md"
+  },
+  {
+    "domain": "www.vidio.com",
+    "reason": "dmca",
+    "ref": "https://github.com/github/dmca/blob/master/2024/09/2024-09-25-pt-vidio.md"
+  },
+  {
+    "channel": "NHKBS.jp",
+    "reason": "dmca",
+    "ref": "https://github.com/github/dmca/blob/master/2025/10/2025-10-24-ibcap.md"
+  },
+  {
+    "channel": "NHKBSP4K.jp",
+    "reason": "dmca",
+    "ref": "https://github.com/github/dmca/blob/master/2025/10/2025-10-24-ibcap.md"
+  },
+  {
+    "channel": "NHKEducationalTV.jp",
+    "reason": "dmca",
+    "ref": "https://github.com/github/dmca/blob/master/2025/10/2025-10-24-ibcap.md"
+  },
+  {
+    "channel": "NHKGeneralTV.jp",
+    "reason": "dmca",
+    "ref": "https://github.com/github/dmca/blob/master/2025/10/2025-10-24-ibcap.md"
+  },
+  {
+    "channel": "LocalNow.us",
+    "reason": "dmca",
+    "ref": "https://github.com/github/dmca/blob/master/2022/01/2022-01-06-localnow.md"
+  },
+  {
+    "channel": "TheGrioTV.us",
+    "reason": "dmca",
+    "ref": "https://github.com/github/dmca/blob/master/2022/10/2022-10-25-the-weather-group.md"
+  },
+  {
+    "channel": "TheWeatherChannel.us",
+    "reason": "dmca",
+    "ref": "https://github.com/github/dmca/blob/master/2022/10/2022-10-25-the-weather-group.md"
+  },
+  {
+    "channel": "TheWeatherChannelenEspanol.us",
+    "reason": "dmca",
+    "ref": "https://github.com/github/dmca/blob/master/2022/10/2022-10-25-the-weather-group.md"
+  },
+  {
+    "domain": "genip.tv",
+    "reason": "watch-list",
+    "ref": "https://ustr.gov/"
+  },
+  {
+    "domain": "geniptv.com",
+    "reason": "watch-list",
+    "ref": "https://ustr.gov/"
+  },
+  {
+    "domain": "geniptv.net",
+    "reason": "watch-list",
+    "ref": "https://ustr.gov/"
+  },
+  {
+    "domain": "theking365tv.pro",
+    "reason": "watch-list",
+    "ref": "https://policy.trade.ec.europa.eu/"
+  },
+  {
+    "domain": "iptvforest.net",
+    "reason": "watch-list",
+    "ref": "https://policy.trade.ec.europa.eu/"
+  },
+  {
+    "domain": "electrotv-sat.com",
+    "reason": "watch-list",
+    "ref": "https://policy.trade.ec.europa.eu/"
+  },
+  {
+    "channel": "CanalPlusActionEurope.nl",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "CanalPlusSport2SK.sk",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "CanalPlusSport3SK.sk",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "CanalPlusSport4SK.sk",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "CanalPlusSport5SK.sk",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "CanalPlusSport6SK.sk",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "CanalPlusSport7SK.sk",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "CanalPlusSport8SK.sk",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "CanalPlusSportSK.sk",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "CinePremiere.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "Cinemax.cz",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "Cinemax.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "Cinemax2.cz",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "CinemaxAsia.sg",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "CinemaxClassics.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "CinemaxHits.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "CinemaxLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DAZNCombat.uk",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "ESPN.br",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "ESPN.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "ESPN2.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "ESPN2LatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "ESPN3.br",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "ESPN3LatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "ESPN4.br",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "ESPN4LatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "ESPN5LatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "ESPN6LatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "ESPNDeportes.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "ESPNLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "ESPNPremium.ar",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "Eurosport1.fr",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "Eurosport2.fr",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "Eurosport4KCzechia.cz",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "FoxDeportes.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "FoxSports.ar",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "FoxSports1.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "FoxSports2.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HBO.cz",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HBO.ro",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HBO2.cz",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HBO2.pl",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HBO2.ro",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HBO2CentralEurope.hu",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HBO2LatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HBO3.cz",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HBO3.pl",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HBO3.ro",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HBO3CentralEurope.hu",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HBOAsia.sg",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HBOCentralEurope.hu",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HBOFamilyLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HBOLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HBOMundiLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HBOPlusLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HBOPopLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HBOSignatureLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HBOXtremeLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "MovistarDeportes.pe",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "MovistarPlus.pe",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "ParisPremiere.fr",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "ShowtimeFamilyZone.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "SkySports2.mx",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "StarSportsKhel.in",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "Starz.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "StarzComedy.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "StarzEncoreSpanish.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "StarzKidsFamily.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "TNTSports.cl",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "TNTSportsPremium.cl",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "beINSports2.qa",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "beINSportsEnglish2.qa",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  }
+]
