@@ -1,5 +1,5 @@
 import type { LiveChannel } from '../core/iptvApi';
-import { formatProgrammeTime, getProgrammeSchedule, type Programme } from '../core/epg';
+import { formatProgrammeTime, type Programme } from '../core/epg';
 import { playHlsStream, type PlayerController } from '../player/hlsPlayer';
 import { getLocale, t } from '../i18n';
 import type { StreamRejection } from '../streams/streamGuard';
@@ -71,7 +71,6 @@ export function openPlayerOverlay(
   let lockHandle: StreamLockHandle | null = null;
   let lockPending = false;
   let destroyed = false;
-  let guideRequest = 0;
   let playbackRequest = 0;
   const programmes = new Map<string, Programme[]>();
 
@@ -432,41 +431,12 @@ export function openPlayerOverlay(
     }
   };
 
-  const loadMiniGuideProgrammes = async (): Promise<void> => {
-    const request = ++guideRequest;
-    const loaded = await Promise.all(
-      channelList.map(async (channel) => [
-        channel.id,
-        await getProgrammeSchedule(channel).catch(() => [] as Programme[])
-      ] as const)
-    );
-    if (destroyed || request !== guideRequest) return;
-    for (const [id, items] of loaded) programmes.set(id, items);
-    if (miniGuideOpen) renderMiniGuide();
-  };
-
-  const openMiniGuide = (): void => {
-    miniGuideOpen = true;
-    controlsBar.style.display = 'none';
-    revealHud();
-    renderMiniGuide(true);
-    void loadMiniGuideProgrammes();
-  };
-
   const closeMiniGuide = (): void => {
     miniGuideOpen = false;
     controlsBar.style.display = '';
     renderMiniGuide();
     revealHud();
     focusElement(video);
-  };
-
-  const moveMiniGuideFocus = (offset: number): void => {
-    const items = Array.from(miniGuideTrack.querySelectorAll<HTMLButtonElement>('.mini-guide-item'));
-    if (items.length === 0) return;
-    const activeIndex = items.indexOf(document.activeElement as HTMLButtonElement);
-    const nextIndex = activeIndex < 0 ? 0 : (activeIndex + offset + items.length) % items.length;
-    focusAndCenter(items[nextIndex]);
   };
 
   const tuneTo = (index: number): void => {
@@ -535,29 +505,37 @@ export function openPlayerOverlay(
       }
     }
 
-    if (event.key === ' ') {
+    if (event.key === ' ' || event.key === 'MediaPlayPause' || event.key === 'MediaPlay' || event.key === 'MediaPause') {
       event.preventDefault();
       togglePlayPause();
       return;
     }
 
-    if (event.key === 'ArrowDown') {
-      if (!miniGuideOpen) openMiniGuide();
-      else moveMiniGuideFocus(1);
-    } else if (event.key === 'ArrowUp') {
-      if (miniGuideOpen) closeMiniGuide();
-      else tuneTo(currentIndex - 1);
-    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      if (controlsBar.contains(document.activeElement)) {
-        const btns = Array.from(controlsBar.querySelectorAll<HTMLElement>('button, input[type="range"]'));
-        const idx = btns.indexOf(document.activeElement as HTMLElement);
-        const nextIdx = (idx + (event.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length;
-        focusElement(btns[nextIdx]);
+    if (event.key === 'Enter' && event.keyCode !== 0) {
+      const target = event.target as HTMLElement | null;
+      if (!target || target.tagName !== 'BUTTON') {
+        event.preventDefault();
+        togglePlayPause();
         return;
       }
-      if (miniGuideOpen) moveMiniGuideFocus(event.key === 'ArrowRight' ? 1 : -1);
-      else tuneTo(currentIndex + (event.key === 'ArrowRight' ? 1 : -1));
-    } else if (event.key === 'Escape' || event.key === 'Backspace') {
+    }
+
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      seekBy(event.key === 'ArrowRight' ? 10 : -10);
+      return;
+    }
+
+    if (event.key === 'ArrowUp') {
+      tuneTo(currentIndex - 1);
+      return;
+    }
+
+    if (event.key === 'ArrowDown') {
+      tuneTo(currentIndex + 1);
+      return;
+    }
+
+    if (event.key === 'Escape' || event.key === 'Backspace' || event.keyCode === 10009) {
       event.preventDefault();
       if (miniGuideOpen) closeMiniGuide();
       else onClose();
@@ -637,7 +615,6 @@ export function openPlayerOverlay(
     destroy: () => {
       if (destroyed) return;
       destroyed = true;
-      guideRequest += 1;
       playbackRequest += 1;
       if (zapTimer !== null) window.clearTimeout(zapTimer);
       if (hudTimer !== null) window.clearTimeout(hudTimer);
