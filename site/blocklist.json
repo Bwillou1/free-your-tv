@@ -1103,5 +1103,755 @@
     "channel": "WarnerTVAsia.us",
     "reason": "pay-tv",
     "ref": "https://en.wikipedia.org/wiki/List_of_United_States_pay_television_channels"
+  },
+  {
+    "channel": "AMC.af",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "AMCEurope.uk",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "AXN.br",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "AXN.pt",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "AXNAsia.sg",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "AXNMovies.pt",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "AXNSpin.hu",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "AnimalPlanet.bg",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "AnimalPlanet.cz",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "AnimalPlanet.hu",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "AnimalPlanet.in",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "AnimalPlanet.uk",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "ArenaSport1.sk",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "ArenaSport1Premium.si",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "ArenaSport2.sk",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "ArenaSportPremiumM1.mk",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "ArenaSportPremiumM2.mk",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "ArenaSportPremiumM3.mk",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "CartoonNetwork.it",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "CartoonNetwork.pk",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "CartoonNetwork.tr",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "CartoonNetworkArabic.ae",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "CartoonNetworkAsia.sg",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DSports.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DSportsUruguayPremium.uy",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DiscoveryAsiaTaiwan.tw",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DiscoveryChannel.bg",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DiscoveryChannel.cz",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DiscoveryChannel.hu",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DiscoveryChannel.in",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DiscoveryChannel.ro",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DiscoveryChannel.ru",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DiscoveryChannel.uk",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DiscoveryChannelSoutheastAsia.sg",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DiscoveryFamily.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DiscoveryHomeHealthLatinAmerica.mx",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DiscoveryKids.in",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DiscoveryKidsLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DiscoveryScience.in",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DiscoveryScience.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DiscoveryScienceLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DiscoveryTheaterLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DiscoveryTurbo.in",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DiscoveryTurbo.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DiscoveryTurboLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DisneyChannel.bg",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DisneyChannel.cz",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DisneyChannel.hu",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DisneyChannel.jp",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DisneyChannel.pl",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DisneyChannel.pt",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DisneyChannel.ro",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DisneyChannelEMEA.uk",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DisneyChannelLatinAmerica.ar",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DisneyJunior.cz",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DisneyJunior.pl",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DisneyJunior.ro",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "DisneyXD.pl",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "FX.tr",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "FX1.ir",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "FX2.ir",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "FoodNetwork.cz",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "FoodNetwork.hu",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "FoodNetwork.ro",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HGTV.cz",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HGTV.hu",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HGTV.nz",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HGTV.ro",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "History.bg",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "History.br",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "History.cz",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "History.hu",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "History.ro",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "History.si",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HistoryTV18.in",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "HistoryUkraine.ua",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "InvestigationDiscovery.cz",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "InvestigationDiscovery.hu",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "InvestigationDiscovery.in",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "InvestigationDiscovery.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "InvestigationDiscoveryLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "LifetimeLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "LifetimeMovies.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "NationalGeographic.bg",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "NationalGeographic.cz",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "NationalGeographic.fi",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "NationalGeographic.hr",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "NationalGeographic.hu",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "NationalGeographic.ro",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "NationalGeographic.ru",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "NationalGeographicWild.bg",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "NationalGeographicWild.cz",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "NationalGeographicWild.hu",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "NationalGeographicWild.ro",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "NationalGeographicWild.ru",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "NationalGeographicWild.ua",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "NickJr.cz",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "NickJr.de",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "NickJr.hr",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "NickJr.hu",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "NickJr.it",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "NickJr.ro",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "NickJr.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "NickJrArabia.ae",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "NickJrLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "Nickelodeon.au",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "Nickelodeon.bg",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "Nickelodeon.br",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "Nickelodeon.cz",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "Nickelodeon.hr",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "Nickelodeon.hu",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "Nickelodeon.it",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "Nickelodeon.nl",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "Nickelodeon.ro",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "NickelodeonArabia.ae",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "NickelodeonAsia.sg",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "PolsatSport1.pl",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "PolsatSport2.pl",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "PolsatSport3.pl",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "PolsatViasatHistory.pl",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "PremierSports.ph",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "PremierSports2.ph",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "STARChannel.fi",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "SetantaSports3.ge",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "SetantaSportsPlusGeorgia.ge",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "SkyCinemaAction.it",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "SkyCinemaCollection.it",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "SkyCinemaDue.it",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "SkyCinemaFamily.it",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "SkyCinemaSuspense.it",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "SkyCinemaUno.it",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "SonyChannel.ar",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "SonyChannel.br",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "StarChannel.bg",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "StarChannel.cl",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "StarChannel.gr",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "TLC.cz",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "TLC.hu",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "TLC.in",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "TLC.ro",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "TLC.ru",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "TLC.uk",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "TyCSports.ar",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "TyCSportsUSA.ar",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "ViasatHistory.bg",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "ViasatHistory.cz",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "ViasatHistory.ro",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "WarnerTV.cz",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "WarnerTV.ro",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
+  },
+  {
+    "channel": "WinSports.co",
+    "reason": "pay-tv",
+    "ref": "https://iptv-org.github.io/api/streams.json"
   }
 ]
