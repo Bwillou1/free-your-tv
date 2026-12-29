@@ -6,32 +6,28 @@ import (
 	"github.com/charmbracelet/lipgloss"
 )
 
-// FreeYourTV custom palette (obsidian + electric sky cyan + live emerald).
+// FreeYourTV custom palette (transparent terminal surface + electric sky cyan + live emerald).
 var (
-	colorBg      = lipgloss.Color("#0B0F17")
-	colorSurface = lipgloss.Color("#111827")
-	colorCard    = lipgloss.Color("#131C2B")
-	colorBorder  = lipgloss.Color("#243247")
-	colorAccent  = lipgloss.Color("#38BDF8")
-	colorLive    = lipgloss.Color("#22C55E")
-	colorText    = lipgloss.Color("#F4F4F5")
-	colorMuted   = lipgloss.Color("#94A3B8")
-	colorWarn    = lipgloss.Color("#F59E0B")
-	colorDanger  = lipgloss.Color("#EF4444")
+	colorBg     = lipgloss.Color("#0B0F17")
+	colorBorder = lipgloss.Color("#2D3B52")
+	colorAccent = lipgloss.Color("#38BDF8")
+	colorLive   = lipgloss.Color("#22C55E")
+	colorText   = lipgloss.Color("#F4F4F5")
+	colorMuted  = lipgloss.Color("#94A3B8")
+	colorWarn   = lipgloss.Color("#F59E0B")
+	colorDanger = lipgloss.Color("#EF4444")
 
 	headerBoxStyle = lipgloss.NewStyle().
 			Border(lipgloss.DoubleBorder()).
 			BorderForeground(colorAccent).
-			Background(colorSurface).
 			Padding(1, 3).
-			Width(76)
+			Width(80)
 
 	cardStyle = lipgloss.NewStyle().
 			Border(lipgloss.RoundedBorder()).
 			BorderForeground(colorBorder).
-			Background(colorCard).
 			Padding(0, 1).
-			Width(18)
+			Width(19)
 
 	cardLabelStyle = lipgloss.NewStyle().
 			Foreground(colorMuted).
@@ -40,16 +36,14 @@ var (
 	updateBannerStyle = lipgloss.NewStyle().
 				Border(lipgloss.RoundedBorder()).
 				BorderForeground(colorWarn).
-				Background(colorSurface).
 				Padding(0, 2).
-				Width(76)
+				Width(80)
 
 	forcedBannerStyle = lipgloss.NewStyle().
 				Border(lipgloss.RoundedBorder()).
 				BorderForeground(colorDanger).
-				Background(colorSurface).
 				Padding(0, 2).
-				Width(76)
+				Width(80)
 
 	titleStyle = lipgloss.NewStyle().
 			Bold(true).
@@ -88,16 +82,15 @@ var (
 
 	selectedItemStyle = lipgloss.NewStyle().
 				Bold(true).
-				Foreground(colorText).
-				Background(colorBorder).
+				Foreground(colorBg).
+				Background(colorAccent).
 				Padding(0, 2)
 
 	panelStyle = lipgloss.NewStyle().
 			Border(lipgloss.RoundedBorder()).
 			BorderForeground(colorBorder).
-			Background(colorSurface).
 			Padding(1, 2).
-			Width(76)
+			Width(80)
 
 	okStyle = lipgloss.NewStyle().
 		Bold(true).

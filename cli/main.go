@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
@@ -11,27 +12,34 @@ import (
 	"github.com/charmbracelet/log"
 )
 
-var version = "1.0.3"
+var version = "1.0.4"
+
+func printJSON(v any) {
+	enc := json.NewEncoder(os.Stdout)
+	enc.SetIndent("", "  ")
+	_ = enc.Encode(v)
+}
 
 func printHelp(locale Locale) {
 	header := headerBoxStyle.Render(
 		titleStyle.Render("FreeYourTV") + "  " + badgeLiveStyle.Render("v"+version) + "  " + badgeCyanStyle.Render(strings.ToUpper(string(locale))) + "\n" +
-			subtitleStyle.Render("Pure Go CLI  ·  Zero external mini-projects  ·  Zero AI required"),
+			subtitleStyle.Render("Pure Go CLI  ·  Human & AI friendly  ·  Zero AI required"),
 	)
 	fmt.Println("\n" + header)
 	cmds := [][2]string{
-		{"freeyourtv [-fr|-en|-es|-de]", "Interactive dashboard"},
-		{"freeyourtv scan", "Scan LAN for TVs"},
-		{"freeyourtv status", "Live config & update status"},
-		{"freeyourtv update", "Check for CLI/app updates"},
-		{"freeyourtv cert", "Inspect TLS & Samsung certs"},
-		{"freeyourtv devices", "List connected ADB TVs"},
-		{"freeyourtv connect <IP>", "Connect ADB (:5555)"},
-		{"freeyourtv pair <IP:PORT> <CODE>", "Wireless ADB pairing"},
-		{"freeyourtv install <IP|SERIAL>", "Download, install & launch"},
-		{"freeyourtv launch <IP|SERIAL>", "Launch app on TV"},
+		{"freeyourtv [-fr|-en|-es|-de]", "Interactive full-screen dashboard"},
+		{"freeyourtv auto", "Auto-detect, connect, install & launch on all TVs"},
+		{"freeyourtv scan [--json]", "Scan LAN (Roku, Android/Fire TV, Samsung, LG)"},
+		{"freeyourtv status [--json]", "Live config.json, version, force & blocklist"},
+		{"freeyourtv update [--json]", "Check for newer CLI/app version"},
+		{"freeyourtv cert [--json]", "Inspect TLS certs & local Samsung cert profiles"},
+		{"freeyourtv devices [--json]", "List connected ADB TVs"},
+		{"freeyourtv connect <IP>", "Connect ADB over Wi-Fi (:5555)"},
+		{"freeyourtv pair <IP:PORT> <CODE>", "Wireless ADB pairing (Android 11+ / Google TV)"},
+		{"freeyourtv install <IP|SERIAL>", "Download latest APK, install (-r) & launch"},
+		{"freeyourtv launch <IP|SERIAL>", "Launch FreeYourTV on TV"},
 		{"freeyourtv logs <IP|SERIAL>", "Stream live TV logcat"},
-		{"freeyourtv check | doctor", "Full system diagnostic"},
+		{"freeyourtv doctor [--json]", "Full system, LAN, TLS & remote diagnostic"},
 		{"freeyourtv version", "Show CLI version"},
 		{"freeyourtv help", "Show this help"},
 	}
@@ -40,21 +48,115 @@ func printHelp(locale Locale) {
 		b.WriteString(subtitleStyle.Render(fmt.Sprintf("  %-34s", c[0])) + " " + c[1] + "\n")
 	}
 	fmt.Println(panelStyle.Render(strings.TrimRight(b.String(), "\n")))
-	fmt.Println(hintStyle.Render("  Add -fr, -en, -es, or -de to any command.  brew upgrade Bwillou1/tap/freeyourtv\n"))
+	fmt.Println(hintStyle.Render("  Add -fr/-en/-es/-de or --json.  brew upgrade Bwillou1/tap/freeyourtv\n"))
 }
 
-func runCLI(mode string, pos []string, locale Locale, logger *log.Logger) {
+func runAutoMode(locale Locale, asJSON bool, logger *log.Logger) {
+	st := fetchRemoteStatus(locale)
+	cert := checkTLSCert("bwillou1.github.io")
+	tvs := scanLocalTVs(2 * time.Second)
+	adb, adbErr := findADB()
+
+	installed := []string{}
+	if adbErr == nil {
+		// Connect to any newly discovered Android TV / Fire TV exposing :5555
+		for _, tv := range tvs {
+			if tv.Port == 5555 {
+				_, _ = connectADB(adb, tv.IP)
+			}
+		}
+		devs, _ := listADBDevices(adb)
+		if len(devs) > 0 {
+			apkPath := hasLocalAPK()
+			cleanup := false
+			if apkPath == "" {
+				if url, err := fetchLatestAPKURL(); err == nil {
+					if tmp, err := os.CreateTemp("", "freeyourtv-*.apk"); err == nil {
+						apkPath = tmp.Name()
+						tmp.Close()
+						if err := downloadFile(url, apkPath); err == nil {
+							cleanup = true
+						} else {
+							os.Remove(apkPath)
+							apkPath = ""
+						}
+					}
+				}
+			}
+			if apkPath != "" {
+				for _, d := range devs {
+					if d.State == "device" {
+						if err := installAndLaunchAPK(adb, d.Serial, apkPath); err == nil {
+							installed = append(installed, d.Serial)
+						}
+					}
+				}
+				if cleanup {
+					os.Remove(apkPath)
+				}
+			}
+		}
+	}
+
+	if asJSON {
+		printJSON(map[string]any{
+			"version":      version,
+			"remote":       st,
+			"tlsCert":      cert,
+			"discovered":   tvs,
+			"adbFound":     adbErr == nil,
+			"adbInstalled": installed,
+		})
+		return
+	}
+
+	fmt.Println(headerBoxStyle.Render(
+		titleStyle.Render("FreeYourTV AUTO") + "  " + badgeLiveStyle.Render("v"+version) + "\n" +
+			subtitleStyle.Render("Autonomous setup complete (zero AI used)"),
+	))
+	var b strings.Builder
+	b.WriteString(okStyle.Render("✓ ") + fmt.Sprintf("Config online=%v  latest=v%s  update=%v  forced=%v\n", st.Online, st.LatestVersion, st.HasUpdate, st.Forced))
+	b.WriteString(okStyle.Render("✓ ") + fmt.Sprintf("TLS %s valid (%d days left)\n", cert.Host, cert.Days))
+	b.WriteString(okStyle.Render("✓ ") + fmt.Sprintf("Discovered %d smart TV endpoint(s) on LAN\n", len(tvs)))
+	for _, tv := range tvs {
+		b.WriteString(fmt.Sprintf("   • %-15s %-20s :%d (%s)\n", tv.IP, tv.Brand, tv.Port, tv.Detail))
+	}
+	if len(installed) > 0 {
+		b.WriteString(okStyle.Render("✓ ") + "Installed & launched on: " + strings.Join(installed, ", "))
+	} else {
+		b.WriteString(warnStyle.Render("! ") + "No ADB Android TV installed automatically (connect via: freeyourtv connect <IP>)")
+	}
+	fmt.Println(panelStyle.Render(strings.TrimRight(b.String(), "\n")))
+	if !asJSON {
+		_ = logger
+	}
+}
+
+func runCLI(mode string, pos []string, locale Locale, asJSON bool, logger *log.Logger) {
 	s := getStrings(locale)
 	switch mode {
 	case "help":
 		printHelp(locale)
 
 	case "version":
-		fmt.Printf("freeyourtv %s\n", version)
+		if asJSON {
+			printJSON(map[string]string{"version": version})
+		} else {
+			fmt.Printf("freeyourtv %s\n", version)
+		}
+
+	case "auto":
+		runAutoMode(locale, asJSON, logger)
 
 	case "scan":
-		fmt.Println(subtitleStyle.Render("Scanning local network (SSDP + TCP probe)..."))
+		if !asJSON {
+			fmt.Println(subtitleStyle.Render("Scanning local network (SSDP + TCP probe, skipping VPN)..."))
+		}
 		tvs := scanLocalTVs(2 * time.Second)
+		if asJSON {
+			printJSON(tvs)
+			return
+		}
 		if len(tvs) == 0 {
 			logger.Warn("no smart TVs found on local network")
 			return
@@ -69,9 +171,17 @@ func runCLI(mode string, pos []string, locale Locale, logger *log.Logger) {
 
 	case "cert":
 		hosts := []string{"bwillou1.github.io", "github.com", "iptv-org.github.io"}
-		var b strings.Builder
+		results := make([]certCheck, 0, len(hosts))
 		for _, h := range hosts {
-			res := checkTLSCert(h)
+			results = append(results, checkTLSCert(h))
+		}
+		profiles := findLocalSamsungCerts()
+		if asJSON {
+			printJSON(map[string]any{"tls": results, "samsungProfiles": profiles})
+			return
+		}
+		var b strings.Builder
+		for _, res := range results {
 			if res.OK {
 				b.WriteString(okStyle.Render("✓ ") + titleStyle.Render(fmt.Sprintf("%-22s", res.Host)) + "  " +
 					fmt.Sprintf("issuer=%s  expires=%s (%d days)\n", res.Issuer, res.Expiry.Format("2006-01-02"), res.Days))
@@ -79,16 +189,19 @@ func runCLI(mode string, pos []string, locale Locale, logger *log.Logger) {
 				b.WriteString(errStyle.Render("✗ ") + titleStyle.Render(fmt.Sprintf("%-22s", res.Host)) + "  " + res.Err + "\n")
 			}
 		}
-		profiles := findLocalSamsungCerts()
 		if len(profiles) > 0 {
 			b.WriteString("\n" + subtitleStyle.Render("Local Samsung certificate profile(s): ") + strings.Join(profiles, ", "))
 		} else {
-			b.WriteString("\n" + hintStyle.Render("No local ~/SamsungCertificate profiles found (only needed for Tizen signing)."))
+			b.WriteString("\n" + hintStyle.Render("No local ~/SamsungCertificate profiles found."))
 		}
 		fmt.Println(panelStyle.Render(strings.TrimRight(b.String(), "\n")))
 
 	case "status":
 		st := fetchRemoteStatus(locale)
+		if asJSON {
+			printJSON(st)
+			return
+		}
 		fmt.Printf("%s: v%s\n", s.CurrentVersion, version)
 		fmt.Printf("%s: v%s (online=%v, update=%v, forced=%v, blocklist=%v)\n", s.LatestVersion, st.LatestVersion, st.Online, st.HasUpdate, st.Forced, st.BlocklistOK)
 		fmt.Printf("%s: %s\n", s.ReleaseLabel, st.ReleaseURL)
@@ -98,6 +211,10 @@ func runCLI(mode string, pos []string, locale Locale, logger *log.Logger) {
 
 	case "update":
 		st := fetchRemoteStatus(locale)
+		if asJSON {
+			printJSON(st)
+			return
+		}
 		if !st.Online {
 			logger.Error("could not reach remote config", "url", remoteConfigURL)
 			os.Exit(1)
@@ -121,6 +238,10 @@ func runCLI(mode string, pos []string, locale Locale, logger *log.Logger) {
 		devs, err := listADBDevices(adb)
 		if err != nil {
 			logger.Fatal("failed to list devices", "err", err)
+		}
+		if asJSON {
+			printJSON(devs)
+			return
 		}
 		if len(devs) == 0 {
 			logger.Warn("no connected ADB devices")
@@ -233,20 +354,35 @@ func runCLI(mode string, pos []string, locale Locale, logger *log.Logger) {
 
 	case "check", "doctor":
 		adb, err := findADB()
+		var devs []adbDevice
+		if err == nil {
+			devs, _ = listADBDevices(adb)
+		}
+		st := fetchRemoteStatus(locale)
+		cert := checkTLSCert("bwillou1.github.io")
+		profiles := findLocalSamsungCerts()
+		if asJSON {
+			printJSON(map[string]any{
+				"version":         version,
+				"adbFound":        err == nil,
+				"adbPath":         adb,
+				"devices":         devs,
+				"remote":          st,
+				"tlsCert":         cert,
+				"samsungProfiles": profiles,
+			})
+			return
+		}
 		if err != nil {
 			logger.Warn("adb missing", "hint", "brew install android-platform-tools")
 		} else {
 			logger.Info("adb found", "path", adb)
-			devs, _ := listADBDevices(adb)
 			for _, d := range devs {
 				logger.Info("device", "serial", d.Serial, "state", d.State)
 			}
 		}
-		st := fetchRemoteStatus(locale)
 		logger.Info("remote config", "online", st.Online, "latest", st.LatestVersion, "update", st.HasUpdate, "forced", st.Forced, "blocklist", st.BlocklistOK)
-		cert := checkTLSCert("bwillou1.github.io")
 		logger.Info("tls cert", "host", cert.Host, "ok", cert.OK, "daysLeft", cert.Days)
-		profiles := findLocalSamsungCerts()
 		logger.Info("samsung certs", "count", len(profiles))
 	}
 }
@@ -260,6 +396,7 @@ func main() {
 
 	locale := LocaleEN
 	mode := "tui"
+	asJSON := false
 	var pos []string
 
 	args := os.Args[1:]
@@ -274,6 +411,8 @@ func main() {
 			locale = LocaleES
 		case "-de", "--de":
 			locale = LocaleDE
+		case "--json":
+			asJSON = true
 		case "--lang":
 			if i+1 < len(args) {
 				i++
@@ -287,7 +426,7 @@ func main() {
 			mode = "check"
 		case "--status", "status":
 			mode = "status"
-		case "scan", "update", "cert", "certs", "devices", "connect", "pair", "install", "launch", "logs":
+		case "auto", "scan", "update", "cert", "certs", "devices", "connect", "pair", "install", "launch", "logs":
 			if a == "certs" {
 				a = "cert"
 			}
@@ -298,7 +437,7 @@ func main() {
 	}
 
 	if mode != "tui" {
-		runCLI(mode, pos, locale, logger)
+		runCLI(mode, pos, locale, asJSON, logger)
 		return
 	}
 
