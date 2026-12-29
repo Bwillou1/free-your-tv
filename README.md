@@ -25,7 +25,7 @@
 | :---: | :---: |
 | ![free-your-tv channel catalog](site/images/catalog.jpg) | ![free-your-tv live HLS player](site/images/player-live.jpg) |
 
-> *Screenshot note: Channel logos, broadcaster names, and live video frames are intentionally replaced with fictional neutral placeholders (`News`, `Docs`, `Comedy`, `Music`, `Nature`) or blurred to avoid displaying third-party trademarks or copyrighted broadcasts. Native Roku TV screenshots live in [`roku/README.md`](roku/README.md).*
+> *Note on previews: These screenshots use generic icons and nature photos to respect broadcaster trademarks on GitHub. When you launch the app, real local and international free-to-air channels (with their official logos and live TV guide) load automatically from public directories—no setup required.*
 
 ---
 
