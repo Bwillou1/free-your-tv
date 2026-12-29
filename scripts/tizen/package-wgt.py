@@ -35,9 +35,13 @@ INJECT_SNIPPET = (
 from urllib.parse import urlparse
 
 
-def _is_example_host(raw_url: str) -> bool:
+def _is_allowed_public_index(raw_url: str) -> bool:
     host = (urlparse(raw_url).hostname or "").lower()
-    return host in {"example.org", "www.example.org", "example.com", "www.example.com"}
+    if host in {"example.org", "www.example.org", "example.com", "www.example.com"}:
+        return True
+    if raw_url.lower() == "https://raw.githubusercontent.com/free-tv/iptv/master/playlist.m3u8":
+        return True
+    return False
 
 
 def check_no_hardcoded_streams(folder: Path) -> list[str]:
@@ -51,7 +55,7 @@ def check_no_hardcoded_streams(folder: Path) -> list[str]:
         except OSError:
             continue
         for match in STREAM_URL_RE.findall(content):
-            if _is_example_host(match):
+            if _is_allowed_public_index(match):
                 continue
             hits.append(f"{path.relative_to(ROOT)}: {match}")
     return hits

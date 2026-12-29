@@ -12,21 +12,49 @@ const FETCH_TIMEOUT_MS = 8_000;
 const playlistCache = new Map<string, PlaylistCacheEntry>();
 const playlistRequests = new Map<string, Promise<LiveChannel[]>>();
 
+const FREE_TV_GROUP_BY_COUNTRY: Record<string, string> = {
+  CA: 'canada',
+  US: 'usa',
+  MX: 'mexico',
+  FR: 'france',
+  BE: 'belgium',
+  CH: 'switzerland',
+  GB: 'united kingdom',
+  DE: 'germany',
+  AT: 'austria',
+  ES: 'spain'
+};
+
+const FRENCH_NAME_RE =
+  /\b(noovo|ici|tva|savoir|qu[eé]bec|t[eé]l[eé]|cin[eé]ma|com[eé]dies|t[eé]l[eé]r[eé]alit[eé]s|fran[cç]ais|french|cpac\s*\(fr\)|montr[eé]al|tv5|unis|ami-t[eé]l[eé]|\(fr\))\b/i;
+
 /**
  * Public CORS-enabled directory URLs (zero hardcoded video stream URLs).
  * These point strictly to community-maintained playlist indexes.
  */
-function getPublicPlaylistUrls(countryCode: string): Array<{ url: string; source: string; lang: string }> {
+function getPublicPlaylistUrls(countryCode: string): Array<{ url: string; source: string; lang: string; groupFilter?: string }> {
   const cc = countryCode.toLowerCase();
+  const upper = countryCode.toUpperCase();
   // iptv-org names the United Kingdom stream file uk.m3u instead of gb.m3u.
   const streamFile = cc === 'gb' ? 'uk' : cc;
-  const urls: Array<{ url: string; source: string; lang: string }> = [
+  const defaultLang =
+    cc === 'fr' ? 'fra' : cc === 'de' || cc === 'at' ? 'deu' : cc === 'es' || cc === 'mx' ? 'spa' : 'eng';
+  const urls: Array<{ url: string; source: string; lang: string; groupFilter?: string }> = [
     {
       url: `https://raw.githubusercontent.com/iptv-org/iptv/master/streams/${streamFile}.m3u`,
       source: 'iptv-org',
-      lang: cc === 'fr' ? 'fra' : cc === 'de' || cc === 'at' ? 'deu' : cc === 'es' || cc === 'mx' ? 'spa' : 'eng'
+      lang: defaultLang
     }
   ];
+  const freeTvGroup = FREE_TV_GROUP_BY_COUNTRY[upper];
+  if (freeTvGroup) {
+    urls.push({
+      url: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8',
+      source: 'free-tv',
+      lang: defaultLang,
+      groupFilter: freeTvGroup
+    });
+  }
   return urls;
 }
 
@@ -59,7 +87,8 @@ function parsePublicM3u(
   text: string,
   countryCode: string,
   source: string,
-  defaultLang: string
+  defaultLang: string,
+  groupFilter?: string
 ): LiveChannel[] {
   const lines = text.split(/\r?\n/);
   const result: LiveChannel[] = [];
@@ -109,6 +138,7 @@ function parsePublicM3u(
     const logoRaw = extractAttr(info, 'tvg-logo');
     const logo = logoRaw.startsWith('https://') ? logoRaw : null;
     const group = extractAttr(info, 'group-title');
+    if (groupFilter && group.toLowerCase() !== groupFilter) continue;
     const category = mapGroupToCategory(group, name);
     const idSlug = name
       .normalize('NFD')
@@ -117,9 +147,7 @@ function parsePublicM3u(
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
     const id = `${source}:${tvgId || idSlug}.${countryCode.toLowerCase()}`;
-    const lang = /\b(noovo|ici|tva|savoir|quebec|cinema|comedies|telerealites|francais|french)\b/i.test(name)
-      ? 'fra'
-      : defaultLang;
+    const lang = FRENCH_NAME_RE.test(`${name} ${rawTitle}`) ? 'fra' : defaultLang;
 
     const channel: LiveChannel = {
       id,
@@ -143,7 +171,8 @@ async function fetchOnePlaylist(
   url: string,
   countryCode: string,
   source: string,
-  defaultLang: string
+  defaultLang: string,
+  groupFilter?: string
 ): Promise<LiveChannel[]> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
@@ -152,7 +181,7 @@ async function fetchOnePlaylist(
     if (!response.ok) return [];
     const text = await response.text();
     if (!text.includes('#EXTM3U')) return [];
-    return parsePublicM3u(text, countryCode, source, defaultLang);
+    return parsePublicM3u(text, countryCode, source, defaultLang, groupFilter);
   } catch {
     return [];
   } finally {
@@ -181,7 +210,7 @@ export async function getSupplementalPublicChannels(countryCode: string): Promis
     try {
       const sources = getPublicPlaylistUrls(code);
       const lists = await Promise.all(
-        sources.map((entry) => fetchOnePlaylist(entry.url, code, entry.source, entry.lang))
+        sources.map((entry) => fetchOnePlaylist(entry.url, code, entry.source, entry.lang, entry.groupFilter))
       );
       const merged: LiveChannel[] = [];
       const seen = new Set<string>();

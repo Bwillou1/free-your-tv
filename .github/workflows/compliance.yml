@@ -79,6 +79,8 @@ jobs:
                                       continue
                                   if "raw.githubusercontent.com/iptv-org/iptv/master/streams/${" in url:
                                       continue
+                                  if lower == "https://raw.githubusercontent.com/free-tv/iptv/master/playlist.m3u8":
+                                      continue
                                   hits.append(f"{fpath}:{lineno}: {line.strip()[:120]}")
 
           if hits:
