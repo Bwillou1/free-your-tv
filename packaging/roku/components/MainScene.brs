@@ -75,6 +75,7 @@ sub stopMutedPreview()
         m.previewVideo.control = "stop"
         m.previewVideo.visible = false
     end if
+    m.wallpaperCaption.visible = true
 end sub
 
 sub scheduleMutedPreview()
@@ -95,6 +96,7 @@ sub startMutedPreview()
     m.previewVideo.content = content
     m.previewVideo.visible = true
     m.previewVideo.control = "play"
+    m.wallpaperCaption.visible = false
 end sub
 
 sub onPreviewStateChanged()
@@ -188,7 +190,19 @@ sub updateClock()
     ms = Str(mi).Trim()
     if Len(ms) < 2 then ms = "0" + ms
     m.clockLabel.text = hs + ":" + ms
-    m.dateLabel.text = UCase(dt.GetWeekday().Left(3)) + ". " + Str(dt.GetDayOfMonth()).Trim() + " " + UCase(dt.AsDateString("short-month-no-weekday").Left(3)) + "."
+    wdMapFr = { Monday: "LUN.", Tuesday: "MAR.", Wednesday: "MER.", Thursday: "JEU.", Friday: "VEN.", Saturday: "SAM.", Sunday: "DIM." }
+    wdMapEs = { Monday: "LUN.", Tuesday: "MAR.", Wednesday: "MIE.", Thursday: "JUE.", Friday: "VIE.", Saturday: "SAB.", Sunday: "DOM." }
+    wdMapDe = { Monday: "MO.", Tuesday: "DI.", Wednesday: "MI.", Thursday: "DO.", Friday: "FR.", Saturday: "SA.", Sunday: "SO." }
+    wdEn = dt.GetWeekday()
+    wdStr = UCase(wdEn.Left(3)) + "."
+    if m.prefs.locale = "fr" and wdMapFr.DoesExist(wdEn) then
+        wdStr = wdMapFr[wdEn]
+    else if m.prefs.locale = "es" and wdMapEs.DoesExist(wdEn) then
+        wdStr = wdMapEs[wdEn]
+    else if m.prefs.locale = "de" and wdMapDe.DoesExist(wdEn) then
+        wdStr = wdMapDe[wdEn]
+    end if
+    m.dateLabel.text = wdStr + " " + Str(dt.GetDayOfMonth()).Trim() + " " + UCase(dt.AsDateString("short-month-no-weekday").Left(3)) + "."
     if h < 12 then
         m.greetingLabel.text = m.tr.morning
     else if h < 18 then
