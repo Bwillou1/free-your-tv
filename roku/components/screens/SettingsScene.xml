@@ -28,26 +28,26 @@
 
     <Poster
       id="panel"
-      translation="[500, 140]"
-      width="920"
-      height="810"
+      translation="[460, 86]"
+      width="1000"
+      height="908"
       uri="pkg:/images/settings_glass.png"
       visible="false" />
 
     <Label
       id="title"
       text=""
-      translation="[570, 180]"
-      width="780"
+      translation="[530, 128]"
+      width="860"
       color="0xFFFFFFFF"
       font="font:LargeBoldSystemFont"
       visible="false" />
 
     <LabelList
       id="list"
-      translation="[570, 250]"
-      itemSize="[780, 56]"
-      numRows="8"
+      translation="[530, 198]"
+      itemSize="[860, 50]"
+      numRows="9"
       color="0xF4F4F5FF"
       focusedColor="0xFFFFFFFF"
       visible="false" />
@@ -55,10 +55,11 @@
     <Label
       id="statusLabel"
       text=""
-      translation="[570, 720]"
-      width="780"
+      translation="[530, 742]"
+      width="860"
       horizAlign="center"
       wrap="true"
+      maxLines="2"
       color="0xFFD966FF"
       font="font:SmallestSystemFont"
       visible="false" />
@@ -66,8 +67,8 @@
     <Label
       id="footer"
       text=""
-      translation="[570, 775]"
-      width="780"
+      translation="[530, 810]"
+      width="860"
       horizAlign="center"
       color="0xA1A1AAFF"
       font="font:SmallestSystemFont"
@@ -76,10 +77,11 @@
     <Label
       id="legalLabel"
       text=""
-      translation="[570, 818]"
-      width="780"
+      translation="[530, 856]"
+      width="860"
       horizAlign="center"
       wrap="true"
+      maxLines="2"
       color="0x8E8E93FF"
       font="font:SmallestSystemFont"
       visible="false" />

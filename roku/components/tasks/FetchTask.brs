@@ -454,19 +454,16 @@ sub run()
         end if
     end for
 
-    ' 10. Live-verify top candidates (fail-closed) and publish incrementally so
-    '     the dock populates within seconds.
+    ' 10. Live-verify top priority candidates (fail-closed) so the Home dock
+    '     populates within seconds, then append ALL remaining non-blocked
+    '     HTTPS candidates (verified lazily by ManifestCheckTask on playback).
     results = []
-    maxToCheck = 45
+    maxToCheck = 24
     if count < maxToCheck then
         maxToCheck = count
     end if
-    maxActive = 35
     lastPublishedCount = 0
     for i = 0 to maxToCheck - 1
-        if results.Count() >= maxActive then
-            exit for
-        end if
         cand = candidates[i]
         idKey = LCase(cand.id)
         if getStreamRejection(cand.url, idKey, cand.title, "", blockedChannels, m.blockedDomains) = invalid then
@@ -479,6 +476,21 @@ sub run()
             end if
         end if
     end for
+
+    ' Append remaining valid non-blocked candidates (no arbitrary 35-channel cap).
+    if count > maxToCheck then
+        for i = maxToCheck to count - 1
+            cand = candidates[i]
+            idKey = LCase(cand.id)
+            idNorm = normalizeChannelName(cand.id)
+            nameNorm = normalizeChannelName(cand.title)
+            if not blockedChannels.DoesExist(idKey) and not blockedChannels.DoesExist(idNorm) and not blockedChannels.DoesExist(nameNorm) then
+                if not isUrlDomainBlocked(cand.url, m.blockedDomains) then
+                    results.Push(cand)
+                end if
+            end if
+        end for
+    end if
 
     m.top.channels = results
     if results.Count() = 0 then

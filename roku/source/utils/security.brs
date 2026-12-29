@@ -596,9 +596,13 @@ function getStreamRejection(url as string, chId as string, chName as string, chF
         return { reason: "blocklist", channel: chName }
     end if
 
-    ' Channel identity blocklist (id / name / feed).
+    ' Channel identity blocklist (id / name / feed, raw + normalized).
     if chId <> "" then
         if blockedChannels.DoesExist(LCase(chId)) then
+            return { reason: "blocklist", channel: chName }
+        end if
+        idNorm = normalizeChannelName(chId)
+        if idNorm <> "" and blockedChannels.DoesExist(idNorm) then
             return { reason: "blocklist", channel: chName }
         end if
     end if
@@ -606,9 +610,17 @@ function getStreamRejection(url as string, chId as string, chName as string, chF
         if blockedChannels.DoesExist(LCase(chName)) then
             return { reason: "blocklist", channel: chName }
         end if
+        nameNorm = normalizeChannelName(chName)
+        if nameNorm <> "" and blockedChannels.DoesExist(nameNorm) then
+            return { reason: "blocklist", channel: chName }
+        end if
     end if
     if chFeed <> "" then
         if blockedChannels.DoesExist(LCase(chFeed)) then
+            return { reason: "blocklist", channel: chName }
+        end if
+        feedNorm = normalizeChannelName(chFeed)
+        if feedNorm <> "" and blockedChannels.DoesExist(feedNorm) then
             return { reason: "blocklist", channel: chName }
         end if
     end if
