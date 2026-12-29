@@ -162,29 +162,83 @@ def build_multipart(zip_bytes: bytes, filename: str = "free-your-tv-roku.zip") -
 
 def install_zip_digest(ip: str, password: str, zip_bytes: bytes) -> bool:
     """POST the zip package to http://<ip>/plugin_install using HTTP Digest auth."""
+    import shutil
+    import subprocess
+    import tempfile
+
     url = f"http://{ip}/plugin_install"
-    body, content_type = build_multipart(zip_bytes)
+    html = ""
 
-    mgr = urllib.request.HTTPPasswordMgrWithDefaultRealm()
-    mgr.add_password(None, f"http://{ip}/", "rokudev", password)
-    handler = urllib.request.HTTPDigestAuthHandler(mgr)
-    opener = urllib.request.build_opener(handler)
-
-    req = urllib.request.Request(
-        url,
-        data=body,
-        method="POST",
-        headers={"Content-Type": content_type, "Content-Length": str(len(body))},
-    )
-    try:
-        with opener.open(req, timeout=30) as resp:
-            html = resp.read().decode("utf-8", errors="ignore")
-    except urllib.error.HTTPError as e:
-        if e.code == 401:
-            print("[ERROR] Authentication failed. Check your rokudev password.")
-        else:
-            print(f"[ERROR] HTTP {e.code} while installing package.")
-        return False
+    # Prefer curl --digest: Python urllib triggers BrokenPipeError on Roku OS
+    # when the server returns HTTP 401 before draining a large multipart body.
+    curl_bin = shutil.which("curl")
+    if curl_bin:
+        tmp_zip = None
+        try:
+            with tempfile.NamedTemporaryFile(suffix=".zip", delete=False) as tf:
+                tf.write(zip_bytes)
+                tmp_zip = tf.name
+            proc = subprocess.run(
+                [
+                    curl_bin,
+                    "-sS",
+                    "--max-time", "30",
+                    "--digest",
+                    "-u", f"rokudev:{password}",
+                    "-F", "mysubmit=Install",
+                    "-F", f"archive=@{tmp_zip}",
+                    "-w", "\n__HTTP_CODE__:%{http_code}",
+                    url,
+                ],
+                capture_output=True,
+                text=True,
+            )
+            if proc.returncode != 0:
+                print(f"[ERROR] Upload failed: {proc.stderr.strip()}")
+                return False
+            out = proc.stdout
+            code = 0
+            if "\n__HTTP_CODE__:" in out:
+                html, code_str = out.rsplit("\n__HTTP_CODE__:", 1)
+                try:
+                    code = int(code_str.strip())
+                except ValueError:
+                    code = 0
+            else:
+                html = out
+            if code == 401:
+                print("[ERROR] Authentication failed. Check your rokudev password.")
+                return False
+            if code and code >= 400:
+                print(f"[ERROR] HTTP {code} while installing package.")
+                return False
+        finally:
+            if tmp_zip and os.path.exists(tmp_zip):
+                try:
+                    os.unlink(tmp_zip)
+                except OSError:
+                    pass
+    else:
+        body, content_type = build_multipart(zip_bytes)
+        mgr = urllib.request.HTTPPasswordMgrWithDefaultRealm()
+        mgr.add_password(None, f"http://{ip}/", "rokudev", password)
+        handler = urllib.request.HTTPDigestAuthHandler(mgr)
+        opener = urllib.request.build_opener(handler)
+        req = urllib.request.Request(
+            url,
+            data=body,
+            method="POST",
+            headers={"Content-Type": content_type, "Content-Length": str(len(body))},
+        )
+        try:
+            with opener.open(req, timeout=30) as resp:
+                html = resp.read().decode("utf-8", errors="ignore")
+        except urllib.error.HTTPError as e:
+            if e.code == 401:
+                print("[ERROR] Authentication failed. Check your rokudev password.")
+            else:
+                print(f"[ERROR] HTTP {e.code} while installing package.")
+            return False
 
     if "Install Success" in html:
         print("[OK] FreeYourTV installed successfully on your Roku!")
