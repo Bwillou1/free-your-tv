@@ -7,6 +7,7 @@ sub init()
 
     m.wallpaper = m.top.findNode("wallpaper")
     m.wallpaperCaption = m.top.findNode("wallpaperCaption")
+    m.previewVideo = m.top.findNode("previewVideo")
     m.homeView = m.top.findNode("homeView")
     m.guideView = m.top.findNode("guideView")
     m.settingsOverlay = m.top.findNode("settingsOverlay")
@@ -50,25 +51,69 @@ sub init()
     m.clockTimer.observeField("fire", "updateClock")
     m.clockTimer.control = "start"
 
+    ' Delayed 1.5s muted live preview behind the frosted dock when resting on a channel
+    m.previewTimer = CreateObject("roSGNode", "Timer")
+    m.previewTimer.duration = 1.5
+    m.previewTimer.repeat = false
+    m.previewTimer.observeField("fire", "startMutedPreview")
+
     m.homeDock.observeField("rowItemFocused", "onHomeFocused")
     m.homeDock.observeField("rowItemSelected", "onHomeSelected")
     m.guideRows.observeField("rowItemFocused", "onGuideFocused")
     m.guideRows.observeField("rowItemSelected", "onGuideSelected")
     m.settingsList.observeField("itemSelected", "onSettingSelected")
     m.videoPlayer.observeField("state", "onVideoStateChanged")
+    m.previewVideo.observeField("state", "onPreviewStateChanged")
     setHomeFocusZone("dock")
 
     startFetch()
 end sub
 
+sub stopMutedPreview()
+    m.previewTimer.control = "stop"
+    if m.previewVideo.visible or m.previewVideo.state = "playing" or m.previewVideo.state = "buffering" then
+        m.previewVideo.control = "stop"
+        m.previewVideo.visible = false
+    end if
+end sub
+
+sub scheduleMutedPreview()
+    stopMutedPreview()
+    if m.homeView.visible and not m.videoPlayer.visible and not m.settingsOverlay.visible and m.focusedChannel <> invalid then
+        m.previewTimer.control = "start"
+    end if
+end sub
+
+sub startMutedPreview()
+    if not m.homeView.visible or m.videoPlayer.visible or m.settingsOverlay.visible then return
+    if m.homeFocusZone <> "dock" or m.focusedChannel = invalid then return
+    content = CreateObject("roSGNode", "ContentNode")
+    content.url = m.focusedChannel.url
+    content.streamFormat = "hls"
+    content.live = true
+    m.previewVideo.mute = true
+    m.previewVideo.content = content
+    m.previewVideo.visible = true
+    m.previewVideo.control = "play"
+end sub
+
+sub onPreviewStateChanged()
+    if m.previewVideo.state = "error" then
+        m.previewVideo.control = "stop"
+        m.previewVideo.visible = false
+    end if
+end sub
+
 sub setHomeFocusZone(zone as string)
     m.homeFocusZone = zone
     if zone = "settings" then
+        stopMutedPreview()
         m.settingsGear.uri = "pkg:/images/gear_focus.png"
         m.guidePillImg.uri = "pkg:/images/pill_btn.png"
         m.guidePillLabel.color = "0xF4F4F5FF"
         m.top.setFocus(true)
     else if zone = "guide" then
+        stopMutedPreview()
         m.settingsGear.uri = "pkg:/images/gear_btn.png"
         m.guidePillImg.uri = "pkg:/images/pill_btn_focus.png"
         m.guidePillLabel.color = "0x09090BFF"
@@ -78,6 +123,7 @@ sub setHomeFocusZone(zone as string)
         m.guidePillImg.uri = "pkg:/images/pill_btn.png"
         m.guidePillLabel.color = "0xF4F4F5FF"
         m.homeDock.setFocus(true)
+        scheduleMutedPreview()
     end if
 end sub
 
@@ -97,19 +143,19 @@ sub applyStaticLabels()
     if m.prefs.locale = "fr" then
         m.guidePillLabel.text = "Ouvrir le guide"
         m.guideTitle.text = "Guide TV (" + UCase(m.prefs.region) + ")"
-        m.guideHint.text = "OK: lire  /  *: favori  /  Back: accueil"
+        m.guideHint.text = "OK: lire  /  Replay: favori  /  *: accueil"
     else if m.prefs.locale = "es" then
         m.guidePillLabel.text = "Abrir guia"
         m.guideTitle.text = "Guia TV (" + UCase(m.prefs.region) + ")"
-        m.guideHint.text = "OK: ver  /  *: favorito  /  Back: inicio"
+        m.guideHint.text = "OK: ver  /  Replay: favorito  /  *: inicio"
     else if m.prefs.locale = "de" then
         m.guidePillLabel.text = "Guide oeffnen"
         m.guideTitle.text = "TV-Guide (" + UCase(m.prefs.region) + ")"
-        m.guideHint.text = "OK: ansehen  /  *: Favorit  /  Back: Start"
+        m.guideHint.text = "OK: ansehen  /  Replay: Favorit  /  *: Start"
     else
         m.guidePillLabel.text = "Open guide"
         m.guideTitle.text = "TV Guide (" + UCase(m.prefs.region) + ")"
-        m.guideHint.text = "OK: watch  /  *: favorite  /  Back: home"
+        m.guideHint.text = "OK: watch  /  Replay: favorite  /  *: home"
     end if
 end sub
 
@@ -169,6 +215,12 @@ sub onChannelsLoaded()
 
     m.allChannels = channels
     rebuildViews()
+end sub
+
+sub updateNowPlayingStrip(ch as object)
+    if ch = invalid then return
+    m.focusedTitle.text = ch.title
+    m.guideStripNow.text = ch.title + "  /  " + ch.category
 end sub
 
 sub rebuildViews()
@@ -240,8 +292,8 @@ sub rebuildViews()
 
     if m.homeItems.Count() > 0 then
         m.focusedChannel = m.homeItems[0]
-        m.focusedTitle.text = m.homeItems[0].title
-        m.guideStripNow.text = m.homeItems[0].title + "  /  " + m.homeItems[0].category + "  /  " + Str(m.allChannels.Count()).Trim() + " " + m.tr.channelsUnit
+        updateNowPlayingStrip(m.focusedChannel)
+        scheduleMutedPreview()
     end if
 end sub
 
@@ -275,13 +327,15 @@ sub onHomeFocused()
     if sel = invalid or sel.Count() < 2 then return
     c = sel[1]
     if c < 0 or c >= m.homeItems.Count() then return
-    ch = m.homeItems[c]
-    m.focusedChannel = ch
-    m.focusedTitle.text = ch.title
-    m.guideStripNow.text = ch.title + "  /  " + ch.category + "  /  *: " + m.tr.rowFavorites
+    m.focusedChannel = m.homeItems[c]
+    updateNowPlayingStrip(m.focusedChannel)
+    scheduleMutedPreview()
 end sub
 
 sub onHomeSelected()
+    ' Guard: never launch a TV channel when focus is on Guide pill or Settings gear
+    if not m.homeView.visible or m.homeFocusZone <> "dock" then return
+    if m.guideView.visible or m.settingsOverlay.visible then return
     sel = m.homeDock.rowItemSelected
     if sel = invalid or sel.Count() < 2 then return
     c = sel[1]
@@ -302,6 +356,7 @@ sub onGuideFocused()
 end sub
 
 sub onGuideSelected()
+    if not m.guideView.visible or m.settingsOverlay.visible then return
     sel = m.guideRows.rowItemSelected
     if sel = invalid or sel.Count() < 2 then return
     r = sel[0]
@@ -314,6 +369,7 @@ sub onGuideSelected()
 end sub
 
 sub playChannel(ch as object)
+    stopMutedPreview()
     content = CreateObject("roSGNode", "ContentNode")
     content.url = ch.url
     content.title = ch.title
@@ -353,6 +409,7 @@ sub restorePreviousView()
 end sub
 
 sub openGuide()
+    stopMutedPreview()
     m.homeView.visible = false
     m.guideView.visible = true
     m.guideRows.setFocus(true)
@@ -365,6 +422,7 @@ sub closeGuide()
 end sub
 
 sub openSettings()
+    stopMutedPreview()
     renderSettingsList()
     m.settingsOverlay.visible = true
     m.settingsList.setFocus(true)
@@ -450,8 +508,18 @@ function onKeyEvent(key as string, press as boolean) as boolean
 
     if m.videoPlayer.visible or m.settingsOverlay.visible then return false
 
-    ' Star (*) button toggles Favorite on the focused channel
-    if key = "options" and m.focusedChannel <> invalid then
+    ' Star (*) opens / closes TV Guide directly
+    if key = "options" then
+        if m.guideView.visible then
+            closeGuide()
+        else
+            openGuide()
+        end if
+        return true
+    end if
+
+    ' Replay button toggles Favorite on the focused channel
+    if key = "replay" and m.focusedChannel <> invalid then
         m.prefs.favorites = toggleFavoriteId(m.prefs.favorites, m.focusedChannel.id)
         savePrefs(m.prefs)
         rebuildViews()
@@ -463,7 +531,7 @@ function onKeyEvent(key as string, press as boolean) as boolean
         return true
     end if
 
-    ' 3-stop guaranteed home navigation: dock <-> guide strip <-> settings gear
+    ' 3-stop home navigation: dock <-> guide strip <-> settings gear
     if m.homeView.visible then
         if m.homeFocusZone = "dock" then
             if key = "up" then

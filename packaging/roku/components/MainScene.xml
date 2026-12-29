@@ -16,6 +16,15 @@
       height="1080"
       loadDisplayMode="scaleToFill" />
 
+    <Video
+      id="previewVideo"
+      width="1920"
+      height="1080"
+      enableUI="false"
+      enableTrickPlay="false"
+      mute="true"
+      visible="false" />
+
     <Poster
       id="scrimTop"
       width="1920"
