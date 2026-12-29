@@ -478,19 +478,26 @@ sub setFocusZone(zone as string)
     m.closeBtnLabel.color = "0xFFFFFFFF"
 
     if zone = "sidebar" then
+        m.catalogueRows.setFocus(false)
         m.categoryList.setFocus(true)
     else if zone = "mode" then
+        m.categoryList.setFocus(false)
+        m.catalogueRows.setFocus(false)
         m.modeBtnBg.uri = "pkg:/images/pill_btn_focus.png"
         m.modeBtnLabel.color = "0x09090BFF"
         m.top.setFocus(true)
     else if zone = "close" then
+        m.categoryList.setFocus(false)
+        m.catalogueRows.setFocus(false)
         m.closeBtnBg.uri = "pkg:/images/pill_btn_focus.png"
         m.closeBtnLabel.color = "0x09090BFF"
         m.top.setFocus(true)
     else
+        m.categoryList.setFocus(false)
         if m.mode = "catalogue" then
             m.catalogueRows.setFocus(true)
         else
+            m.catalogueRows.setFocus(false)
             m.top.setFocus(true)
         end if
     end if
@@ -552,6 +559,7 @@ sub onCatalogueSelected()
     if r >= 0 and r < m.catalogueData.Count() then
         items = m.catalogueData[r]
         if c >= 0 and c < items.Count() then
+            m.top.playChannel = invalid
             m.top.playChannel = items[c]
         end if
     end if
@@ -657,6 +665,7 @@ function onKeyEvent(key as string, press as boolean) as boolean
             return true
         else if key = "OK" then
             if total > 0 and m.selectedRow >= 0 and m.selectedRow < total then
+                m.top.playChannel = invalid
                 m.top.playChannel = m.filteredChannels[m.selectedRow]
             end if
             return true
