@@ -292,5 +292,11 @@
     "qrCaption": "Scanner pour mettre à jour",
     "openRelease": "Ouvrir la version",
     "later": "Plus tard"
+  },
+  "mobileNotice": {
+    "title": "Conçu pour une TV ou un grand écran",
+    "body": "Sur téléphone, ouvrez la télécommande TV pour contrôler votre téléviseur (par code QR), ou continuez pour prévisualiser l'interface TV ici.",
+    "openRemote": "Ouvrir la télécommande",
+    "continueTv": "Continuer en mode TV"
   }
 }

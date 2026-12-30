@@ -292,5 +292,11 @@
     "qrCaption": "Scan to update",
     "openRelease": "Open release",
     "later": "Later"
+  },
+  "mobileNotice": {
+    "title": "Designed for a TV or larger screen",
+    "body": "On a phone, use the TV Remote to control your TV (via QR pairing), or continue to preview the TV interface here.",
+    "openRemote": "Open TV Remote",
+    "continueTv": "Continue to TV view"
   }
 }

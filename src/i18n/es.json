@@ -292,5 +292,11 @@
     "qrCaption": "Escanear para actualizar",
     "openRelease": "Abrir versión",
     "later": "Más tarde"
+  },
+  "mobileNotice": {
+    "title": "Diseñado para TV o pantalla grande",
+    "body": "En un teléfono, usa el control remoto para manejar tu TV (mediante código QR), o continúa para ver la interfaz de TV aquí.",
+    "openRemote": "Abrir control remoto",
+    "continueTv": "Continuar a la vista TV"
   }
 }
