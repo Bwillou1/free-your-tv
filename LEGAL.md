@@ -111,3 +111,16 @@ Where permitted by applicable law and a valid agreement, the user is responsible
 The maintainer may revise this notice as the software, its sources, its features, its hosting, or applicable law evolves. The version date at the top of the file will be updated accordingly. A revision does not retroactively alter an already granted license and does not deprive anyone of mandatory rights.
 
 If any provision is held invalid or unenforceable in a jurisdiction, it shall be interpreted to the extent permitted to preserve its lawful purpose, and the remaining provisions shall remain in effect to the extent permitted by that jurisdiction's law. This notice remains subject to mandatory applicable rules and does not purport to override consumer protection laws or jurisdictional rules that cannot be waived by contract.
+
+## 11. Third-Party Forks, Modified Builds, and Unofficial Deployments
+
+`Bwillou1/free-your-tv` is the sole official repository maintained by William Guindon. While the applicable open-source `LICENSE` permits third parties to fork, modify, compile, host, and redistribute the source code in accordance with its terms, any such derivative is operated independently without the maintainer's knowledge or involvement.
+
+Any third-party fork, modified build, custom deployment, mirror, or rehosted instance is operated independently by its respective publisher or operator, who bears sole legal and operational responsibility for its code, configuration, blocklists, data sources, stream indexes, privacy practices, and compliance with applicable laws.
+
+If you fork, modify, or redistribute this software, especially if you alter, bypass, or remove `blocklist.json`, Stream Shield safeguards, DRM/encryption checks, or legal notices, you must:
+- clearly label your release or deployment as an unofficial modified derivative;
+- remove the original maintainer's name (`William Guindon`), confidential contact address (`dev@williamguindon.me`), and official project branding from your build, interface, and takedown notices (while preserving required copyright notices in the source code as required by the `LICENSE`);
+- refrain from stating or implying that your fork or deployment is affiliated with, endorsed by, sponsored by, or operated by the original maintainer.
+
+The original maintainer does not review, monitor, endorse, or assume any liability for third-party forks or unofficial deployments, and takedown or privacy requests concerning a third-party deployment must be directed to that deployment's operator or host.
