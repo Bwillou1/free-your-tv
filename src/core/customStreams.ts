@@ -39,6 +39,10 @@ function isPrivateOrLocalHost(hostname: string): boolean {
 }
 
 const VOD_EXTENSION_RE = /\.(?:mp4|mkv|avi|mov|wmv|flv|webm|m4v)(?:$|[?#])/i;
+const WEB_PAGE_EXTENSION_RE = /\.(?:html?|xhtml)(?:$|[?#])/i;
+const XTREAM_PATH_RE =
+  /(?:^\/(?:get|player_api|panel_api)\.php$|^\/(?:live|movie|series)\/[^/]+\/[^/]+\/\d+(?:\.[a-z0-9]+)?$)/i;
+const CREDENTIAL_PARAM_NAMES = new Set(['username', 'password', 'pass', 'pwd']);
 const STORAGE_HOST_SUFFIXES: readonly string[] = [
   'drive.google.com',
   'mega.nz',
@@ -57,16 +61,35 @@ function isBlockedVodOrStorageUrl(parsed: URL): boolean {
   return STORAGE_HOST_SUFFIXES.some((suffix) => host === suffix || host.endsWith(`.${suffix}`));
 }
 
-function isAllowedCustomStreamUrl(rawUrl: string): boolean {
+function isCredentialOrXtreamUrl(parsed: URL): boolean {
+  if (parsed.username || parsed.password) return true;
+  if (WEB_PAGE_EXTENSION_RE.test(parsed.pathname)) return true;
+  if (XTREAM_PATH_RE.test(parsed.pathname)) return true;
+  for (const key of parsed.searchParams.keys()) {
+    if (CREDENTIAL_PARAM_NAMES.has(key.toLowerCase())) return true;
+  }
+  return false;
+}
+
+function validateCustomStreamUrl(rawUrl: string): string | null {
   try {
     const parsed = new URL(rawUrl);
-    if (parsed.protocol !== 'https:') return false;
-    if (isPrivateOrLocalHost(parsed.hostname)) return false;
-    if (isBlockedVodOrStorageUrl(parsed)) return false;
-    return true;
+    if (parsed.protocol !== 'https:') return 'Only HTTPS stream URLs are allowed.';
+    if (isPrivateOrLocalHost(parsed.hostname)) return 'Private or local network URLs are not allowed.';
+    if (isCredentialOrXtreamUrl(parsed)) {
+      return 'Authenticated, Xtream Codes, and HTML page URLs are not allowed.';
+    }
+    if (isBlockedVodOrStorageUrl(parsed)) {
+      return 'Static video files and cloud storage links are not allowed.';
+    }
+    return null;
   } catch {
-    return false;
+    return 'Invalid URL.';
   }
+}
+
+function isAllowedCustomStreamUrl(rawUrl: string): boolean {
+  return validateCustomStreamUrl(rawUrl) === null;
 }
 
 export function loadCustomStreams(): CustomStreamEntry[] {
@@ -114,20 +137,8 @@ export function addCustomStream(
   const cleanName = name.trim().slice(0, 80);
   const cleanUrl = url.trim();
   if (!cleanName) return { ok: false, error: 'Channel name is required.' };
-  try {
-    const parsed = new URL(cleanUrl);
-    if (parsed.protocol !== 'https:') {
-      return { ok: false, error: 'Only HTTPS stream URLs are allowed.' };
-    }
-    if (isPrivateOrLocalHost(parsed.hostname)) {
-      return { ok: false, error: 'Private or local network URLs are not allowed.' };
-    }
-    if (isBlockedVodOrStorageUrl(parsed)) {
-      return { ok: false, error: 'Static video files and cloud storage links are not allowed.' };
-    }
-  } catch {
-    return { ok: false, error: 'Invalid URL.' };
-  }
+  const urlError = validateCustomStreamUrl(cleanUrl);
+  if (urlError) return { ok: false, error: urlError };
 
   // User-added sources still pass through the global gatekeeper and blocklist.
   const rejection = getStreamRejection(cleanUrl, { name: cleanName });
