@@ -549,18 +549,18 @@ function openLibrary(
       ? [{ id: 'apps' as const, titleKey: 'library.categories.apps', items: apps.map((data) => ({ kind: 'app' as const, data })) }]
       : []),
     ...(() => {
-      const shortcuts = getWebTvShortcuts(catalogRegion);
+      const shortcuts = isDemoMode() ? [] : getWebTvShortcuts(catalogRegion);
       return shortcuts.length > 0
         ? [{ id: 'shortcuts' as const, titleKey: 'library.categories.shortcuts', items: shortcuts.map((data) => ({ kind: 'web' as const, data })) }]
         : [];
     })()
   ];
   const rowsPromise = buildMegaCatalog(
-    apps,
+    isDemoMode() ? [] : apps,
     catalogRegion,
     getLocale(),
     30,
-    getWebTvShortcuts(catalogRegion)
+    isDemoMode() ? [] : getWebTvShortcuts(catalogRegion)
   ).then((built) => {
     if (channels.length === 0) return built;
     const presentIds = new Set<string>();
@@ -1097,7 +1097,9 @@ attachDpad({
   onBack: closeTopOverlay
 });
 
-registerServiceWorker();
+if (!isDemoMode()) {
+  registerServiceWorker();
+}
 const pruneBlockedChannels = (): void => {
   const nextChannels = channels.filter(
     (channel) => !getStreamRejection(channel.streamUrl, channel)

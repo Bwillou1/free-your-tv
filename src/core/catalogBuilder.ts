@@ -3,6 +3,7 @@ import {
   type LauncherApp,
   type WebTvShortcut
 } from './appProvider';
+import { DEMO_CHANNELS, isDemoMode } from './demoMode';
 import { getAllLiveChannels, getCatalogSnapshot, type LiveChannel } from './iptvApi';
 import { getSecurityPolicy, isFeatureEnabled } from './remoteGate';
 import { getStreamRejection } from '../streams/streamGuard';
@@ -81,6 +82,23 @@ export async function buildMegaCatalog(
   maxPerRow = 0,
   shortcuts: WebTvShortcut[] = getWebTvShortcuts(activeRegion)
 ): Promise<CatalogRow[]> {
+  if (isDemoMode()) {
+    const demoBuckets: Record<Exclude<CatalogCategoryId, 'apps' | 'shortcuts' | 'world'>, CatalogItem[]> = {
+      news: [],
+      general: [],
+      movies: [],
+      docs: [],
+      sports: [],
+      music: [],
+      kids: []
+    };
+    for (const channel of DEMO_CHANNELS) {
+      demoBuckets[resolveCategory(channel.categories ?? [], channel.name)].push({ kind: 'channel', data: channel });
+    }
+    return (['news', 'general', 'movies', 'docs', 'sports', 'music', 'kids'] as const)
+      .map((id) => ({ id, titleKey: `library.categories.${id}`, items: demoBuckets[id] }))
+      .filter((row) => row.items.length > 0);
+  }
   const [snapshot, channels] = await Promise.all([getCatalogSnapshot(), getAllLiveChannels()]);
   // Touch the category snapshot as part of the shared dynamic catalog load. The
   // fixed row ids remain a stable UI contract when upstream adds categories.
