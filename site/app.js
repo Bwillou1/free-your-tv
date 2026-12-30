@@ -465,7 +465,7 @@ function updateCompatResult(deviceKey, lang) {
 
 let activeLang = detectLang();
 let activeDevice = 'androidtv';
-let activeCaptionKey = 'shotDemo';
+let activeCaptionKey = 'shotHome';
 
 function applyLang(lang, updateUrl = true) {
   activeLang = COPY[lang] ? lang : 'en';
