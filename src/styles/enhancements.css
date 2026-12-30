@@ -810,7 +810,7 @@ html.platform-tizen .ag-active-name {
   font-size: 2rem;
 }
 
-/* Disable expensive GPU blurs and live video backdrop on ARM32 Samsung Tizen TVs */
+/* Disable expensive GPU blurs and live video backdrop on ARM32 Samsung Tizen & Android TV / Fire TV */
 html.platform-tizen .ag-dock,
 html.platform-tizen .home-epg,
 html.platform-tizen .glass-modal,
@@ -821,7 +821,18 @@ html.platform-tizen .library-tabs,
 html.platform-tizen .player-controls-bar,
 html.platform-tizen .player-mini-guide,
 html.platform-tizen .header-pill,
-html.platform-tizen .settings-btn {
+html.platform-tizen .settings-btn,
+html.platform-androidtv .ag-dock,
+html.platform-androidtv .home-epg,
+html.platform-androidtv .glass-modal,
+html.platform-androidtv .settings-panel,
+html.platform-androidtv .library-overlay,
+html.platform-androidtv .library-header,
+html.platform-androidtv .library-tabs,
+html.platform-androidtv .player-controls-bar,
+html.platform-androidtv .player-mini-guide,
+html.platform-androidtv .header-pill,
+html.platform-androidtv .settings-btn {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   background-color: rgba(9, 9, 11, 0.86);
@@ -835,6 +846,9 @@ html.platform-tizen .player-top-bar {
 }
 
 html.platform-androidtv .player-top-bar {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.78), transparent);
   padding: 32px 56px 24px;
 }
 
@@ -883,11 +897,13 @@ html.platform-tizen .glass-modal {
   font-size: 1.2rem;
 }
 
-html.platform-tizen .live-backdrop-video {
+html.platform-tizen .live-backdrop-video,
+html.platform-androidtv .live-backdrop-video {
   display: none !important;
 }
 
-html.platform-tizen .ag-dock-track {
+html.platform-tizen .ag-dock-track,
+html.platform-androidtv .ag-dock-track {
   scroll-behavior: auto;
 }
 
@@ -1447,7 +1463,8 @@ html[data-text-scale='large'] .home-epg-programme strong {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 28px 72px rgba(0, 0, 0, 0.58);
 }
 
-html.platform-tizen .update-modal {
+html.platform-tizen .update-modal,
+html.platform-androidtv .update-modal {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   background: rgba(12, 14, 20, 0.96);
