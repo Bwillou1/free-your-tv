@@ -22,6 +22,7 @@ Recupera tu sala de estar. Una experiencia de TV limpia, sin anuncios y lista pa
 - Formatos TV (webOS, Tizen, Android TV / Fire TV, Roku): [packaging/README.md](../../packaging/README.md)
 - Guía nativa Roku: [roku/README.md](../../roku/README.md)
 - Guía Samsung Tizen: [packaging/tizen/README.md](../../packaging/tizen/README.md)
+- Guía LG webOS: [packaging/webos/README.md](../../packaging/webos/README.md)
 - Guía Android TV: [packaging/android-tv/README.md](../../packaging/android-tv/README.md)
 - Matriz de compatibilidad TV: [COMPATIBILITY.md](../../COMPATIBILITY.md)
 - Fuentes y créditos: [CREDITS.md](../../CREDITS.md)

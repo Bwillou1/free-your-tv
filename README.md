@@ -60,20 +60,19 @@ Smart TV home screens are increasingly crowded with sponsored tiles, autoplay pr
 | **Samsung Tizen TV** | Self-contained `.wgt` (`scripts/tizen/package-wgt.py`) | [Tizen Guide](packaging/tizen/README.md) | Verified on Samsung Q60C (Tizen 9.0, `armv7`) |
 | **Roku OS** | Native BrightScript / SceneGraph `.zip` (`roku/`) | [Roku Guide](roku/README.md) | Verified on Roku Streaming Stick 4K (Roku OS 16.1.4) |
 | **Android TV / Google TV / Fire TV** | Self-contained APK (`WebViewAssetLoader` + Leanback banner) | [Android TV Guide](packaging/android-tv/README.md) | Ready to sideload (`dist-android/FreeYourTV.apk`) |
-
-*LG webOS is not supported yet and is not included in GitHub Releases. If you own an LG webOS TV and want to help build or test a port, see [`CONTRIBUTING.md`](CONTRIBUTING.md).*
+| **LG webOS TV** | Self-contained `.ipk` (`scripts/webos/package-ipk.py`) | [webOS Guide](packaging/webos/README.md) | Verified in webOS TV 24 Simulator (Dev Mode, no root) |
 
 See [`COMPATIBILITY.md`](COMPATIBILITY.md) for the full community matrix and how to submit a TV report.
 
 ## 1-Line AI Agent TV Installer
 
-Have an AI coding assistant (Claude Code, Cursor, Antigravity, Windsurf)? Paste this single prompt to discover and install `free-your-tv` on **all** supported TVs on your local network in parallel (Roku, Samsung Tizen, Android TV / Google TV / Fire TV):
+Have an AI coding assistant (Claude Code, Cursor, Antigravity, Windsurf)? Paste this single prompt to discover and install `free-your-tv` on **all** supported TVs on your local network in parallel (Roku, Samsung Tizen, LG webOS, Android TV / Google TV / Fire TV). The AI will guide you step-by-step through any TV-side setting (such as Developer Mode) and handle all downloads, pairing, installation, and launch automatically:
 
 ```text
 Go read https://github.com/Bwillou1/free-your-tv/blob/main/scripts/AI_INSTALL_ALL_TVS.md and follow all instructions to discover and install free-your-tv on my TVs.
 ```
 
-Platform-specific prompts are also available for [Android TV](scripts/android/AI_INSTALL_PROMPT.md), [Samsung Tizen](scripts/tizen/AI_INSTALL_PROMPT.md), and [Roku](scripts/roku/AI_INSTALL_PROMPT.md).
+Platform-specific prompts are also available for [Android TV](scripts/android/AI_INSTALL_PROMPT.md), [Samsung Tizen](scripts/tizen/AI_INSTALL_PROMPT.md), [LG webOS](scripts/webos/AI_INSTALL_PROMPT.md), and [Roku](scripts/roku/AI_INSTALL_PROMPT.md).
 
 ## Architecture Overview
 
@@ -131,7 +130,7 @@ cd roku && zip -r -X ../free-your-tv-roku.zip manifest source components data im
 ## Contributing, CI & Legal
 
 - **Automated repository guards (`.github/workflows/`):** Every push and release runs dedicated compliance checks (`compliance.yml`), DMCA/blocklist monitoring (`dmca-watch.yml`), sensitive-file guards (`sensitive-guard.yml`), static Pages deployment (`pages.yml`), and multi-platform release packaging (`release.yml`).
-- **How to contribute:** Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for local setup, PR guidelines, translation rules, and how to help port new platforms (such as LG webOS).
+- **How to contribute:** Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for local setup, PR guidelines, translation rules, and how to help port new platforms.
 - **Roadmap & future versions:** Browse or help build upcoming ports and features in [`ROADMAP.md`](ROADMAP.md).
 - **Compatibility reports:** Open a PR or Issue following [`COMPATIBILITY.md`](COMPATIBILITY.md). Never include personal IP addresses, Wi-Fi names, certificates, DUIDs, or stream URLs.
 - **Takedown / blocklist requests:** Use the GitHub Issues / DMCA template or the private Security tab.

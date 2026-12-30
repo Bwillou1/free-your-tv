@@ -13,9 +13,10 @@ Speed and autonomy rules:
 - If your runtime supports subagents/parallel workers, spawn one subagent per TV platform/device in Step 2 so installations run concurrently. Otherwise, run each platform flow cleanly in parallel background commands.
 - Collect ALL required user actions (if any) into ONE single short message rather than interrupting multiple times.
 
-Latest GitHub Release packages (v1.0.1):
+Latest GitHub Release packages:
 - Roku (.zip):                https://github.com/Bwillou1/free-your-tv/releases/download/v1.0.1/free-your-tv-roku-v1.0.1.zip
 - Samsung Tizen (.wgt):       https://github.com/Bwillou1/free-your-tv/releases/download/v1.0.1/free-your-tv-tizen-unsigned-v1.0.1.wgt
+- LG webOS (.ipk):            https://github.com/Bwillou1/free-your-tv/releases/download/v1.0.1/com.bwillou1.freeyourtv_1.0.1_all.ipk
 - Android TV / Fire TV (.apk): https://github.com/Bwillou1/free-your-tv/releases/download/v1.0.1/free-your-tv-android-tv-v1.0.1.apk
 
 Platform playbooks (read only the ones matching discovered TVs):
@@ -39,7 +40,7 @@ Step 1 - Single parallel LAN discovery and environment check:
 Step 2 - Parallel install via subagents (one per discovered TV / brand):
 - For each **Roku** TV -> follow `scripts/roku/AI_INSTALL_PROMPT.md` (download `.zip`, upload via `curl --digest`, launch via ECP port `8060`).
 - For each **Samsung Tizen** TV -> follow `scripts/tizen/AI_INSTALL_PROMPT.md` (ensure Tizen Studio CLI + TV Extensions + cert-add-on, download `.wgt`, get DUID, sign with user's Samsung cert profile, `was_kill`, install, launch).
-- For each **LG webOS** TV -> follow `scripts/webos/AI_INSTALL_PROMPT.md` (ensure `@webos-tools/cli`, build/stage `.ipk`, `ares-setup-device`, `ares-novacom --getkey`, `ares-install`, `ares-launch`).
+- For each **LG webOS** TV -> follow `scripts/webos/AI_INSTALL_PROMPT.md` (ensure `@webos-tools/cli`, download `.ipk` from GitHub Releases or use local `dist-webos/*.ipk`, guide user through Developer Mode + Key Server if needed, `ares-setup-device`, `ares-novacom --getkey`, `ares-install`, `ares-launch`).
 - For each **Android TV / Google TV / Fire TV** -> follow `scripts/android/AI_INSTALL_PROMPT.md` (ensure `android` CLI + `adb`, download `.apk`, `adb connect`, `android install`, `am start`).
 - Pre-download needed release assets in parallel while waiting for any user action.
 

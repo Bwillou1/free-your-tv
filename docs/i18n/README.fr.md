@@ -26,6 +26,7 @@ Interface TV open source (licence MIT) et lecteur HLS web/PWA. L'application est
 - Formats TV (webOS, Tizen, Android TV / Fire TV, Roku) : [packaging/README.md](../../packaging/README.md)
 - Guide Roku natif : [roku/README.md](../../roku/README.md)
 - Guide Samsung Tizen : [packaging/tizen/README.md](../../packaging/tizen/README.md)
+- Guide LG webOS : [packaging/webos/README.md](../../packaging/webos/README.md)
 - Guide Android TV : [packaging/android-tv/README.md](../../packaging/android-tv/README.md)
 - Matrice de compatibilité TV : [COMPATIBILITY.md](../../COMPATIBILITY.md)
 - Sources et crédits : [CREDITS.md](../../CREDITS.md)

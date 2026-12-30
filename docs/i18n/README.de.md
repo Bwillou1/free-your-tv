@@ -22,6 +22,7 @@ Hol dir dein Wohnzimmer zurück. Ein aufgeräumtes, werbefreies TV-Erlebnis: ohn
 - TV-Pakete (webOS, Tizen, Android TV / Fire TV, Roku): [packaging/README.md](../../packaging/README.md)
 - Native Roku-Anleitung: [roku/README.md](../../roku/README.md)
 - Samsung-Tizen-Anleitung: [packaging/tizen/README.md](../../packaging/tizen/README.md)
+- LG-webOS-Anleitung: [packaging/webos/README.md](../../packaging/webos/README.md)
 - Android-TV-Anleitung: [packaging/android-tv/README.md](../../packaging/android-tv/README.md)
 - TV-Kompatibilitätsliste: [COMPATIBILITY.md](../../COMPATIBILITY.md)
 - Quellen und Danksagungen: [CREDITS.md](../../CREDITS.md)
