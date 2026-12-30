@@ -3,6 +3,7 @@ import './styles/tv.css';
 import './styles/enhancements.css';
 import './styles/guide.css';
 import { openSettingsPanel, type SettingsPanelHandle } from './components/settings/SettingsPanel';
+import { DEMO_CHANNELS, isDemoMode } from './core/demoMode';
 import { getLocale, setLocale } from './i18n';
 import {
   getCandidateChannelsByRegion,
@@ -89,6 +90,9 @@ try {
   if (urlCategory && ['all', 'favorites', 'news', 'general', 'movies', 'docs', 'sports', 'music', 'kids', 'world'].includes(urlCategory)) {
     initialGuideCategory = urlCategory;
     consumed = true;
+  }
+  if (isDemoMode()) {
+    preferences = mergePreferences(preferences, { locale: 'en', region: 'US' });
   }
   if (consumed) {
     savePreferences(preferences);
@@ -244,6 +248,9 @@ function getDockItems(): DockItem[] {
   if (channels.length === 0 && (status === 'loading' || status === 'verifying')) {
     return [];
   }
+  if (isDemoMode()) {
+    return sortChannelsWithPins(channels).map((data): DockItem => ({ kind: 'channel', data }));
+  }
   return [
     ...sortChannelsWithPins(channels).map((data): DockItem => ({ kind: 'channel', data })),
     ...apps.map((data): DockItem => ({ kind: 'app', data })),
@@ -252,6 +259,7 @@ function getDockItems(): DockItem[] {
 }
 
 function hasApplicationContent(): boolean {
+  if (isDemoMode()) return false;
   return apps.length > 0 || getWebTvShortcuts(catalogRegion).length > 0;
 }
 
@@ -269,7 +277,9 @@ function openTvGuide(initialFilter?: string): void {
   clearLiveBackdrop();
   guideHandle = openTvGuideModal({
     channels: sortChannelsWithPins(channels),
-    allChannelsPromise: getCandidateChannelsByRegion(catalogRegion, getLocale(), 350, regionHint),
+    allChannelsPromise: isDemoMode()
+      ? Promise.resolve([...DEMO_CHANNELS])
+      : getCandidateChannelsByRegion(catalogRegion, getLocale(), 350, regionHint),
     pinnedIds,
     onSelectChannel: (channel) => activateItem({ kind: 'channel', data: channel }, 'guide'),
     onOpenCatalog: () => openLibrary(),
@@ -983,7 +993,16 @@ async function loadRegionContent(regionCode: string, restoreSavedState = false):
   const abort = new AbortController();
   activeAbort = abort;
 
-  apps = getInstalledNativeApps();
+  apps = isDemoMode() ? [] : getInstalledNativeApps();
+  if (isDemoMode()) {
+    channels = [...DEMO_CHANNELS];
+    activeRegion = 'US';
+    catalogRegion = 'US';
+    focusedIndex = 0;
+    status = 'ready';
+    render();
+    return;
+  }
   const savedState = restoreSavedState ? loadTvSyncState() : null;
   if (savedState) {
     if (savedState.settings) {
