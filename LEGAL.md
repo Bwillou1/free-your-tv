@@ -3,8 +3,7 @@
 **Project:** `Bwillou1/free-your-tv`  
 **Maintainer:** William Guindon  
 **Version date:** December 30, 2026  
-**Legal, copyright, and privacy contact:** `dev@williamguindon.me`  
-**Designated agent for statutory legal notices (if applicable):** `[TO BE COMPLETED IF APPLICABLE]`
+**Legal, copyright, and privacy contact:** `dev@williamguindon.me`
 
 > **Important:** This notice describes the project and its limitations. It is not legal advice, a guarantee of immunity, or a determination of the legality of any specific stream. Mandatory applicable laws prevail. Publishing a notice in a repository does not replace valid contractual acceptance where required by law.
 
