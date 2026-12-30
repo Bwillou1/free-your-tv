@@ -13,11 +13,17 @@ Speed and autonomy rules:
 - If your runtime supports subagents/parallel workers, spawn one subagent per TV platform/device in Step 2 so installations run concurrently. Otherwise, run each platform flow cleanly in parallel background commands.
 - Collect ALL required user actions (if any) into ONE single short message rather than interrupting multiple times.
 
-Latest GitHub Release packages:
-- Roku (.zip):                https://github.com/Bwillou1/free-your-tv/releases/download/v1.0.1/free-your-tv-roku-v1.0.1.zip
-- Samsung Tizen (.wgt):       https://github.com/Bwillou1/free-your-tv/releases/download/v1.0.1/free-your-tv-tizen-unsigned-v1.0.1.wgt
-- LG webOS (.ipk):            https://github.com/Bwillou1/free-your-tv/releases/download/v1.0.1/com.bwillou1.freeyourtv_1.0.1_all.ipk
-- Android TV / Fire TV (.apk): https://github.com/Bwillou1/free-your-tv/releases/download/v1.0.1/free-your-tv-android-tv-v1.0.1.apk
+Latest GitHub Release packages (ALWAYS resolve the latest tag dynamically from `https://api.github.com/repos/Bwillou1/free-your-tv/releases/latest`, falling back to `releases/latest/download/`):
+- Query `https://api.github.com/repos/Bwillou1/free-your-tv/releases/latest` and pick each platform's latest asset:
+  * Roku: `free-your-tv-roku-*.zip`
+  * Samsung Tizen: `free-your-tv-tizen-unsigned-*.wgt`
+  * LG webOS: `free-your-tv-webos-*.ipk` (or `com.bwillou1.freeyourtv_*.ipk`)
+  * Android TV / Fire TV: `free-your-tv-android-tv-*.apk`
+
+Update fast-path (when updating an already-installed TV):
+- If the user asks to **update** (or a TV already has FreeYourTV installed / paired):
+  * Reuse existing `rokudev` / `sdb` / `ares-setup-device` / `adb` pairing immediately without repeating first-time setup prompts.
+  * Download only the latest release asset(s) from `https://api.github.com/repos/Bwillou1/free-your-tv/releases/latest`, overwrite/reinstall (`curl --digest` on Roku, `was_kill` + `tizen install` on Tizen, `ares-install` on webOS, `adb install -r` / `android install` on Android TV), and relaunch.
 
 Platform playbooks (read only the ones matching discovered TVs):
 - Roku:          https://github.com/Bwillou1/free-your-tv/blob/main/scripts/roku/AI_INSTALL_PROMPT.md
