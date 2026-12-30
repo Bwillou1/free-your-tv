@@ -15,8 +15,8 @@ First, read:
 - https://developer.roku.com/docs/developer-program/getting-started/developer-setup.md
 - AGENTS.md and roku/README.md (if inside the repo)
 
-Latest release package URL:
-  https://github.com/Bwillou1/free-your-tv/releases/download/v1.0.1/free-your-tv-roku-v1.0.1.zip
+Latest release package URL (resolve dynamically from GitHub Releases API):
+  https://api.github.com/repos/Bwillou1/free-your-tv/releases/latest (asset: `free-your-tv-roku-*.zip`)
 
 Follow these steps strictly in order:
 
@@ -39,8 +39,8 @@ Step 2 - Ensure Developer Mode is enabled on the chosen Roku:
 Step 3 - Download (or use local repo) and install automatically:
 - If inside the repo:
   `ROKU_PASSWORD="<USER_PASSWORD>" python3 scripts/install-roku.py --ip <ROKU_IP> --password-env ROKU_PASSWORD`
-- If NOT inside the repo, download `https://github.com/Bwillou1/free-your-tv/releases/download/v1.0.1/free-your-tv-roku-v1.0.1.zip` and upload using `curl --digest` (avoid Python `urllib`, which throws `BrokenPipeError` on Roku OS HTTP 401 Digest challenges):
-  `curl -sS --digest -u "rokudev:<USER_PASSWORD>" -F "mysubmit=Install" -F "archive=@free-your-tv-roku-v1.0.1.zip" "http://<ROKU_IP>/plugin_install"`
+- If NOT inside the repo, query `https://api.github.com/repos/Bwillou1/free-your-tv/releases/latest`, download the latest `free-your-tv-roku-*.zip` asset, and upload using `curl --digest` (avoid Python `urllib`, which throws `BrokenPipeError` on Roku OS HTTP 401 Digest challenges):
+  `curl -sS --digest -u "rokudev:<USER_PASSWORD>" -F "mysubmit=Install" -F "archive=@free-your-tv-roku.zip" "http://<ROKU_IP>/plugin_install"`
   Confirm the response contains `Install Success`.
 - Launch the app immediately via ECP:
   `curl -sS -X POST "http://<ROKU_IP>:8060/launch/dev"`

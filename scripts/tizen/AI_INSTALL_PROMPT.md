@@ -17,8 +17,8 @@ First, read:
 - https://developer.samsung.com/tizen/get-started/create-app.html
 - AGENTS.md and packaging/tizen/README.md (if inside the repo)
 
-Latest unsigned release package URL:
-  https://github.com/Bwillou1/free-your-tv/releases/download/v1.0.1/free-your-tv-tizen-unsigned-v1.0.1.wgt
+Latest unsigned release package URL (resolve dynamically from GitHub Releases API):
+  https://api.github.com/repos/Bwillou1/free-your-tv/releases/latest (asset: `free-your-tv-tizen-unsigned-*.wgt`)
 
 Follow these steps strictly in order:
 
@@ -60,7 +60,7 @@ Step 4 - Certificate profile (ONLY 1-time user login required):
 - Note: NEVER share or commit anyone's `.p12` certificates, passwords, DUIDs, or local IPs.
 
 Step 5 - Download (or build), sign, install, and launch FreeYourTV:
-- Download `https://github.com/Bwillou1/free-your-tv/releases/download/v1.0.1/free-your-tv-tizen-unsigned-v1.0.1.wgt` into a temporary folder and unzip it to `unsigned/` (or run `python3 scripts/tizen/package-wgt.py --build` if working inside the repo).
+- Query `https://api.github.com/repos/Bwillou1/free-your-tv/releases/latest`, download the latest `free-your-tv-tizen-unsigned-*.wgt` asset into a temporary folder, and unzip it to `unsigned/` (or run `python3 scripts/tizen/package-wgt.py --build` if working inside the repo).
 - Sign with absolute paths (because `tizen package` resolves relative `-o` against its own bin dir):
   `tizen package -t wgt -s FreeYourTVSamsung -o /abs/path/to/signed -- /abs/path/to/unsigned`
 - Reconnect `sdb`, terminate any cached old instance, install, and launch:

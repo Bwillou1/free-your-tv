@@ -15,7 +15,7 @@ Autonomy & execution rules:
 - Never save or commit passphrases, SSH keys, or local TV IPs to Git.
 
 Reference URLs & Repositories (consult or share with the user if needed):
-- Latest Release `.ipk`: https://github.com/Bwillou1/free-your-tv/releases/download/v1.0.1/com.bwillou1.freeyourtv_1.0.1_all.ipk (fallback to `https://github.com/Bwillou1/free-your-tv/releases/latest`)
+- Latest Release `.ipk`: resolve the latest `*.ipk` asset dynamically from `https://api.github.com/repos/Bwillou1/free-your-tv/releases/latest` (or `https://github.com/Bwillou1/free-your-tv/releases/latest`)
 - LG Developer Account & Portal: https://webostv.developer.lge.com/
 - LG Developer Mode Official Guide: https://webostv.developer.lge.com/develop/getting-started/developer-mode-app
 - LG webOS CLI Docs: https://webostv.developer.lge.com/develop/tools/cli-introduction
@@ -42,7 +42,7 @@ Step 2 - Autonomous toolchain setup (in parallel with Step 1 & 3):
 
 Step 3 - Autonomous `.ipk` acquisition (in parallel with Step 1 & 2):
 - If inside the repo and `dist-webos/com.bwillou1.freeyourtv_*.ipk` exists, use it (or run `python3 scripts/webos/package-ipk.py --build` if `dist-webos/` is missing).
-- Otherwise, download `https://github.com/Bwillou1/free-your-tv/releases/download/v1.0.1/com.bwillou1.freeyourtv_1.0.1_all.ipk` (or query `https://api.github.com/repos/Bwillou1/free-your-tv/releases/latest` for the latest `*.ipk` asset if a newer release exists) into a temporary directory.
+- Otherwise, query `https://api.github.com/repos/Bwillou1/free-your-tv/releases/latest` and download the latest `*.ipk` asset (`free-your-tv-webos-*.ipk` or `com.bwillou1.freeyourtv_*.ipk`) plus `SHA256SUMS.txt` if present into a temporary directory.
 
 Step 4 - Check existing pairing before asking the user anything:
 - Check `ares-setup-device --list` to see if the discovered TV IP is already configured.

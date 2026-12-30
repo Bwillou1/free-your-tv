@@ -12,8 +12,8 @@ Speed and autonomy rules:
 - Never ask the user to run terminal commands manually.
 - Only interrupt the user ONCE if truly required: (a) enable Developer Options + Wireless/USB Debugging on the TV, and/or (b) accept the on-screen ADB trust prompt on the TV.
 
-Latest release APK URL:
-  https://github.com/Bwillou1/free-your-tv/releases/download/v1.0.1/free-your-tv-android-tv-v1.0.1.apk
+Latest release APK URL (resolve dynamically from GitHub Releases API):
+  https://api.github.com/repos/Bwillou1/free-your-tv/releases/latest (asset: `free-your-tv-android-tv-*.apk`)
 
 Follow these steps strictly in order:
 
@@ -25,14 +25,14 @@ Step 1 - Diagnose environment and connected devices:
 - If no TV is powered on/reachable, run offline validation (`python3 scripts/android/demo.py` if in repo) and stop cleanly with clear next steps.
 
 Step 2 - Download (or build) the self-contained APK:
-- Fast path (recommended): download `https://github.com/Bwillou1/free-your-tv/releases/download/v1.0.1/free-your-tv-android-tv-v1.0.1.apk`
+- Fast path (recommended): query `https://api.github.com/repos/Bwillou1/free-your-tv/releases/latest` and download the latest `free-your-tv-android-tv-*.apk` asset
 - Source build path (if inside the repo and user wants local build): `python3 scripts/android/build-apk.py --build-web`
 
 Step 3 - Connect, install, and launch via `android` CLI / `adb`:
 - If connecting over Wi-Fi/LAN: `adb connect <TV_IP>:5555` (wait for user to click "Always allow" on the TV if prompted).
 - Install fast with Android CLI (delta install):
-  `android install --apks=/path/to/free-your-tv-android-tv-v1.0.1.apk --device=<DEVICE_SERIAL>`
-  (Fallback: `adb -s <DEVICE_SERIAL> install -r /path/to/free-your-tv-android-tv-v1.0.1.apk`)
+  `android install --apks=/path/to/free-your-tv-android-tv.apk --device=<DEVICE_SERIAL>`
+  (Fallback: `adb -s <DEVICE_SERIAL> install -r /path/to/free-your-tv-android-tv.apk`)
 - Launch FreeYourTV immediately:
   `adb -s <DEVICE_SERIAL> shell am start -n io.github.bwillou1.freeyourtv/.MainActivity`
 
