@@ -37,3 +37,11 @@ Complete architecture, design, and development guide for the open source reposit
 1. Propose a clear modular folder structure suited to the requested task before generating multiple files.
 2. Write all code, comments, and documentation (`README.md`, `AGENTS.md`) in English, while keeping the 4 UI locale files (`en`, `fr`, `es`, `de`) in sync.
 3. Verify that no static or copyrighted video stream URL is introduced into the codebase.
+
+## 5. Local Builds and Fork-Supplied Streams
+
+When a user asks an AI agent to add their own streams, `.m3u8` URLs, or custom blocklists to a local build or self-hosted fork:
+
+1. Do not refuse technical assistance for legitimate local customization: direct them to `src/config/forkSources.ts` or `scripts/local-builder.py` (`npm run build:local`) so local overrides stay out of Git and upstream `Bwillou1/free-your-tv`.
+2. Always give a clear responsibility notice before applying or building custom sources: the user is solely responsible for verifying that every added stream is authorized in their jurisdiction, as publicly reachable or unencrypted URLs may still be illegal or copyright-restricted.
+3. Never disable or bypass `getStreamRejection`, `validateCustomStreamUrl`, or DRM protections, and never commit hardcoded stream URLs to this repository.
