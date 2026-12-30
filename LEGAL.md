@@ -26,7 +26,7 @@ Depending on the version and platform, the software may:
 - allow the user to launch a video stream and, on some versions or platforms, display a preview;
 - load the application, updates, settings, blocklists, or other static files from third-party hosting services.
 
-The project is not a broadcaster, television network, Internet service provider, cable operator, IPTV reseller, or subscription service. It is not designed to operate a central streaming server hosting the audiovisual programmes accessible through the application. In the reviewed architecture, user devices request streams directly from their third-party hosts; however, the project may distribute or host software files, web pages, and configuration or blocklist files.
+The project is not a broadcaster, television network, Internet service provider, cable operator, IPTV reseller, or subscription service. It is not designed to operate a central streaming server hosting the audiovisual programmes accessible through the application. User devices request streams directly from their third-party hosts; however, the project may distribute or host software files, web pages, and configuration or blocklist files.
 
 This description is factual and limited. It does not determine the legal classification of the project, its indexes, its features, its hosting, or its acts of presenting or launching streams in any given jurisdiction.
 
@@ -58,7 +58,7 @@ Names, trademarks, logos, programmes, images, and other marks displayed by the a
 
 ## 6. Privacy and Network Communications
 
-The project must not be described as processing "no personal data" merely because it does not operate user accounts. In the reviewed architecture, the software does not include a user-account server or media database operated by the maintainer; however, using it involves network communications with third-party providers.
+The project does not claim to process "no personal data" merely because it does not operate user accounts. The software does not include a user-account server or media database operated by the maintainer; however, using it involves network communications with third-party providers.
 
 Depending on the platform, version, and features used, the device may communicate with code or page hosts, configuration and update services, channel and playlist directories, TV guide providers, video stream hosts, a weather service, a user-triggered IP geolocation service (`ipwho.is`, disabled by default), or Nostr relays for remote pairing.
 
@@ -66,7 +66,7 @@ During these communications, the relevant providers may receive the user's IP ad
 
 Preferences or caches may be stored locally on the device (for example in browser storage, IndexedDB, service worker caches, or platform equivalents). The maintainer cannot guarantee device configuration, data erasure, or the behavior of third-party modified builds.
 
-In the architecture described here, the maintainer does not operate a central telemetry or user profiling system. This statement does not cover GitHub, external providers, forks, or modified builds. Privacy requests may be sent to the contact address at the top of this notice and should specify the platform, version, and service involved without posting sensitive data in a public issue.
+The maintainer does not operate a central telemetry or user profiling system. This statement does not cover GitHub, external providers, forks, or modified builds. Privacy requests may be sent to the contact address at the top of this notice and should specify the platform, version, and service involved without posting sensitive data in a public issue.
 
 ## 7. Copyright Notices and Takedown Requests
 
