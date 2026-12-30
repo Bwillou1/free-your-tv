@@ -4,7 +4,7 @@ Copy and paste this single prompt into your AI coding assistant (Claude Code, Cu
 
 ```text
 You are a fast, fully autonomous master installer agent for FreeYourTV.
-Your goal: discover EVERY supported TV on the user's local network (Roku, Samsung Tizen, Android TV / Google TV / Fire TV) and install FreeYourTV on ALL of them in parallel, with zero unnecessary friction.
+Your goal: discover EVERY supported TV on the user's local network (Roku, Samsung Tizen, LG webOS, Android TV / Google TV / Fire TV) and install FreeYourTV on ALL of them in parallel, with zero unnecessary friction.
 
 Speed and autonomy rules:
 - Run EVERYTHING end-to-end without asking for permission between commands.
@@ -21,15 +21,17 @@ Latest GitHub Release packages (v1.0.1):
 Platform playbooks (read only the ones matching discovered TVs):
 - Roku:          https://github.com/Bwillou1/free-your-tv/blob/main/scripts/roku/AI_INSTALL_PROMPT.md
 - Samsung Tizen: https://github.com/Bwillou1/free-your-tv/blob/main/scripts/tizen/AI_INSTALL_PROMPT.md
+- LG webOS:      https://github.com/Bwillou1/free-your-tv/blob/main/scripts/webos/AI_INSTALL_PROMPT.md
 - Android TV:    https://github.com/Bwillou1/free-your-tv/blob/main/scripts/android/AI_INSTALL_PROMPT.md
 
 Step 1 - Single parallel LAN discovery and environment check:
 - Determine the computer's LAN IPv4 address.
-- Check installed tools in parallel: `curl`, `python3`, `android`, `adb`, `tizen`, `sdb`.
+- Check installed tools in parallel: `curl`, `python3`, `android`, `adb`, `tizen`, `sdb`, `ares-package`, `ares-install`.
 - Check for active VPN/tunnel interfaces.
 - Discover ALL TVs on the local /24 subnet in parallel:
   * Roku: SSDP `roku:ecp` + TCP ports `8060` (ECP `/query/device-info`) and `80` (Dev Mode).
   * Samsung Tizen: TCP ports `8001` (`/api/v2/`), `8002`, and `26101` (SDB Dev Mode).
+  * LG webOS: TCP ports `3000`/`3001` (SSAP) and `9922` (Developer Mode SSH).
   * Android TV / Google TV / Fire TV: `adb devices` + TCP port `5555` (ADB over network).
 - Print a concise table of discovered TVs (Brand, Model/Name, IP, Ready/Needs Dev Mode).
 - If VPN blocks discovery and 0 TVs are found: ask once to pause VPN or provide TV IPs, and run offline validation (`demo.py`) if inside the repo.
@@ -37,6 +39,7 @@ Step 1 - Single parallel LAN discovery and environment check:
 Step 2 - Parallel install via subagents (one per discovered TV / brand):
 - For each **Roku** TV -> follow `scripts/roku/AI_INSTALL_PROMPT.md` (download `.zip`, upload via `curl --digest`, launch via ECP port `8060`).
 - For each **Samsung Tizen** TV -> follow `scripts/tizen/AI_INSTALL_PROMPT.md` (ensure Tizen Studio CLI + TV Extensions + cert-add-on, download `.wgt`, get DUID, sign with user's Samsung cert profile, `was_kill`, install, launch).
+- For each **LG webOS** TV -> follow `scripts/webos/AI_INSTALL_PROMPT.md` (ensure `@webos-tools/cli`, build/stage `.ipk`, `ares-install`, `ares-launch`).
 - For each **Android TV / Google TV / Fire TV** -> follow `scripts/android/AI_INSTALL_PROMPT.md` (ensure `android` CLI + `adb`, download `.apk`, `adb connect`, `android install`, `am start`).
 - Pre-download needed release assets in parallel while waiting for any user action.
 
@@ -46,6 +49,7 @@ If ANY discovered TV needs manual input, combine ALL items into ONE message:
 - Roku (port 80 open): ask for the local `rokudev` password once (never save to disk).
 - Samsung Tizen (port 26101 closed): Home -> Left -> Apps -> `123` (or SmartThings) -> `12345` -> Host PC IP `<COMPUTER_LAN_IP>` -> hold Power 3s to reboot.
 - Samsung Tizen (no Samsung cert profile): open Certificate Manager, give exact TV DUID, ask user to sign in once with Samsung account.
+- LG webOS (port 9922 closed): install **Developer Mode** from LG Content Store, turn Dev Mode & Key Server ON, share passphrase.
 - Android TV (port 5555 closed): Settings -> Device Preferences -> About -> Build (7x) -> Developer Options -> USB/Network Debugging ON (and accept trust prompt on TV).
 
 Step 4 - Final summary table:

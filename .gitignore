@@ -163,6 +163,9 @@ __pycache__/
 # Tizen build output
 dist-tizen/
 
+# LG webOS build output
+dist-webos/
+
 # Android TV build output
 dist-android/
 packaging/android-tv/app/src/main/assets/www/
