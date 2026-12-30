@@ -31,7 +31,7 @@
 | :---: | :---: |
 | ![free-your-tv channel catalog](site/images/catalog.jpg) | ![free-your-tv live HLS player](site/images/player-live.jpg) |
 
-> *Note on previews: These screenshots use generic icons and nature photos to respect broadcaster trademarks on GitHub. When you launch the app, real local and international free-to-air channels (with their official logos and live TV guide) load automatically from public directories—no setup required.*
+> *Note on previews: These screenshots use generic icons and nature photos to respect broadcaster trademarks on GitHub. When you launch the app, real local and international free-to-air channels (with their official logos and live TV guide) load automatically from public directories: no setup required.*
 
 ---
 
@@ -139,3 +139,5 @@ cd roku && zip -r -X ../free-your-tv-roku.zip manifest source components data im
 - **Legal & privacy notice:** [`LEGAL.md`](LEGAL.md) and [`SECURITY.md`](SECURITY.md)
 
 MIT License. The application is free software; access to third-party services, content, and any subscriptions depends exclusively on each official provider.
+
+If **free-your-tv** helped you reclaim your living room, consider giving it a ⭐ on GitHub so more households can discover it.
