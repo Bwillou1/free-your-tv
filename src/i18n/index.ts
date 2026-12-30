@@ -16,17 +16,7 @@ export const SUPPORTED_LOCALES: readonly { code: Locale; label: string }[] = [
   { code: 'de', label: 'DE' }
 ];
 
-let currentLocale: Locale = detectInitialLocale();
-
-function detectInitialLocale(): Locale {
-  if (typeof navigator !== 'undefined') {
-    const lang = (navigator.language || 'en').slice(0, 2).toLowerCase();
-    if (lang === 'fr' || lang === 'es' || lang === 'de' || lang === 'en') {
-      return lang;
-    }
-  }
-  return 'en';
-}
+let currentLocale: Locale = 'en';
 
 export function getLocale(): Locale {
   return currentLocale;
