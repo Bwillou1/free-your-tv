@@ -34,6 +34,8 @@ const COPY = {
     trustCiBody: 'GitHub Actions workflows check for hardcoded streams, sensitive files, DMCA/blocklist rules, and clean builds on every push.',
     trustHwTitle: 'Tested on actual living-room TVs',
     trustHwBody: 'Verified on Samsung Q60C 43" QLED (Tizen 9.0, armv7) and Roku Streaming Stick 4K (Roku OS 16.1.4, 0 static analysis errors).',
+    tabDemo: 'Live Demo',
+    shotDemo: 'One-prompt AI TV installer and zero-server phone remote in action (Demo Mode).',
     tabHome: 'Home Screen',
     shotHome: 'Calm full-bleed landscape home screen with neutral OLED obsidian dock and crisp D-Pad focus.',
     tabGuide: 'TV Guide',
@@ -129,6 +131,8 @@ const COPY = {
     trustCiBody: 'Des workflows GitHub Actions vérifient l’absence de flux codés en dur, de fichiers sensibles et les règles DMCA/blocklist.',
     trustHwTitle: 'Vérifié sur du vrai matériel salon',
     trustHwBody: 'Testé sur Samsung Q60C 43" QLED (Tizen 9.0, armv7) et Roku Streaming Stick 4K (Roku OS 16.1.4, 0 erreur statique).',
+    tabDemo: 'Démo vidéo',
+    shotDemo: 'Installateur TV par IA en 1 prompt et télécommande téléphone sans serveur (Mode Démo).',
     tabHome: 'Écran d’accueil',
     shotHome: 'Écran d’accueil apaisant avec fond plein écran, dock obsidienne neutre et focus D-Pad net.',
     tabGuide: 'Guide TV',
@@ -224,6 +228,8 @@ const COPY = {
     trustCiBody: 'GitHub Actions verifica la ausencia de flujos fijos, archivos sensibles y reglas DMCA/blocklist en cada push.',
     trustHwTitle: 'Probado en televisores reales',
     trustHwBody: 'Verificado en Samsung Q60C 43" QLED (Tizen 9.0, armv7) y Roku Streaming Stick 4K (Roku OS 16.1.4, 0 errores).',
+    tabDemo: 'Demo en vivo',
+    shotDemo: 'Instalador TV por IA en 1 prompt y control remoto sin servidor (Modo Demo).',
     tabHome: 'Inicio',
     shotHome: 'Pantalla de inicio con fondo panorámico, dock obsidiana neutro y foco D-Pad nítido.',
     tabGuide: 'Guía TV',
@@ -319,6 +325,8 @@ const COPY = {
     trustCiBody: 'GitHub Actions prüft auf feste Streams, sensible Dateien, DMCA-/Blocklist-Regeln und saubere Builds.',
     trustHwTitle: 'Auf echter TV-Hardware getestet',
     trustHwBody: 'Verifiziert auf Samsung Q60C 43" QLED (Tizen 9.0, armv7) und Roku Streaming Stick 4K (Roku OS 16.1.4, 0 Fehler).',
+    tabDemo: 'Live-Demo',
+    shotDemo: 'KI-TV-Installer mit 1 Prompt und serverlose Smartphone-Fernbedienung (Demo-Modus).',
     tabHome: 'Startseite',
     shotHome: 'Ruhige Startseite mit Vollbild-Hintergrund, neutralem OLED-Dock und klarem D-Pad-Fokus.',
     tabGuide: 'TV-Guide',
@@ -457,7 +465,7 @@ function updateCompatResult(deviceKey, lang) {
 
 let activeLang = detectLang();
 let activeDevice = 'androidtv';
-let activeCaptionKey = 'shotHome';
+let activeCaptionKey = 'shotDemo';
 
 function applyLang(lang, updateUrl = true) {
   activeLang = COPY[lang] ? lang : 'en';
