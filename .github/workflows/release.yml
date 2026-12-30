@@ -64,6 +64,9 @@ jobs:
           (cd dist && zip -r "../release-assets/free-your-tv-web-${TAG}.zip" .)
           (cd roku && zip -r -X "../release-assets/free-your-tv-roku-${TAG}.zip" manifest source components data images locale -x "*.DS_Store" "*__MACOSX*")
           python3 scripts/tizen/package-wgt.py --output "release-assets/free-your-tv-tizen-unsigned-${TAG}.wgt"
+          npm install -g @webos-tools/cli
+          python3 scripts/webos/package-ipk.py
+          cp dist-webos/com.bwillou1.freeyourtv_*.ipk "release-assets/free-your-tv-webos-${TAG}.ipk"
           (cd release-assets && sha256sum free-your-tv-* > SHA256SUMS.txt)
           ls -lh release-assets
 
