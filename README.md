@@ -13,6 +13,10 @@
 
 [English](README.md) | [Français](docs/i18n/README.fr.md) | [Español](docs/i18n/README.es.md) | [Deutsch](docs/i18n/README.de.md)
 
+<br />
+
+<img src="free-your-tv-demo.gif" alt="free-your-tv live demo" width="800" />
+
 </div>
 
 ---
