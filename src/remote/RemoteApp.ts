@@ -1,4 +1,5 @@
 import type { LiveChannel } from '../core/iptvApi';
+import { getBranding } from '../config/branding';
 import { WALLPAPERS } from '../config/wallpapers';
 import {
   loadPreferences,
@@ -35,7 +36,7 @@ export function startRemoteApp(root: HTMLElement): void {
     root.innerHTML = `
       <main class="remote-shell remote-missing">
         <section class="remote-glass-card">
-          <span class="remote-eyebrow">free-your-tv</span>
+          <span class="remote-eyebrow">${getBranding().appName}</span>
           <h1>${t('remote.title')}</h1>
           <p>${t('remote.missingPair')}</p>
           <a class="remote-glass-button" href="${getAppBaseUrl().toString()}">${t('remote.backToTv')}</a>
@@ -56,7 +57,7 @@ export function startRemoteApp(root: HTMLElement): void {
     <main class="remote-shell">
       <header class="remote-header">
         <div>
-          <span class="remote-eyebrow">free-your-tv</span>
+          <span class="remote-eyebrow">${getBranding().appName}</span>
           <h1>${t('remote.title')}</h1>
         </div>
         <span class="remote-connection" data-role="connection" data-status="connecting">${t('remote.status.connecting')}</span>

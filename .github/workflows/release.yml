@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   build-and-release:
+    if: github.repository == 'Bwillou1/free-your-tv'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository

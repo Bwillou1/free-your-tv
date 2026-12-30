@@ -1,4 +1,5 @@
 import { toDataURL } from 'qrcode';
+import { getBranding } from '../../config/branding';
 import { PRIORITY_REGIONS } from '../../config/regions';
 import { WALLPAPERS } from '../../config/wallpapers';
 import {
@@ -72,6 +73,7 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
   let pairingStatus: PairingStatus = 'connecting';
   let qrDataUrl = '';
   let repoQrDataUrl = '';
+  const branding = getBranding();
   let shieldStatus = props.getShieldStatus();
   let destroyed = false;
   let clearDataArmed = false;
@@ -250,15 +252,19 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
         <div class="settings-section settings-credits-section">
           <span class="settings-section-title">${t('settings.legalSection')}</span>
           <div class="settings-credits-layout">
-            <div class="settings-repo-qr" data-role="repo-qr" aria-label="GitHub repository QR code"></div>
+            ${branding.official ? '<div class="settings-repo-qr" data-role="repo-qr" aria-label="GitHub repository QR code"></div>' : ''}
             <div class="settings-credits-copy">
-              <p class="settings-credits-text">${t('settings.licenseText')}</p>
+              <p class="settings-credits-text">${branding.official ? t('settings.licenseText') : 'Unofficial modified build (MIT License).'}</p>
               <p class="settings-credits-text">${t('settings.creditsText')}</p>
               <nav class="settings-credits-links" aria-label="Project links">
-                <a class="settings-credits-link" href="https://github.com/Bwillou1/free-your-tv" target="_blank" rel="noopener noreferrer">GitHub</a>
+                ${
+                  branding.official && branding.repoUrl && branding.appUrl
+                    ? `<a class="settings-credits-link" href="${branding.repoUrl}" target="_blank" rel="noopener noreferrer">GitHub</a>
                 <span class="settings-credits-sep" aria-hidden="true">/</span>
-                <a class="settings-credits-link" href="https://bwillou1.github.io/free-your-tv/app/?lang=${encodeURIComponent(activeLocale)}&region=${encodeURIComponent(preferences.region)}" target="_blank" rel="noopener noreferrer">${escapeHtml(activeLocale.toUpperCase())}-${escapeHtml(preferences.region)}</a>
-                <span class="settings-credits-sep" aria-hidden="true">/</span>
+                <a class="settings-credits-link" href="${branding.appUrl}?lang=${encodeURIComponent(activeLocale)}&region=${encodeURIComponent(preferences.region)}" target="_blank" rel="noopener noreferrer">${escapeHtml(activeLocale.toUpperCase())}-${escapeHtml(preferences.region)}</a>
+                <span class="settings-credits-sep" aria-hidden="true">/</span>`
+                    : ''
+                }
                 <a class="settings-credits-link" href="https://github.com/iptv-org/database" target="_blank" rel="noopener noreferrer">${t('settings.creditsLink')}</a>
               </nav>
             </div>
@@ -529,19 +535,21 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
     updateShield();
   });
 
-  void toDataURL('https://github.com/Bwillou1/free-your-tv', {
-    width: 80,
-    margin: 1,
-    errorCorrectionLevel: 'M',
-    color: { dark: '#09090b', light: '#ffffff' }
-  })
-    .then((dataUrl) => {
-      repoQrDataUrl = dataUrl;
-      updatePairing();
+  if (branding.official && branding.repoUrl) {
+    void toDataURL(branding.repoUrl, {
+      width: 80,
+      margin: 1,
+      errorCorrectionLevel: 'M',
+      color: { dark: '#09090b', light: '#ffffff' }
     })
-    .catch(() => {
-      repoQrDataUrl = '';
-    });
+      .then((dataUrl) => {
+        repoQrDataUrl = dataUrl;
+        updatePairing();
+      })
+      .catch(() => {
+        repoQrDataUrl = '';
+      });
+  }
 
   render();
   focusElement(overlay.querySelector<HTMLElement>('[data-role="close"]'));

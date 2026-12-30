@@ -47,11 +47,12 @@ ALL_TARGETS = ("web", "webos", "tizen", "android", "roku")
 BUILD_LOCK = threading.Lock()
 
 
-def run_cmd(cmd: list[str], logs: list[str]) -> bool:
+def run_cmd(cmd: list[str], logs: list[str], env: dict[str, str] | None = None) -> bool:
     logs.append(f"$ {' '.join(cmd)}")
     proc = subprocess.run(
         cmd,
         cwd=str(ROOT),
+        env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
@@ -164,7 +165,8 @@ def build_targets(
 
             needs_web = any(t in ("web", "webos", "tizen", "android") for t in targets)
             if needs_web:
-                if not run_cmd(["npm", "run", "build"], logs):
+                build_env = {**os.environ, "FYTV_UNOFFICIAL_FORK": "1"} if config_data else None
+                if not run_cmd(["npm", "run", "build"], logs, env=build_env):
                     return {"ok": False, "logs": logs, "artifacts": artifacts}
 
             if "web" in targets:
