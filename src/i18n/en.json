@@ -294,8 +294,9 @@
     "later": "Later"
   },
   "mobileNotice": {
-    "title": "Designed for a TV or larger screen",
-    "body": "This interface requires a TV, tablet, or desktop screen. On a phone, open the TV Remote (or scan the QR code on your TV) to control playback.",
-    "openRemote": "Open TV Remote"
+    "title": "Mobile view is not supported",
+    "body": "Unfortunately, the TV interface does not work on mobile phones. Please use a TV, tablet, or larger screen, or open the TV Remote to control your TV.",
+    "openRemote": "Open TV Remote",
+    "openGuide": "TV Setup Guide (Docs)"
   }
 }

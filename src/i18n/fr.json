@@ -294,8 +294,9 @@
     "later": "Plus tard"
   },
   "mobileNotice": {
-    "title": "Conçu pour une TV ou un grand écran",
-    "body": "Cette interface nécessite une TV, une tablette ou un ordinateur. Sur téléphone, ouvrez la télécommande TV (ou scannez le code QR sur votre TV) pour contrôler la lecture.",
-    "openRemote": "Ouvrir la télécommande"
+    "title": "Version cellulaire non disponible",
+    "body": "Malheureusement, la version pour cellulaire ne fonctionne pas. Veuillez utiliser une TV ou un écran plus large, ou ouvrez la télécommande pour contrôler votre téléviseur.",
+    "openRemote": "Ouvrir la télécommande",
+    "openGuide": "Guide d'installation TV (Docs)"
   }
 }

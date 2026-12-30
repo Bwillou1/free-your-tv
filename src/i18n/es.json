@@ -294,8 +294,9 @@
     "later": "Más tarde"
   },
   "mobileNotice": {
-    "title": "Diseñado para TV o pantalla grande",
-    "body": "Esta interfaz requiere una TV, tableta o computadora. En un teléfono, abre el control remoto (o escanea el código QR en tu TV) para controlar la reproducción.",
-    "openRemote": "Abrir control remoto"
+    "title": "Versión móvil no compatible",
+    "body": "Lamentablemente, la interfaz de TV no funciona en teléfonos móviles. Usa una TV o una pantalla más grande, o abre el control remoto para manejar tu TV.",
+    "openRemote": "Abrir control remoto",
+    "openGuide": "Guía de instalación TV (Docs)"
   }
 }
