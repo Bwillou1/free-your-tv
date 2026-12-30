@@ -291,7 +291,7 @@ end sub
 ' ---- Settings -> Pairing ----
 sub onOpenPairingRequested()
     token = generatePairToken()
-    remoteUrl = "https://bwillou1.github.io/free-your-tv/remote/"
+    remoteUrl = "https://bwillou1.github.io/free-your-tv/app/remote/"
     if m.pairing.visible then
         return
     end if

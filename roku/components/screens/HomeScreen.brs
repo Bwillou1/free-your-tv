@@ -85,6 +85,9 @@ sub onPrefsReady()
 end sub
 
 sub applyWallpaper()
+    if m.top.prefs <> invalid then
+        m.prefs = m.top.prefs
+    end if
     idx = m.prefs.wallpaperIdx
     if idx < 0 or idx >= m.wallpapers.Count() then
         idx = 0
