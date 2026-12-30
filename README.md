@@ -2,7 +2,7 @@
 
 # free-your-tv
 
-**Reclaim your living room.** A clean, ad-free TV experience, ready to watch: no subscriptions, no clutter, no tracking.
+**Reclaim your living room.** A clean, ad-free TV interface: no subscriptions, no clutter, no user accounts or telemetry server.
 
 [![MIT License](https://img.shields.io/badge/license-MIT-f4f4f5?style=flat-square&labelColor=18181b)](LICENSE)
 [![Version](https://img.shields.io/badge/version-1.0.1-f4f4f5?style=flat-square&labelColor=18181b)](package.json)
@@ -19,7 +19,7 @@
 
 > **In short: how does it work?**
 >
-> **free-your-tv** replaces your cluttered Smart TV home screen with a calm, ad-free TV interface. You open it on your TV or browser, pick your country, and watch free public channels that are already available online. There is no account, no subscription, no tracking, and no server behind the project: your TV talks directly to public community directories (`iptv-org`), skips broken or locked streams, and lets you use your phone as a private remote by scanning a QR code.
+> **free-your-tv** replaces your cluttered Smart TV home screen with a calm, ad-free TV interface. You open it on your TV or browser, pick your country, and browse publicly listed streams already available online. There is no account, no subscription, no central telemetry server, and no video relay server behind the project: your TV queries public community directories (`iptv-org`), skips streams flagged by technical checks, and lets you use your phone as a private remote by scanning a QR code. *(External directories, EPG providers, stream hosts, and optional relays still receive standard connection metadata such as your IP address; see [`LEGAL.md`](LEGAL.md).)*
 
 ---
 
@@ -39,18 +39,18 @@
 
 Smart TV home screens are increasingly crowded with sponsored tiles, autoplay promos, and mandatory accounts. **free-your-tv** is a calm, Apple TV-inspired open-source launcher and live HLS player that runs on the TV or browser you already own:
 
-- **Zero server, zero accounts, zero tracking:** Static client-side architecture deployable free on GitHub Pages or Cloudflare Pages.
-- **Zero hardcoded video links:** Queries the public [`iptv-org/api`](https://github.com/iptv-org/api) directly from your device and verifies live `#EXTM3U` manifests before displaying channels.
-- **No subscriptions, no ads, no DRM bypass:** Strictly rejects blocklisted, encrypted, and DRM-protected streams.
+- **No central server, no accounts, no telemetry server:** Static client-side architecture deployable free on GitHub Pages or Cloudflare Pages (third-party services contacted by your device still log standard connection metadata under their own policies).
+- **Zero hardcoded video links:** Queries public community indexes such as [`iptv-org/api`](https://github.com/iptv-org/api) directly from your device and checks `#EXTM3U` manifests before displaying channels.
+- **No subscriptions, no ads, no DRM circumvention:** Technical checks reject known blocklisted, encrypted, or DRM-tagged streams where supported, without certifying content rights.
 
 ## Features
 
 - **Minimalist 10-foot UI:** Full-bleed CC0 nature wallpapers, neutral OLED obsidian dock, crisp D-Pad spatial focus, and auto-hiding playback controls.
 - **2-hour TV Guide (EPG):** On-demand XMLTV schedules (`epg.pw`, `epgshare01.online`, and `iptv-org` guide metadata) with live muted preview on Web/Tizen/Android TV.
 - **Decentralized Phone Remote (QR + Nostr NIP-44):** Scan a QR code on your TV to pair your phone over public Nostr relays with end-to-end encrypted commands. No account, no central server.
-- **Stream Shield:** Rejects DRM (`emeEnabled: false`), software AES decryption, restricted HTTP responses (`401`, `403`, `451`), and active blocklist entries (merged live from `iptv-org` and `site/blocklist.json`).
+- **Stream Shield:** Technical preflight and player checks reject known DRM (`emeEnabled: false`), software AES decryption, restricted HTTP responses (`401`, `403`, `451`), and active blocklist entries (merged live from `iptv-org` and `site/blocklist.json`). Behavior varies by platform and native player; see [`LEGAL.md`](LEGAL.md).
 - **4 UI languages from day one:** English, French, Spanish, and German (`en`, `fr`, `es`, `de`), prioritized for North America and Western Europe (`CA`, `US`, `MX`, `FR`, `BE`, `CH`, `GB`, `DE`, `AT`, `ES`).
-- **Remote config & blocklist sync:** Lightweight static JSON (`site/config.json` and `site/blocklist.json`) keeps blocklists and endpoints fresh across Web, Android TV, Tizen, and Roku.
+- **Remote config & blocklist sync:** Lightweight static JSON (`site/config.json` and `site/blocklist.json`) keeps blocklists and endpoints fresh across Web, Android TV, Tizen, webOS, and Roku.
 
 ## Platform Support
 
@@ -103,7 +103,7 @@ The catalog ranks your selected country and interface language first. Optional a
 
 ### Playback Shield
 
-The Web/Android/Tizen player rejects blocklisted, encrypted, and DRM-protected HLS streams (`emeEnabled: false`, no software AES decryption). HTTP `401`, `403`, and `451` responses stop playback immediately and show a frozen full-screen panel with a single return button. The app never decrypts content or circumvents access controls.
+The Web/Android/Tizen/webOS player rejects known blocklisted, encrypted, and DRM-tagged HLS streams (`emeEnabled: false`, no software AES decryption). HTTP `401`, `403`, and `451` responses stop playback immediately and show a frozen full-screen panel with a single return button. The app never decrypts content or circumvents access controls. Technical checks vary across native players and do not verify content rights; see [`LEGAL.md`](LEGAL.md).
 
 ## Development
 

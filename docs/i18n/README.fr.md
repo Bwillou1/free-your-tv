@@ -6,7 +6,7 @@ Interface TV open source (licence MIT) et lecteur HLS web/PWA. L'application est
 
 > **En bref : comment ça marche ?**
 >
-> **free-your-tv** remplace l'écran d'accueil chargé de votre Smart TV par une interface télé calme et sans publicité. Vous l'ouvrez sur votre TV ou dans un navigateur, choisissez votre pays, et regardez des chaînes publiques gratuites déjà accessibles en ligne. Sans compte, sans abonnement, sans pistage et sans serveur central : votre TV lit directement les répertoires communautaires publics (`iptv-org`), ignore les flux cassés ou verrouillés, et transforme votre téléphone en télécommande privée via un simple code QR.
+> **free-your-tv** remplace l'écran d'accueil chargé de votre Smart TV par une interface télé calme et sans publicité. Vous l'ouvrez sur votre TV ou dans un navigateur, choisissez votre pays, et parcourez des flux publics déjà accessibles en ligne. Sans compte, sans abonnement, sans serveur de télémétrie et sans serveur relais vidéo : votre TV lit directement les répertoires communautaires publics (`iptv-org`), ignore les flux bloqués par les vérifications techniques, et transforme votre téléphone en télécommande privée via un simple code QR. *(Les services tiers contactés reçoivent toutefois les métadonnées de connexion habituelles comme votre adresse IP ; voir [LEGAL.md](../../LEGAL.md).)*
 
 ## Présentation
 

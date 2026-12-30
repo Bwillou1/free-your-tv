@@ -1,98 +1,114 @@
 # Legal, Copyright, Privacy & Compliance Notice
 
-**Last updated:** December 29, 2026
+**Project:** `Bwillou1/free-your-tv`  
+**Maintainer:** William Guindon  
+**Version date:** December 30, 2026  
+**Legal, copyright, and privacy contact:** `[CONTACT EMAIL TO BE COMPLETED]`  
+**Designated agent for statutory legal notices (if applicable):** `[NAME, POSTAL ADDRESS, PHONE, AND EMAIL TO BE COMPLETED]`
 
-> **Scope note:** This document describes the actual architecture and known limitations of `Bwillou1/free-your-tv` across its Web/PWA and native packages. It is not legal advice and does not claim automatic eligibility for any statutory safe harbor in any jurisdiction.
-
----
-
-## 1. What the Project Does
-
-`free-your-tv` is an independent, volunteer-developed software interface. It may retrieve third-party channel directories, metadata, programme-guide data, and media URLs from external services. The Project does not own the third-party streams or other third-party content made accessible through the interface, and it grants no rights in that content. It is not operated by or affiliated with any broadcaster, streaming provider, device maker, or platform.
-
-The Project does not grant users any rights in third-party streams, schedules, logos, programme descriptions, or other content. A public URL, public directory entry, successful playback test, blocklist status, or availability over HTTPS is **not** evidence that a stream is authorized, licensed for your territory, or permitted by its provider's terms. Availability and permissions may change without notice.
-
-Unless a source is expressly identified in the Project's rights register as approved for a stated territory and use, the Project makes no representation that it is authorized for embedding, playback, caching, redistribution, or commercial use. Do not rely on this software to access a stream unless you are independently entitled to access it.
-
-### How the Architecture Works (Plain-Language Analogy)
-
-For non-technical readers, the Project's technical architecture can be illustrated with a traditional television analogy (**as an explanation of how the software moves data, not as a legal conclusion or guarantee**):
-
-1. **The video player = a receiver / rooftop antenna on the user's side.** Like a receiver that only decodes unencrypted broadcasts and cannot unlock scrambled or paid channels, `free-your-tv` is designed to play unauthenticated streams only and does not support DRM or bypass access controls, logins, or paywalls. *(Platform note: automated manifest/DRM preflight checks apply on Web/PWA, Tizen via the hosted Web/PWA bundle, and the native Roku port; see Section 2.)* Unlike a physical antenna receiving free over-the-air broadcasts, however, the fact that an Internet stream is unencrypted or publicly reachable does **not** by itself prove that it is licensed or permitted for playback through third-party software.
-2. **The public directory (`iptv-org`) = an external programme guide / tuning directory.** Like a printed TV guide listing channel names, logos, and schedules (plus the direct tuning addresses needed to reach them), `free-your-tv` reads independent third-party directories and EPG feeds (`iptv-org`, `epg.pw`, `epgshare01.online`) to populate its interface. The Project does not operate those directories and does not host the referenced video files.
-3. **The user's device = the television in the living room.** When playback starts, the video stream travels directly from the third-party source server to the user's browser or device. The Project operates no video relay, transcoding, or retransmission server between the source and the user. *(Only standard third-party metadata, directory, logo, and remote-configuration requests described in Sections 3 and 5 are fetched separately.)*
-
-## 2. No Circumvention; User Responsibility; Platform Parity
-
-The Project is not designed to decrypt protected streams, defeat DRM, bypass authentication or payment requirements, evade geographic restrictions, or conceal access from a provider. Do not use the Project to circumvent a technological protection measure or access control.
-
-- **Web/PWA client:** checks HLS manifest encryption tags (`#EXT-X-KEY`, `#EXT-X-SESSION-KEY`, `skd://`, `#EXT-X-SESSION-DATA` referencing DRM keywords), M3U license directives (`#KODIPROP`, `license_type`, `license_key`), private CDN token-auth parameters (`privateTokenParams`), EME/DRM metadata, and HTTP `401`/`403`/`451` responses, and disables software AES decryption and EME in `hls.js`. User-added custom streams additionally enforce HTTPS, reject private/local network hosts (SSRF protection), reject static VOD extensions and cloud storage hosts when `security.blockVodFiles` is enabled, and are re-filtered on read against the active blocklist. Automatic video previews on focus are disabled; streams load only on explicit user selection. The catalog strictly filters rows to the active country and hides the `world` row by default (`features.worldRow: false`). These technical checks reduce risk but do **not** certify that any stream is licensed or free of restrictions across all redirects or variants.
-- **Roku port (`roku/`):** implements live HLS manifest preflight checks in `ManifestCheckTask.brs` and `source/utils/security.brs` (HTTP status and `#EXT-X-KEY` encryption/DRM tags), skips `#KODIPROP` and `#EXTVLCOPT` entries in `FetchTask.brs`, enforces normalized channel/domain blocklist checks (without an arbitrary 35-channel cap), handles HTTP `401`/`403`/`451` playback rejections in `PlayerScene.brs`, and periodically syncs remote `config.json` and `blocklist.json` every 3 minutes in `HomeScreen.brs` (clearing the dock immediately if the remote gate closes). Automatic muted video previews on focus are disabled, `ipwho.is` detection is opt-in and disabled by default in `SettingsScene.brs`, and local preferences are stored in `roRegistrySection` with a two-click reset option.
-- **Samsung Tizen package (`packaging/tizen/`):** provides a native TV widget shell (`config.xml`, `index.html`, `js/tizen-keys.js`, `js/tizen-platform.js`) with remote-control and lifecycle privileges that loads the hosted Web/PWA application, thereby inheriting the Web/PWA stream shield, EME lockdown, remote configuration, and blocklist enforcement.
-- **Remote configuration (`site/config.json`, `site/blocklist.json`):** allows maintainers to disable sources, features (including Nostr remote pairing, EPG, and custom streams), individual platforms, or the entire app, and to adjust security policies (`privateTokenParams`, `drmKeywords`, `blockedCategories`, `blockedCountries`, `blockVodFiles`, `hardBlockStatuses`) with a 2-minute sync interval on Web/PWA and a 3-minute sync interval on Roku. Transient network failures may retain a previously loaded state or snapshot, so remote configuration is **not** an absolute guarantee of immediate cutoff.
-- **Static hosting and repository safeguards:** `index.html`, `remote/index.html`, and `site/index.html` include OWASP anti-clickjacking protection (paired with `site/_headers` for hosts supporting custom HTTP headers such as Cloudflare Pages). `site/robots.txt` blocks `Googlebot-Video` and known archival/scraping crawlers while allowing search and AI assistants. Automated GitHub Actions workflows validate `site/blocklist.json` and scan for hardcoded stream URLs (`compliance.yml`), check `github/dmca` every 6 hours (`dmca-watch.yml`), review pull requests (`pr-review-bot.yml`), and redact exposed secrets, personal data, or raw stream URLs in public issues and comments (`sensitive-guard.yml`).
-
-If a stream requires credentials, a subscription, a territorial entitlement, or a provider's application, use the provider's authorized service instead. You are responsible for complying with applicable law and the terms of the relevant provider. A locally entered URL or playlist is not reviewed or endorsed by the maintainers. The Project may disable a source or feature at any time, including while a rights or security concern is reviewed.
-
-## 3. Third-Party Names, Marks & Services
-
-Third-party product, service, channel, platform, and company names and logos belong exclusively to their respective owners and are referenced solely as factual metadata or compatibility descriptors where applicable. Their appearance does **not** imply affiliation, sponsorship, endorsement, approval, licensing, or partnership. This repository does not bundle preinstalled third-party broadcaster app shortcuts or proprietary SVG brand logos.
-
-`free-your-tv` is an independent project and is not endorsed by any broadcaster, streaming provider, device maker, or platform mentioned in the Project.
-
-External services that may be contacted directly by the user's device include (see `CREDITS.md` for full list):
-- `iptv-org/api` and `iptv-org/iptv`
-- EPG providers: `epg.pw`, `epgshare01.online`
-- GitHub Pages (remote configuration and blocklist files)
-- Third-party broadcasters, logo hosts, and official streaming apps/links
-- Optional `ipwho.is` (approximate region estimation: **disabled by default**, only called when the user explicitly clicks the detect-region button in Settings)
-- Optional user-selected Nostr relays (QR remote pairing)
-
-## 4. Copyright and Rights-Holder Notices
-
-> **No public DMCA issues / no email address published here.** Do **not** post statutory legal notices, personal addresses, phone numbers, credentials, private keys, or non-public evidence in a public GitHub issue, comment, or pull request.
-
-- **For content hosted on GitHub** (code, files, releases, or pages hosted by GitHub), use [GitHub's official DMCA takedown process](https://docs.github.com/en/site-policy/content-removal-policies/dmca-takedown-policy). An issue in `Bwillou1/free-your-tv` does not replace GitHub's process.
-- **For rights-holder requests concerning non-GitHub elements controlled by the Project**, use the [private notice form](https://forms.gle/urCYH4BS1yDmVh2L9) (responses are kept private and are not published on GitHub). Do not use GitHub Private Vulnerability Reporting as a substitute for a formal IP notice channel.
-- **Technical blocklist corrections (no personal data, no legal notices)** may be submitted using `.github/ISSUE_TEMPLATE/dmca_or_blocklist.yml`.
-- **For upstream removal from the third-party `iptv-org` directory itself** (independent from this Project), rights holders may also submit a claim directly via [iptv-org's copyright claim template](https://github.com/iptv-org/iptv/issues/new?template=6_copyright-claim.yml). That third-party channel does not replace the Project's own processes above.
-
-### Jurisdiction-Specific Notes (No Automatic Safe Harbor Claim)
-- **United States:** `17 U.S.C. §512(c)` applies to hosting user-stored material; `§512(d)` addresses information-location tools separately under statutory conditions (`§512(c)(3)`, `§512(i)`). This Project does **not** claim automatic eligibility for `§512` safe harbor or status as a registered DMCA-designated agent. A knowingly material misrepresentation in a notice may result in liability under `§512(f)`. Do **not** send a DMCA counter-notice without reviewing its legal consequences and obtaining qualified advice, as it can disclose personal information and lead to litigation.
-- **Canada / Quebec:** Canada does not have a DMCA regime. Under the *Copyright Act* (`ss. 27(2.3)-(2.4), 31.1, 41.25-41.27`), a service provided primarily to enable copyright infringement can incur liability if actual infringement results; statutory notice-and-notice rules apply only to designated categories of providers. A statutory notice under `s. 41.25` must not include settlement offers or payment demands.
-- **European Union:** The Digital Services Act (`Regulation (EU) 2022/2065`, art. 16) applies to hosting service providers; copyright rules (`Directive 2001/29/EC`, `C-527/15 Filmspeler`) remain distinct. This notice does not certify that the Project is exempt or qualifies as an intermediary host under the DSA.
+> **Important:** This notice describes the project and its limitations. It is not legal advice, a guarantee of immunity, or a determination of the legality of any specific stream. Mandatory applicable laws prevail. Publishing a notice in a repository does not replace valid contractual acceptance where required by law.
 
 ---
 
-## 5. Privacy & Network Disclosure (Real Behavior)
+## 1. Scope and License
 
-`free-your-tv` has no user accounts, no passwords, no payments, and no central application server operated by the Project. **However, "no central server" does NOT mean "no data transmitted"**:
+`free-your-tv` is an independent software project. The source code is distributed under the license specified in [LICENSE](LICENSE). This notice does not modify that license, transfer any rights the author does not hold, or restrict the rights granted by that license.
 
-### Direct Network Requests
-When displaying channels, guides, logos, configuration, or streams, the user's device contacts third-party domains directly (listed in Section 3 and `CREDITS.md`). Each third party receives standard technical request data (including **source IP address**, timestamp, requested URL, and device/browser headers) according to its own privacy policy and retention rules.
+Merely viewing the repository or downloading a copy of the code does not, by itself, establish a separate contract between the maintainer and each user. Any additional contractual terms of use apply only to the extent they are validly presented and accepted under applicable law.
 
-### Approximate Region (`ipwho.is`)
-When approximate region detection is active, the client sends a network request to `ipwho.is`, which necessarily reveals the **source IP address** to that provider. While the application does not persist the IP address or response beyond runtime memory, it cannot guarantee whether `ipwho.is` logs requests. Users may choose their region manually.
+The project, its code, its packages, and its features may change over time. Features, filters, data sources, and takedown mechanisms are not necessarily identical across Web, Android TV, Roku, Tizen, webOS, and third-party forks.
 
-### Local On-Device Storage
-- **`localStorage`:** stores user preferences and flags (including `acceptedDisclaimer`, a boolean without legal audit proof).
-- **`IndexedDB` and `Cache API`:** cache dynamic API/catalog snapshots (which may include channel IDs, metadata, and stream URLs, **not** video files hosted by broadcasters). The 6-hour TTL governs freshness only; **stale cached copies may be reused when a source is unreachable**. Cached data stays on the device until evicted or cleared by the user via browser/device site-data settings.
-- **EU / ePrivacy (`Directive 2002/58/EC`, art. 5(3)):** `localStorage`, `IndexedDB`, and `Cache API` constitute storage/access on terminal equipment and must be evaluated per purpose against the strictly-necessary exception or consent requirements.
+## 2. How the Project Works and Its Limitations
 
-### Nostr Remote Pairing (NIP-44)
-If the user enables QR remote pairing, message **bodies** are encrypted end-to-end with NIP-44 between paired devices. However, **relay connections and public event metadata** (such as public keys, timestamps, and tags) are visible to the relays chosen by the user. The Project does not operate those relays and cannot guarantee their logging, retention, or deletion policies.
+Depending on the version and platform, the software may:
+- load channel metadata, logos, programme guides, blocklists, and stream indexes from third-party services or repositories;
+- parse third-party indexes or playlists to identify playback URLs;
+- display, sort, or rank channels based on selected region or preferences;
+- allow the user to launch a video stream and, on some versions or platforms, display a preview;
+- load the application, updates, settings, blocklists, or other static files from third-party hosting services.
 
-### Legal Frameworks & Rights
-- **Quebec (`RLRQ, c. P-39.1` / Law 25):** applies where personal information is collected/used/disclosed in the course of carrying on an enterprise (see arts. 3.1-3.3, 8, 8.1-8.2, and art. 17 for transfers outside Quebec).
-- **Canada (`PIPEDA`, s. 4):** applies to commercial activities.
-- **European Union (`GDPR`, arts. 3, 4, 13):** an IP address may constitute personal data under art. 4; legal bases, recipients, transfers, and retention periods must be confirmed per deployment/edition.
+The project is not a broadcaster, television network, Internet service provider, cable operator, IPTV reseller, or subscription service. It is not designed to operate a central streaming server hosting the audiovisual programmes accessible through the application. In the reviewed architecture, user devices request streams directly from their third-party hosts; however, the project may distribute or host software files, web pages, and configuration or blocklist files.
 
----
+This description is factual and limited. It does not determine the legal classification of the project, its indexes, its features, its hosting, or its acts of presenting or launching streams in any given jurisdiction.
 
-## 6. Disclaimer & Limitation of Liability
+## 3. External Sources and Audiovisual Content
 
-THE SOFTWARE AND ANY PROJECT MATERIALS ARE PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW. The maintainers do not warrant that the software, any directory, stream, programme guide, logo, or external service is accurate, lawful, available, secure, uninterrupted, suitable for a particular purpose, or non-infringing.
+The software may query directories, playlists, guides, and other services that are not operated or controlled by the maintainer. Those sources may include metadata, links, logos, images, channel names, or programme schedules.
 
-TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, NO MAINTAINER OR CONTRIBUTOR WILL BE LIABLE FOR INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL LOSS, OR FOR LOSS OF DATA, USE, GOODWILL, REVENUE, OR PROFITS, ARISING FROM OR RELATING TO THE SOFTWARE OR THIRD-PARTY SERVICES, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH LOSS.
+The fact that a stream is reachable, listed in a public directory, delivered over HTTPS, unencrypted, or absent from a blocklist does not prove that its distribution or viewing is authorized. A "free" label, channel availability in a region, an HTTP status code, or the absence of a technical restriction does not constitute a license.
 
-Nothing in this notice excludes or limits liability, remedies, or rights that cannot lawfully be excluded or limited, including any mandatory consumer rights (or non-excludable liability under Civil Code of Québec arts. 1471, 1474-1476). This notice does not grant permission to use third-party content, does not bind third-party rights holders, and does not assert that continued use after updates constitutes binding contractual acceptance where express assent is required by law.
+The maintainer does not warrant the accuracy or currency of third-party information, its availability, the existence of necessary rights, or the compatibility of any source with territorial rules, broadcaster terms of use, or local law. The presence of a URL in a third-party source is not an endorsement of that URL by the maintainer.
+
+Requests regarding the content or practices of an external service should also be directed to its operator. The maintainer cannot guarantee that an external operator will remove a third-party source.
+
+## 4. Authorized Use and No Circumvention
+
+The software is not intended to bypass a subscription, password, access control, geographic restriction, technological protection measure (TPM), or digital rights management (DRM) system.
+
+The Web implementation includes checks targeting certain blocklist entries, certain encryption or DRM tags, and certain HTTP response codes (and native ports such as Roku implement separate manifest checks). These checks are limited technical safeguards, not a rights verification or an exhaustive detection guarantee. They are not necessarily identical, active, or equivalent across all platforms, native players, versions, or sources, and they may miss a problematic stream or block a lawful one.
+
+The software does not intentionally provide decryption keys, a license service, a proxy, or tools to bypass access restrictions. Users must not modify or use the software to facilitate unauthorized access to a work or neutralize a broadcaster's access controls.
+
+Users remain responsible for verifying, before accessing any stream, that they are authorized to view it in their country and under the broadcaster's terms. Any URL or playlist that a user adds or configures locally must be used only with the necessary permissions.
+
+## 5. Trademarks and No Affiliation
+
+Names, trademarks, logos, programmes, images, and other marks displayed by the application may belong to broadcasters or third parties. The software grants no rights in them.
+
+`free-your-tv` is an independent project. It is not affiliated with, sponsored by, or endorsed by any broadcaster, telecommunications provider, device manufacturer, or third-party service, unless expressly stated in writing by the relevant rights holder. Where third-party marks appear, they serve solely to identify the services or devices to which they relate.
+
+## 6. Privacy and Network Communications
+
+The project must not be described as processing "no personal data" merely because it does not operate user accounts. In the reviewed architecture, the software does not include a user-account server or media database operated by the maintainer; however, using it involves network communications with third-party providers.
+
+Depending on the platform, version, and features used, the device may communicate with code or page hosts, configuration and update services, channel and playlist directories, TV guide providers, video stream hosts, a weather service, a user-triggered IP geolocation service (`ipwho.is`, disabled by default), or Nostr relays for remote pairing.
+
+During these communications, the relevant providers may receive the user's IP address and technical connection or request metadata. For Nostr pairing, message payloads may be end-to-end encrypted; this does not necessarily conceal metadata such as IP address, public keys, recipients, timestamps, or visible protocol metadata from relays. The maintainer does not control the privacy practices, security, logs, retention periods, or terms of those third-party services. Please review their respective policies.
+
+Preferences or caches may be stored locally on the device (for example in browser storage, IndexedDB, service worker caches, or platform equivalents). The maintainer cannot guarantee device configuration, data erasure, or the behavior of third-party modified builds.
+
+In the architecture described here, the maintainer does not operate a central telemetry or user profiling system. This statement does not cover GitHub, external providers, forks, or modified builds. Privacy requests may be sent to the contact address at the top of this notice and should specify the platform, version, and service involved without posting sensitive data in a public issue.
+
+## 7. Copyright Notices and Takedown Requests
+
+A rights holder or their authorized agent may send a good-faith notice to the confidential contact listed at the top of this notice. Do not submit personal contact details or sensitive data in a public issue.
+
+Where possible, the notice should include:
+- identification of the work or right claimed to be infringed;
+- the exact URL, file, line, page, catalog entry, or configuration item concerned;
+- an explanation of the rights held and, for an agent, authorization to act;
+- the exact location in the repository, application, or release, or the channel name, region, source, and host if loaded dynamically;
+- a way to reply to the requester;
+- for an applicable statutory notice, the statements, signatures, and details required by that statute.
+
+For a notice under a statutory procedure, the requester must provide the elements required by that law. Public issues, pull requests, and security reports do not necessarily substitute for notice sent to an applicable designated agent. Notices concerning dynamic stream URLs may also be sent to the operator of the relevant directory or playlist, without substituting for notice to the maintainer.
+
+Upon receipt, the maintainer may review the item, request clarification, suspend or remove a project-controlled file or entry, disable a link or setting, block a source, or request removal from an external provider. The maintainer may retain information necessary to handle the request, for security, to defend legal rights, or to comply with a legal obligation. There is no guarantee that the maintainer can remove a resource hosted by a third party, modify an external stream, or act within a fixed timeframe.
+
+The repository contains filters and blocklists; they are incomplete and constitute neither legal validation of unblocked items nor an exhaustive detection mechanism. No continuous monitoring of all third-party content or streams is promised.
+
+### Specific Statutory Procedures
+
+Statutory notice-and-takedown procedures applicable in a given jurisdiction remain governed by that jurisdiction. This notice does not declare that the project qualifies for a safe harbor, exemption, intermediary status, or immunity in any country.
+
+Where a statutory regime requires designation and registration of an agent, those details must be completed and filed in accordance with applicable requirements. Listing a contact in this file or receiving a request via GitHub does not by itself satisfy such an obligation.
+
+## 8. Software Provided Without Warranty
+
+To the fullest extent permitted by applicable law, the software and project files are provided "AS IS" and "AS AVAILABLE", without express or implied warranties of continuous operation, accuracy, security, compatibility, freedom from error or malware, fitness for a particular purpose, or non-infringement.
+
+The maintainer does not warrant the legality, quality, security, authorization, or availability of third-party services, software, channels, streams, playlists, metadata, logos, or schedules. Any warranty that cannot legally be excluded remains applicable.
+
+## 9. Limitation of Liability and User Responsibilities
+
+To the fullest extent permitted by applicable law, the maintainer will not be liable for indirect, incidental, special, or consequential losses resulting from use of the software or a third-party service, including stream unavailability, guide errors, interruptions, incompatibilities, loss of local data, or changes to an external service.
+
+Nothing in this notice excludes or limits any liability that cannot legally be excluded or limited, including mandatory consumer rights.
+
+Where permitted by applicable law and a valid agreement, the user is responsible for third-party claims directly caused by their own content, a URL or playlist they added, unlawful use, or violation of third-party rights. This responsibility does not cover acts or faults of the maintainer and does not reduce mandatory user rights.
+
+## 10. Amendments and Interpretation
+
+The maintainer may revise this notice as the software, its sources, its features, its hosting, or applicable law evolves. The version date at the top of the file will be updated accordingly. A revision does not retroactively alter an already granted license and does not deprive anyone of mandatory rights.
+
+If any provision is held invalid or unenforceable in a jurisdiction, it shall be interpreted to the extent permitted to preserve its lawful purpose, and the remaining provisions shall remain in effect to the extent permitted by that jurisdiction's law. This notice remains subject to mandatory applicable rules and does not purport to override consumer protection laws or jurisdictional rules that cannot be waived by contract.
