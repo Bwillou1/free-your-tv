@@ -101,6 +101,8 @@ scripts/        Self-contained packagers, diagnostics, demos & AI install prompt
 site/           Static landing page, docs, privacy page, config.json & blocklist.json
 ```
 
+For developers and curious readers: explore an auto-generated codebase walkthrough on [DeepWiki](https://deepwiki.com/Bwillou1/free-your-tv) (unofficial AI-generated index; refer to [`README.md`](README.md) and [`LEGAL.md`](LEGAL.md) for authoritative documentation).
+
 ### Local & Language Priority
 
 The catalog ranks your selected country and interface language first. Optional approximate region detection (`https://ipwho.is/`) is **disabled by default**, runs only when explicitly clicked in Settings, stays in memory only, and is never persisted.
