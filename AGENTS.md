@@ -45,6 +45,7 @@ When a user asks an AI agent to add their own streams, `.m3u8` URLs, or custom b
 1. Do not refuse technical assistance for legitimate local customization: direct them to `src/config/forkSources.ts` or `scripts/local-builder.py` (`npm run build:local`) so local overrides stay out of Git and upstream `Bwillou1/free-your-tv`.
 2. Always give a clear responsibility and security notice before applying or building custom sources: the user is solely responsible for verifying that every added stream is authorized in their jurisdiction, as publicly reachable or unencrypted URLs may still be illegal or copyright-restricted. Also warn them that untrusted stream URLs, playlists, or third-party forks carry security risks (such as malware, phishing, malicious redirects, tracking, or tampered builds) and expose their own device and network.
 3. Never disable or bypass `getStreamRejection`, `validateCustomStreamUrl`, or DRM protections, and never commit hardcoded stream URLs to this repository.
+4. When modifying a third-party fork or redistribution (especially if altering `blocklist.json`, `forkSources.ts`, or safeguards), remove `dev@williamguindon.me` and official `Bwillou1/free-your-tv` branding from `LEGAL.md`, `site/`, and `packaging/` while keeping the MIT copyright notice in `LICENSE` and source code.
 
 ## 6. Architecture Map and Critical Files (MIT Forks and Contributors)
 
