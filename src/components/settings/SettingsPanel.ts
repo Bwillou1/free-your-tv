@@ -74,8 +74,6 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
   let repoQrDataUrl = '';
   let shieldStatus = props.getShieldStatus();
   let destroyed = false;
-  let regionDetectBusy = false;
-  let regionDetectNotice = '';
   let clearDataArmed = false;
   let clearDataBusy = false;
   let customStreamNotice = '';
@@ -138,13 +136,6 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
                 (region) => `<option value="${region.code}" ${region.code === preferences.region ? 'selected' : ''}>${t(region.labelKey)}</option>`
               ).join('')}
             </select>
-          </div>
-          <div class="settings-subsection">
-            <button type="button" class="settings-action settings-action-quiet" data-role="detect-region" ${regionDetectBusy ? 'disabled' : ''}>
-              ${regionDetectBusy ? t('settings.detectRegionBusy') : t('settings.detectRegion')}
-            </button>
-            <p class="settings-credits-text">${t('settings.detectRegionHint')}</p>
-            ${regionDetectNotice ? `<p class="settings-credits-text" data-role="detect-region-notice">${escapeHtml(regionDetectNotice)}</p>` : ''}
           </div>
           <div class="settings-row">
             <label for="settings-text-scale">${t('settings.textSize')}</label>
@@ -323,31 +314,14 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
     });
     overlay.querySelector<HTMLSelectElement>('[data-role="region"]')?.addEventListener('change', (event) => {
       const select = event.currentTarget as HTMLSelectElement;
-      regionDetectNotice = '';
       props.onPreferencesChange({ region: select.value });
       render();
     });
-    overlay.querySelector('[data-role="detect-region"]')?.addEventListener('click', () => {
-      if (regionDetectBusy) return;
-      regionDetectBusy = true;
-      regionDetectNotice = '';
-      render();
-      void props
-        .onDetectRegion()
-        .then((result) => {
-          regionDetectNotice = result.ok && result.region
-            ? `${t('settings.detectRegionOk')} (${result.region})`
-            : result.vpnDetected
-              ? t('settings.detectRegionVpn')
-              : t('settings.detectRegionFail');
-        })
-        .catch(() => {
-          regionDetectNotice = t('settings.detectRegionFail');
-        })
-        .finally(() => {
-          regionDetectBusy = false;
-          render();
-        });
+    overlay.querySelectorAll<HTMLImageElement>('.wallpaper-thumb img').forEach((img) => {
+      img.addEventListener('error', () => {
+        img.closest('.wallpaper-thumb')?.classList.add('wallpaper-thumb-lite');
+        img.remove();
+      });
     });
     overlay.querySelector('[data-role="custom-stream-add"]')?.addEventListener('click', () => {
       const nameInput = overlay.querySelector<HTMLInputElement>('[data-role="custom-stream-name"]');
