@@ -2,6 +2,7 @@ import type { LiveChannel } from './iptvApi';
 
 function detectDemoMode(): boolean {
   try {
+    if ((window as unknown as { __FYTV_DEMO__?: boolean }).__FYTV_DEMO__ === true) return true;
     const raw = new URLSearchParams(window.location.search).get('demo')?.toLowerCase();
     return raw === '1' || raw === 'true' || raw === 'yes';
   } catch {
