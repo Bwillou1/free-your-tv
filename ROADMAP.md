@@ -34,6 +34,9 @@ Public development plan for **free-your-tv**. Features are organized by version 
 - **Local Household Profiles:** Zero-account, zero-password local profiles (e.g., Main, Kids, Family) keeping separate favorites on device.
 - **Kids Mode with Local PIN:** Filter catalog rows to `kids`, `family`, `education`, and `documentary` categories behind an optional local PIN.
 - **Additional UI Locales:** Extend the modular `i18n` layer beyond `en`, `fr`, `es`, and `de` (candidates: `it`, `pt`, `nl`, `pl`).
+- **LG webOS Privacy & Telemetry Hardening Guide / Companion:**
+  - Document and assist non-root privacy setups for LG webOS TVs via **Developer Mode** (using `luna-send-pub` commands and *webOS Dev Manager* to disable ACR/Live Plus, ad tracking, voice telemetry, and replace the default home launcher without rebooting).
+  - Recommend network-level DNS filtering (e.g., NextDNS, Pi-hole, or AdGuard Home paired with community LG blocklists) and remote DNS configuration via Luna API (`setipv4`) to block outgoing tracking domains without requiring root access.
 
 ## v2.0 (Planned: Power Features & Multi-Device Sync)
 
