@@ -254,7 +254,7 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
           <div class="settings-credits-layout">
             ${branding.official ? '<div class="settings-repo-qr" data-role="repo-qr" aria-label="GitHub repository QR code"></div>' : ''}
             <div class="settings-credits-copy">
-              <p class="settings-credits-text">${branding.official ? t('settings.licenseText') : 'Unofficial modified build (MIT License).'}</p>
+              <p class="settings-credits-text">${branding.official ? t('settings.licenseText') : 'Unofficial modified build. Original code © 2026 William Guindon (MIT License).'}</p>
               <p class="settings-credits-text">${t('settings.creditsText')}</p>
               <nav class="settings-credits-links" aria-label="Project links">
                 ${
