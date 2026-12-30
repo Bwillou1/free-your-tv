@@ -7,11 +7,10 @@
   "title": "free-your-tv",
   "icon": "icon.png",
   "largeIcon": "largeIcon.png",
-  "bgColor": "#09090b",
-  "iconColor": "#09090b",
-  "disableBackHistoryAPI": true,
-  "transparent": false,
-  "handlesRelaunch": true,
   "resolution": "1920x1080",
-  "requiredACG": []
+  "bgColor": "#09090b",
+  "disableBackHistoryAPI": false,
+  "requiredPermissions": [
+    "network"
+  ]
 }
