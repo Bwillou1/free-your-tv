@@ -71,7 +71,7 @@ function isCredentialOrXtreamUrl(parsed: URL): boolean {
   return false;
 }
 
-function validateCustomStreamUrl(rawUrl: string): string | null {
+export function validateCustomStreamUrl(rawUrl: string): string | null {
   try {
     const parsed = new URL(rawUrl);
     if (parsed.protocol !== 'https:') return 'Only HTTPS stream URLs are allowed.';

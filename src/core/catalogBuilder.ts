@@ -3,6 +3,8 @@ import {
   type LauncherApp,
   type WebTvShortcut
 } from './appProvider';
+import { FORK_SOURCES } from '../config/forkSources';
+import { validateCustomStreamUrl } from './customStreams';
 import { DEMO_CHANNELS, isDemoMode } from './demoMode';
 import { getAllLiveChannels, getCatalogSnapshot, type LiveChannel } from './iptvApi';
 import { getSecurityPolicy, isFeatureEnabled } from './remoteGate';
@@ -99,7 +101,28 @@ export async function buildMegaCatalog(
       .map((id) => ({ id, titleKey: `library.categories.${id}`, items: demoBuckets[id] }))
       .filter((row) => row.items.length > 0);
   }
-  const [snapshot, channels] = await Promise.all([getCatalogSnapshot(), getAllLiveChannels()]);
+  const [snapshot, apiChannels] = await Promise.all([getCatalogSnapshot(), getAllLiveChannels()]);
+  // Merge optional fork-declared sources through the exact same Stream Shield pipeline.
+  const forkChannels: LiveChannel[] = FORK_SOURCES.flatMap((entry, index): LiveChannel[] => {
+    const cleanUrl = entry.url.trim();
+    const cleanName = entry.name.trim();
+    if (!cleanName || validateCustomStreamUrl(cleanUrl) !== null) return [];
+    const categories = entry.categories?.length ? entry.categories : ['general'];
+    return [
+      {
+        id: entry.id?.trim() || `fork-${index + 1}`,
+        name: cleanName,
+        streamUrl: cleanUrl,
+        country: (entry.country || activeRegion).toUpperCase(),
+        languages: entry.languages?.length ? entry.languages : [LOCALE_TO_ISO3[locale] ?? 'eng'],
+        category: categories[0] ?? 'general',
+        categories,
+        quality: null,
+        logo: entry.logo ?? null
+      }
+    ];
+  });
+  const channels = [...forkChannels, ...apiChannels];
   // Touch the category snapshot as part of the shared dynamic catalog load. The
   // fixed row ids remain a stable UI contract when upstream adds categories.
   void snapshot.categories;
