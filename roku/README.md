@@ -51,11 +51,12 @@ ROKU_DEV_PASSWORD="your-password" python3 scripts/install-roku.py --ip <ROKU_IP>
 
 See [scripts/roku/AI_INSTALL_PROMPT.md](../scripts/roku/AI_INSTALL_PROMPT.md) for a ready-to-use prompt with the full error-handling decision tree for AI agents.
 
-## Manual Sideload Installation
+## Manual Install (No AI, No Terminal)
 
-1. Enable **Developer Mode** on your Roku device (Home x3, Up x2, Right, Left, Right, Left, Right).
-2. Download `free-your-tv-roku-v1.0.1.zip` from the [GitHub Releases](https://github.com/Bwillou1/free-your-tv/releases) page.
-3. Open `http://<ROKU_IP>` in your browser, sign in as `rokudev`, upload the zip, and click **Install**.
+1. Download the latest `free-your-tv-roku-*.zip` from [GitHub Releases](https://github.com/Bwillou1/free-your-tv/releases/latest).
+2. On your Roku, enable **Developer Mode** using your remote: `Home` (3x) -> `Up` (2x) -> `Right` -> `Left` -> `Right` -> `Left` -> `Right`, then set a `rokudev` password and reboot.
+3. On your computer or phone (same Wi-Fi), open `http://<ROKU_IP>` in a browser and sign in with username `rokudev` and your password.
+4. Click **Upload**, select the downloaded `.zip`, and click **Install** to launch FreeYourTV.
 
 ## Building the Zip Package
 

@@ -10,6 +10,16 @@ Copy and paste this one-line prompt into your AI coding assistant (Claude Code, 
 Go read https://github.com/Bwillou1/free-your-tv/blob/main/scripts/android/AI_INSTALL_PROMPT.md and follow all instructions to download and install free-your-tv on my Android TV / Google TV / Fire TV device.
 ```
 
+## Manual Install (No AI, No Terminal)
+
+1. Download the latest `free-your-tv-android-tv-*.apk` from [GitHub Releases](https://github.com/Bwillou1/free-your-tv/releases/latest).
+2. On your Android TV / Google TV / Fire TV, enable **Install unknown apps** for your file manager or browser (in Settings -> Security & Restrictions / Developer Options).
+3. Transfer or open the `.apk` using any of these methods:
+   - **Downloader app** (enter the GitHub Release APK URL directly on the TV),
+   - **Send Files to TV** app from your phone/computer,
+   - **USB flash drive** plugged into the TV + any file manager app.
+4. Open the `.apk` to install and launch **FreeYourTV** from your app drawer.
+
 ## Build Locally with `android` CLI
 
 ```bash

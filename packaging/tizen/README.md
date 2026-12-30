@@ -15,6 +15,11 @@ Copy and paste this one-line prompt into your AI coding assistant (Claude Code, 
 Go read https://github.com/Bwillou1/free-your-tv/blob/main/scripts/tizen/AI_INSTALL_PROMPT.md and follow all instructions to diagnose, sign, and install free-your-tv on my Samsung Smart TV (Tizen).
 ```
 
+## Manual Install (No AI, No Terminal)
+
+- **Easiest (zero setup):** Open `https://bwillou1.github.io/free-your-tv/app/` directly in the **Samsung Internet** browser on your TV and bookmark it.
+- **Native `.wgt` via GUI (no terminal):** Samsung requires signing `.wgt` packages with your TV's DUID. Download the latest `.wgt` from [GitHub Releases](https://github.com/Bwillou1/free-your-tv/releases/latest), enable **Developer Mode** on the TV (`Apps` -> `123` -> `12345` -> Host PC IP -> reboot), then use the **Tizen Studio Device Manager & Certificate Manager** GUI to create a Samsung TV certificate and install the `.wgt`.
+
 ## Distribution Note
 
 Like the Roku version, FreeYourTV for Samsung Tizen is distributed as open source via GitHub Releases (`.wgt` unsigned package) rather than the public Samsung Seller Office store. Users can also open the web/PWA version directly in Samsung Internet without installing Tizen Studio.
