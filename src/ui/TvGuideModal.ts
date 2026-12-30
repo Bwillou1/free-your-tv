@@ -183,10 +183,11 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
     stopPreview();
     previewChannelId = channel.id;
     setSafeHtml(preview, `
-      <div class="tvguide-preview-art">
+        <div class="tvguide-preview-art">
         ${channel.logo
           ? `<img class="tvguide-preview-logo" src="${escapeHtml(channel.logo)}" alt="${escapeHtml(channel.name)}" />`
-          : `<span class="tvguide-preview-fallback">${escapeHtml(channel.name)}</span>`}
+          : ''}
+        <span class="tvguide-preview-fallback" ${channel.logo ? 'hidden' : ''}>${escapeHtml(channel.name)}</span>
         <video class="tvguide-preview-video" data-role="guide-video" muted playsinline aria-hidden="true"></video>
       </div>
       <div class="tvguide-preview-info">
@@ -202,6 +203,14 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
       <div class="tvguide-preview-clock">${formatClockTime(Date.now(), locale)}</div>
     `);
 
+    const previewLogo = preview.querySelector<HTMLImageElement>('.tvguide-preview-logo');
+    const previewFallback = preview.querySelector<HTMLElement>('.tvguide-preview-fallback');
+    if (previewLogo) {
+      previewLogo.addEventListener('error', () => {
+        previewLogo.hidden = true;
+        if (previewFallback) previewFallback.hidden = false;
+      });
+    }
     const isTizen = document.documentElement.classList.contains('platform-tizen');
     const videoEl = preview.querySelector<HTMLVideoElement>('[data-role="guide-video"]');
     if (videoEl && !isTizen) {
@@ -280,8 +289,9 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
       `<div class="tvguide-row ${isFocused ? 'is-focused' : ''}" data-row-idx="${idx}">
         <div class="tvguide-channel-cell">
           ${channel.logo
-            ? `<img src="${escapeHtml(channel.logo)}" alt="${escapeHtml(channel.name)}" loading="lazy" />`
-            : `<span>${escapeHtml(channel.name)}</span>`}
+            ? `<img class="tvguide-row-logo" src="${escapeHtml(channel.logo)}" alt="${escapeHtml(channel.name)}" loading="lazy" />`
+            : ''}
+          <span class="tvguide-row-fallback" ${channel.logo ? 'hidden' : ''}>${escapeHtml(channel.name)}</span>
         </div>
         <div class="tvguide-slots-track">
           <div class="tvguide-now-line" data-left="${nowPct.toFixed(2)}" aria-hidden="true"></div>
@@ -290,6 +300,14 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
       </div>`
     );
     const rowEl = wrapper.firstElementChild as HTMLElement;
+    const rowLogo = rowEl.querySelector<HTMLImageElement>('.tvguide-row-logo');
+    const rowFallback = rowEl.querySelector<HTMLElement>('.tvguide-row-fallback');
+    if (rowLogo) {
+      rowLogo.addEventListener('error', () => {
+        rowLogo.hidden = true;
+        if (rowFallback) rowFallback.hidden = false;
+      });
+    }
     applyPositions(rowEl);
     rowEl.querySelectorAll<HTMLButtonElement>('.tvguide-slot').forEach((btn) => {
       btn.addEventListener('mouseenter', () => {
