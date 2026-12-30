@@ -42,7 +42,7 @@ import { openScreensaver, type ScreensaverHandle } from './ui/Screensaver';
 import { focusEpgStrip, renderEpgStrip } from './ui/EpgStrip';
 import { openStreamLockScreen, type StreamLockHandle } from './ui/StreamLockScreen';
 import { openUpdateModal, type UpdateModalHandle } from './ui/UpdateModal';
-import { maybeShowMobileNotice } from './ui/MobileNotice';
+import { renderMobileGuardIfNeeded } from './ui/MobileNotice';
 import { checkForAppUpdate } from './core/updateChecker';
 import { type PlayerController } from './player/hlsPlayer';
 import { getActiveWallpapers } from './config/wallpapers';
@@ -104,11 +104,12 @@ try {
 }
 
 setLocale(preferences.locale);
-maybeShowMobileNotice();
 applyPreferencesToDocument(preferences);
 
 const root = document.getElementById('app');
 if (!root) throw new Error('Missing #app root element');
+
+if (!renderMobileGuardIfNeeded(root)) {
 
 if (
   new URLSearchParams(window.location.search).get('platform') === 'androidtv' ||
@@ -911,7 +912,6 @@ function applyTvSyncState(state: TvSyncState): void {
       smartRegion = null;
     }
     setLocale(preferences.locale);
-maybeShowMobileNotice();
     saveLocale(preferences.locale);
     saveRegion(preferences.region);
     savePreferences(preferences);
@@ -1012,7 +1012,6 @@ async function loadRegionContent(regionCode: string, restoreSavedState = false):
       preferences = mergePreferences(preferences, savedState.settings);
       activeRegion = preferences.region;
       setLocale(preferences.locale);
-maybeShowMobileNotice();
       saveLocale(preferences.locale);
       saveRegion(preferences.region);
       savePreferences(preferences);
@@ -1154,3 +1153,4 @@ window.setTimeout(() => {
 }, 1800);
 // ipwho.is is strictly opt-in: region detection is only triggered when the
 // user explicitly clicks the button in Settings.
+}

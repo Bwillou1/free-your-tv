@@ -295,8 +295,7 @@
   },
   "mobileNotice": {
     "title": "Designed for a TV or larger screen",
-    "body": "On a phone, use the TV Remote to control your TV (via QR pairing), or continue to preview the TV interface here.",
-    "openRemote": "Open TV Remote",
-    "continueTv": "Continue to TV view"
+    "body": "This interface requires a TV, tablet, or desktop screen. On a phone, open the TV Remote (or scan the QR code on your TV) to control playback.",
+    "openRemote": "Open TV Remote"
   }
 }

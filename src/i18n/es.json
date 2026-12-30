@@ -295,8 +295,7 @@
   },
   "mobileNotice": {
     "title": "Diseñado para TV o pantalla grande",
-    "body": "En un teléfono, usa el control remoto para manejar tu TV (mediante código QR), o continúa para ver la interfaz de TV aquí.",
-    "openRemote": "Abrir control remoto",
-    "continueTv": "Continuar a la vista TV"
+    "body": "Esta interfaz requiere una TV, tableta o computadora. En un teléfono, abre el control remoto (o escanea el código QR en tu TV) para controlar la reproducción.",
+    "openRemote": "Abrir control remoto"
   }
 }

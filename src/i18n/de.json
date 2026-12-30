@@ -295,8 +295,7 @@
   },
   "mobileNotice": {
     "title": "Für TV oder größere Bildschirme gemacht",
-    "body": "Öffne auf dem Smartphone die TV-Fernbedienung (per QR-Code), oder fahre fort, um die TV-Oberfläche hier anzusehen.",
-    "openRemote": "TV-Fernbedienung öffnen",
-    "continueTv": "Zur TV-Ansicht"
+    "body": "Diese Oberfläche erfordert einen Fernseher, ein Tablet oder einen Desktop-Bildschirm. Öffne auf dem Smartphone die TV-Fernbedienung (oder scanne den QR-Code auf deinem TV).",
+    "openRemote": "TV-Fernbedienung öffnen"
   }
 }

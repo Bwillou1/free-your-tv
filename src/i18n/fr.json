@@ -295,8 +295,7 @@
   },
   "mobileNotice": {
     "title": "Conçu pour une TV ou un grand écran",
-    "body": "Sur téléphone, ouvrez la télécommande TV pour contrôler votre téléviseur (par code QR), ou continuez pour prévisualiser l'interface TV ici.",
-    "openRemote": "Ouvrir la télécommande",
-    "continueTv": "Continuer en mode TV"
+    "body": "Cette interface nécessite une TV, une tablette ou un ordinateur. Sur téléphone, ouvrez la télécommande TV (ou scannez le code QR sur votre TV) pour contrôler la lecture.",
+    "openRemote": "Ouvrir la télécommande"
   }
 }
