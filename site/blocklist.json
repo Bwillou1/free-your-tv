@@ -2593,5 +2593,4670 @@
     "channel": "Showtime2.us",
     "reason": "pay-tv",
     "ref": "https://www.alliance4creativity.com/"
+  },
+  {
+    "channel": "SkyAtlantic.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyAtlantic.ie",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyAtlantic.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyAtlantic.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyAtlanticMaratone.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinema4K.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaAction.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaAction.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaAnimation.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaBestOf.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaClassics.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaClassics.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaComedy.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaComedy.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaDrama.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaDrama.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaFamily.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaFamily.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaFun.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaGreats.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaHits.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaItalia.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaMania.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaMax.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaPremiere.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaPremieren.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaRomance.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaSciFi.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaSciFiHorror.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaSelect.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaSpecial.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaThriller.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCinemaThriller.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyComedy.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyComedy.ie",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyComedy.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCrime.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCrime.ie",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCrime.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyCrime.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyDocumentaries.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyDocumentaries.ie",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyDocumentaries.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyDocumentaries.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyHistory.ie",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyHistory.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyHistory2.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyKrimi.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyMax.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyNature.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyNature.ie",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyNature.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyNature.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyPremiere1.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyPremiere10.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyPremiere11.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyPremiere12.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyPremiere13.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyPremiere14.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyPremiere15.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyPremiere2.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyPremiere3.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyPremiere4.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyPremiere5.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyPremiere6.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyPremiere7.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyPremiere8.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyPremiere9.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyReplay.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyReplay.ie",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyReplay.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySerienShows.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyShowtime1.fi",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyShowtime1.ro",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyShowtime1.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyShowtime2.fi",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyShowtime2.ro",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyShowtime2.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport.nz",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport1.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport1.nz",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport10.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport11.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport12.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport13.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport14.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport2.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport2.nz",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport24.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport251.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport252.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport253.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport254.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport255.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport256.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport257.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport258.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport259.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport3.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport3.nz",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport4.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport4.nz",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport4K.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport5.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport5.nz",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport6.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport6.nz",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport7.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport7.nz",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport8.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport8.nz",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport9.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySport9.nz",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportAction.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportArena.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportAustria.at",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportAustria1.at",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportAustria2.at",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportAustria3.at",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportAustria4.at",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportAustria5.at",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportAustria6.at",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportAustria7.at",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportAustria8.at",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportBar1.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportBar2.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportBar3.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportBasket.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportBundesliga.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportBundesliga1.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportBundesliga10.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportBundesliga2.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportBundesliga3.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportBundesliga4.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportBundesliga5.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportBundesliga6.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportBundesliga7.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportBundesliga8.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportBundesliga9.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportCalcio.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportF1.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportFootball.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportGolf.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportKompakt1.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportKompakt2.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportKompakt3.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportKompakt4.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportKompakt5.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportLegend.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportMax.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportMix.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportMotoGP.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportPremierLeague.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportPremierLeague.nz",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportSelect.nz",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportTennis.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportUno.it",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySports1.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySports16.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySports21.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySports24.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySports3.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySports34.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySports6.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySports8.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySports9.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportsArena.ie",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportsArena.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportsBoxOffice.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportsCricket.ie",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportsCricket.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportsF1.ie",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportsFootball.ie",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportsGolf.ie",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportsGolf.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportsMainEvent.ie",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportsMix.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportsNFL.ie",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportsNFL.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportsPlus.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportsPremierLeague.ie",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportsPremierLeague.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportsPremierLeagueROI.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportsRacing.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportsTennis.ie",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkySportsTennis.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyWitness.ie",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "SkyWitness.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Sky_Group"
+  },
+  {
+    "channel": "TNTSports.ar",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/TNT_Sports_(United_Kingdom)"
+  },
+  {
+    "channel": "TNTSports.br",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/TNT_Sports_(United_Kingdom)"
+  },
+  {
+    "channel": "TNTSports.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/TNT_Sports_(United_Kingdom)"
+  },
+  {
+    "channel": "TNTSports.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/TNT_Sports_(United_Kingdom)"
+  },
+  {
+    "channel": "TNTSports10.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/TNT_Sports_(United_Kingdom)"
+  },
+  {
+    "channel": "TNTSports2.br",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/TNT_Sports_(United_Kingdom)"
+  },
+  {
+    "channel": "TNTSports2.cl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/TNT_Sports_(United_Kingdom)"
+  },
+  {
+    "channel": "TNTSports3.br",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/TNT_Sports_(United_Kingdom)"
+  },
+  {
+    "channel": "TNTSports3.cl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/TNT_Sports_(United_Kingdom)"
+  },
+  {
+    "channel": "TNTSports4.br",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/TNT_Sports_(United_Kingdom)"
+  },
+  {
+    "channel": "TNTSports5.br",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/TNT_Sports_(United_Kingdom)"
+  },
+  {
+    "channel": "TNTSports5.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/TNT_Sports_(United_Kingdom)"
+  },
+  {
+    "channel": "TNTSports6.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/TNT_Sports_(United_Kingdom)"
+  },
+  {
+    "channel": "TNTSports7.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/TNT_Sports_(United_Kingdom)"
+  },
+  {
+    "channel": "TNTSports8.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/TNT_Sports_(United_Kingdom)"
+  },
+  {
+    "channel": "TNTSports9.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/TNT_Sports_(United_Kingdom)"
+  },
+  {
+    "channel": "TNTSportsBoxOffice.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/TNT_Sports_(United_Kingdom)"
+  },
+  {
+    "channel": "TNTSportsBoxOffice2.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/TNT_Sports_(United_Kingdom)"
+  },
+  {
+    "channel": "TNTSportsMosaic.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/TNT_Sports_(United_Kingdom)"
+  },
+  {
+    "channel": "TNTSportsUltimate.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/TNT_Sports_(United_Kingdom)"
+  },
+  {
+    "channel": "Eurosport.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "Eurosport.in",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "Eurosport.no",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "Eurosport1Polska.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "Eurosport2Polska.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "Eurosport2Xtra.de",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "Eurosport3.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "Eurosport360HD1.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "Eurosport360HD2.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "Eurosport360HD3.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "Eurosport360HD4.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "Eurosport360HD5.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "Eurosport360HD6.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "Eurosport360HD7.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "Eurosport360HD8.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "Eurosport360HD9.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "Eurosport3Polska.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "Eurosport4.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "Eurosport4K.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "Eurosport4Polska.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "Eurosport5.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "Eurosport6.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "Eurosport7.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "Eurosport8.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "Eurosport9.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "EurosportGold.ru",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eurosport"
+  },
+  {
+    "channel": "DAZN1.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/DAZN"
+  },
+  {
+    "channel": "DAZN2.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/DAZN"
+  },
+  {
+    "channel": "DAZN3.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/DAZN"
+  },
+  {
+    "channel": "DAZN4.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/DAZN"
+  },
+  {
+    "channel": "DAZN5.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/DAZN"
+  },
+  {
+    "channel": "DAZN6.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/DAZN"
+  },
+  {
+    "channel": "DAZNF1.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/DAZN"
+  },
+  {
+    "channel": "DAZNLaLiga.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/DAZN"
+  },
+  {
+    "channel": "DAZNLaLiga2.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/DAZN"
+  },
+  {
+    "channel": "DAZNLaLiga3.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/DAZN"
+  },
+  {
+    "channel": "DAZNLaLiga4.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/DAZN"
+  },
+  {
+    "channel": "DAZNLaLiga5.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/DAZN"
+  },
+  {
+    "channel": "DAZNProLeague1.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/DAZN"
+  },
+  {
+    "channel": "DAZNProLeague2.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/DAZN"
+  },
+  {
+    "channel": "DAZNProLeague3.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/DAZN"
+  },
+  {
+    "channel": "DAZNWomensFootball.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/DAZN"
+  },
+  {
+    "channel": "beIN4K.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINBoxOffice1.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINBoxOffice1.tr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINBoxOffice2.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINBoxOffice2.tr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINBoxOffice3.tr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINDrama1.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINGourmet.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINGurme.tr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINHE.tr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINIZ.tr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINMovies1Premiere.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINMovies2Action.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINMovies3Drama.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINMovies4Family.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINMoviesAction.tr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINMoviesAction2.tr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINMoviesFamily.tr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINMoviesPremiere.tr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINMoviesPremiere2.tr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINMoviesStars.tr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINMoviesTurk.tr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSeries1.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSeries2.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSeriesComedy.tr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSeriesDrama.tr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSeriesSciFi.tr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSeriesVice.tr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSports.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSports1Turk.tr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSports2Turk.tr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSports3.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSports3Turk.tr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSports4.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSports4KHDR.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSports4Turk.tr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSports5.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSports5Turk.tr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSports6.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSports7.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSports8.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSports9.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsAFC.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsAFC1.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsAFC2.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsAFC3.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsEnglish1.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsEnglish3.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsFrench1.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsFrench2.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsFrench3.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsHaber.tr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsMax1.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsMax10.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsMax2.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsMax3.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsMax4.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsMax5.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsMax6.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsMax7.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsMax8.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsMax9.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsNBA.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsNews.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsPremium1.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsPremium2.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsPremium3.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsUSA.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsXtra1.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsXtra2.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsXtra3.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsXtra4.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsXtra5.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsXtra6.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsXtra7.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsXtra8.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsXtra9.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "beINSportsenEspanol.qa",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/BeIN_Sports"
+  },
+  {
+    "channel": "CANALPlus360.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlus.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlus1.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlus4KUltraHD.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusAction.et",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusAction.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusAction2.nl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusActionCentre.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusActionMyanmar.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusActionOuest.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusAitio.fi",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusBla.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusBoxOffice.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusCaledonie.nc",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusCaraibes.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusCesko.cz",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusChaTate.mm",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusCinema1.et",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusCinema2.et",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusCinemaCentre.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusCinemaOuest.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusCinemaReunion.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusCinemas.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusClassics.cz",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusComedy.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusCrime.cz",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusDecale.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusDikDik.et",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusDiscover.et",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusDocs.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusDokument.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusDomo.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusDrama.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusDramaCzechia.cz",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusEllesCentre.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusEllesOuest.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusEmotion.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusExtra1.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusExtra1.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusExtra2.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusExtra2.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusExtra3.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusExtra3.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusExtra4.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusExtra5.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusExtra6.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusExtra7.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusFamily.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusFamily.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusFamilyAfrique.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusFamilyCentre.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusFamilyOuest.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusFilm.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusFilm.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusFilm1.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusFilm2.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusFilm3.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusFirst.at",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusFirst.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusFormula1.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusFotboll.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusGebeta.et",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusGita.mm",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusGolf.at",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusGrandEcran.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusGul.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusHaHa.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusHaiti.ht",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusHits.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusHockey.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusJumbo.et",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusKids.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusKuchnia.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusKyiLite.mm",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusLive1.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusLive10.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusLive11.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusLive12.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusLive13.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusLive14.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusLive15.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusLive16.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusLive17.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusLive18.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusLive19.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusLive2.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusLive3.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusLive4.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusLive5.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusLive6.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusLive7.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusLive8.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusLive9.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusMaeMadi.mm",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusMagic.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusMix.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusMotoGP.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusNovela1.et",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusNovela2.et",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusNow.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusPolynesie.pf",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusPopCentre.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusPopOuest.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusPremierLeague.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusPremiereCentre.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusPremiereOuest.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusPremium.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusPuTuTue.mm",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusReunion.re",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSeriale.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSeries.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSeriesReunion.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSport.et",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSport.fi",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSport.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSport.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSport1.cz",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSport1.fi",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSport1.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSport1.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSport2.cz",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSport2.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSport2.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSport2.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSport3.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSport3.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSport3.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSport360.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSport4.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSport4.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSport5.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSport5.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSport6.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSportExtra.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSportReunion.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSportsMyanmar.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusSuSann.mm",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusTop14.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusUrheilu.fi",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusZap.se",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "CanalPlusZatLenn.mm",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Canal%2B"
+  },
+  {
+    "channel": "MovistarEventos.pe",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Movistar_Plus%2B"
+  },
+  {
+    "channel": "MovistarFutbol.es",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Movistar_Plus%2B"
+  },
+  {
+    "channel": "MovistarLaLiga1UHD.es",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Movistar_Plus%2B"
+  },
+  {
+    "channel": "MovistarPlusPlus.es",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Movistar_Plus%2B"
+  },
+  {
+    "channel": "MovistarPlusPlus2.es",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Movistar_Plus%2B"
+  },
+  {
+    "channel": "MovistarTV.cl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Movistar_Plus%2B"
+  },
+  {
+    "channel": "Viaplay1Urheilu.fi",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Viaplay_Group"
+  },
+  {
+    "channel": "Viaplay2Urheilu.fi",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Viaplay_Group"
+  },
+  {
+    "channel": "Viaplay3Urheilu.fi",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Viaplay_Group"
+  },
+  {
+    "channel": "ViaplayTV.fi",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Viaplay_Group"
+  },
+  {
+    "channel": "ViaplayTV.nl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Viaplay_Group"
+  },
+  {
+    "channel": "ViaplayTVPlus.nl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Viaplay_Group"
+  },
+  {
+    "channel": "ViaplayXtra.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Viaplay_Group"
+  },
+  {
+    "channel": "ElevenSports1.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eleven_Sports"
+  },
+  {
+    "channel": "ElevenSports14K.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eleven_Sports"
+  },
+  {
+    "channel": "ElevenSports2.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eleven_Sports"
+  },
+  {
+    "channel": "ElevenSports3.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eleven_Sports"
+  },
+  {
+    "channel": "ElevenSports4.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eleven_Sports"
+  },
+  {
+    "channel": "ElevenSportsUSA.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Eleven_Sports"
+  },
+  {
+    "channel": "ZiggoSport.nl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Ziggo_Sport"
+  },
+  {
+    "channel": "ZiggoSport2.nl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Ziggo_Sport"
+  },
+  {
+    "channel": "ZiggoSport3.nl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Ziggo_Sport"
+  },
+  {
+    "channel": "ZiggoSport4.nl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Ziggo_Sport"
+  },
+  {
+    "channel": "ZiggoSport5.nl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Ziggo_Sport"
+  },
+  {
+    "channel": "ZiggoSport6.nl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Ziggo_Sport"
+  },
+  {
+    "channel": "ZiggoSportExtra.nl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Ziggo_Sport"
+  },
+  {
+    "channel": "SuperSport1.al",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSport2.al",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSport3.al",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSport4.al",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSport5.al",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSport6.al",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSport7.al",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportAction.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportBlitz.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportCSN.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportCricket.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportESPN.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportESPN2.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportFootball.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportFootballPlus.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportGINX.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportGolf.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportGrandstand.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportKosova1.xk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportKosova2.xk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportKosova3.xk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportLaLiga.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportMaximo1.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportMaximo2.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportMaximo360.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportMotorsport.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportOTT1.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportOTT2.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportOTT3.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportOTT4.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportOTT5.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportOTT6.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportOTT7.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportOTT8.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportPSL.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportPlay.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportPremierLeague.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportRugby.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportSchools.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportSelect1.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportSelect2.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportTennis.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportVariety1.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportVariety2.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportVariety3.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "SuperSportVariety4.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/SuperSport_(South_African_TV_channel)"
+  },
+  {
+    "channel": "OptusSport1.au",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Optus_Sport"
+  },
+  {
+    "channel": "OptusSport10.au",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Optus_Sport"
+  },
+  {
+    "channel": "OptusSport11.au",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Optus_Sport"
+  },
+  {
+    "channel": "OptusSport12.au",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Optus_Sport"
+  },
+  {
+    "channel": "OptusSport2.au",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Optus_Sport"
+  },
+  {
+    "channel": "OptusSport3.au",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Optus_Sport"
+  },
+  {
+    "channel": "OptusSport4.au",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Optus_Sport"
+  },
+  {
+    "channel": "OptusSport5.au",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Optus_Sport"
+  },
+  {
+    "channel": "OptusSport6.au",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Optus_Sport"
+  },
+  {
+    "channel": "OptusSport7.au",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Optus_Sport"
+  },
+  {
+    "channel": "OptusSport8.au",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Optus_Sport"
+  },
+  {
+    "channel": "OptusSport9.au",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Optus_Sport"
+  },
+  {
+    "channel": "ESPN.au",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPN.in",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPN.nl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPN2.au",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPN2.nl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPN2Africa.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPN2Caribbean.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPN3.nl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPN4.nl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPN7LatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPN8TheOcho.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPNAfrica.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPNBasesLoaded.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPNBuzzerBeater.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPNCaribbean.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPNClassic.ca",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPNClassic.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPNClassicEurope.uk",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPNCollegeExtra1.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPNCollegeExtra2.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPNCollegeExtra3.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPNCollegeExtra4.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPNCollegeExtra5.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPNCollegeExtra6.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPNCollegeExtra7.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPNCollegeExtra8.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPNExtra.br",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPNExtraLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPNGoalLine.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPNPremium.cl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPNUHD.nl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "ESPNews.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/ESPN"
+  },
+  {
+    "channel": "FoxSports.br",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Fox_Sports_(international)"
+  },
+  {
+    "channel": "FoxSports.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Fox_Sports_(international)"
+  },
+  {
+    "channel": "FoxSports1.cl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Fox_Sports_(international)"
+  },
+  {
+    "channel": "FoxSports2.ar",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Fox_Sports_(international)"
+  },
+  {
+    "channel": "FoxSports2.br",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Fox_Sports_(international)"
+  },
+  {
+    "channel": "FoxSports2.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Fox_Sports_(international)"
+  },
+  {
+    "channel": "FoxSports2LatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Fox_Sports_(international)"
+  },
+  {
+    "channel": "FoxSports3.ar",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Fox_Sports_(international)"
+  },
+  {
+    "channel": "FoxSports3.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Fox_Sports_(international)"
+  },
+  {
+    "channel": "FoxSports3LatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Fox_Sports_(international)"
+  },
+  {
+    "channel": "FoxSports503.au",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Fox_Sports_(international)"
+  },
+  {
+    "channel": "FoxSports505.au",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Fox_Sports_(international)"
+  },
+  {
+    "channel": "FoxSports506.au",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Fox_Sports_(international)"
+  },
+  {
+    "channel": "FoxSportsLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Fox_Sports_(international)"
+  },
+  {
+    "channel": "FoxSportsMorePlus.au",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Fox_Sports_(international)"
+  },
+  {
+    "channel": "FoxSportsNews.au",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Fox_Sports_(international)"
+  },
+  {
+    "channel": "FoxSportsPremium.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Fox_Sports_(international)"
+  },
+  {
+    "channel": "FoxSportsRacing.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Fox_Sports_(international)"
+  },
+  {
+    "channel": "StarSports.cn",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Star_Sports_(Indian_TV_network)"
+  },
+  {
+    "channel": "StarSports1.in",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Star_Sports_(Indian_TV_network)"
+  },
+  {
+    "channel": "StarSports1Bangla.in",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Star_Sports_(Indian_TV_network)"
+  },
+  {
+    "channel": "StarSports1Hindi.in",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Star_Sports_(Indian_TV_network)"
+  },
+  {
+    "channel": "StarSports1Kannada.in",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Star_Sports_(Indian_TV_network)"
+  },
+  {
+    "channel": "StarSports1Marathi.in",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Star_Sports_(Indian_TV_network)"
+  },
+  {
+    "channel": "StarSports1Tamil.in",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Star_Sports_(Indian_TV_network)"
+  },
+  {
+    "channel": "StarSports1Telugu.in",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Star_Sports_(Indian_TV_network)"
+  },
+  {
+    "channel": "StarSports2.in",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Star_Sports_(Indian_TV_network)"
+  },
+  {
+    "channel": "StarSports2Hindi.in",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Star_Sports_(Indian_TV_network)"
+  },
+  {
+    "channel": "StarSports2Kannada.in",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Star_Sports_(Indian_TV_network)"
+  },
+  {
+    "channel": "StarSports2Tamil.in",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Star_Sports_(Indian_TV_network)"
+  },
+  {
+    "channel": "StarSports2Telugu.in",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Star_Sports_(Indian_TV_network)"
+  },
+  {
+    "channel": "StarSports3.in",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Star_Sports_(Indian_TV_network)"
+  },
+  {
+    "channel": "StarSportsSelect1.in",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Star_Sports_(Indian_TV_network)"
+  },
+  {
+    "channel": "StarSportsSelect2.in",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Star_Sports_(Indian_TV_network)"
+  },
+  {
+    "channel": "PremierSports1.ie",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Premier_Sports"
+  },
+  {
+    "channel": "PremierSports1.mn",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Premier_Sports"
+  },
+  {
+    "channel": "PremierSports1Asia.ie",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Premier_Sports"
+  },
+  {
+    "channel": "PremierSports2.ie",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Premier_Sports"
+  },
+  {
+    "channel": "PremierSports2.mn",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Premier_Sports"
+  },
+  {
+    "channel": "PremierSports2Asia.ie",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Premier_Sports"
+  },
+  {
+    "channel": "PremierSports3.mn",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Premier_Sports"
+  },
+  {
+    "channel": "PremierSports3Asia.ie",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Premier_Sports"
+  },
+  {
+    "channel": "PremierSports4.mn",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Premier_Sports"
+  },
+  {
+    "channel": "PremierSports5.mn",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Premier_Sports"
+  },
+  {
+    "channel": "CineMax.ci",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "Cinemax.br",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "Cinemax2CentralEurope.hu",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "CinemaxAction.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "CinemaxCentralEurope.hu",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "CinemaxLatino.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBO.br",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBO.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBO.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBO1.ca",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBO2.br",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBO2.ca",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBO2.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBOComedy.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBODefined.in",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBODrama.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBOFamily.br",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBOFamily.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBOFamilyAsia.sg",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBOHawaii.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBOHits.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBOHitsAsia.sg",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBOLatino.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBOMovies.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBOMundi.br",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBOMundiCaribbean.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBOPlus.br",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBOPop.br",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBOSignature.br",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBOSignature.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBOSignatureAsia.sg",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBOXtreme.br",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "HBOZone.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/HBO"
+  },
+  {
+    "channel": "ShowtimeExtreme.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Showtime_(TV_network)"
+  },
+  {
+    "channel": "ShowtimeNext.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Showtime_(TV_network)"
+  },
+  {
+    "channel": "ShowtimeSelects.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Showtime_(TV_network)"
+  },
+  {
+    "channel": "ShowtimeShowcase.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Showtime_(TV_network)"
+  },
+  {
+    "channel": "ShowtimeWomen.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Showtime_(TV_network)"
+  },
+  {
+    "channel": "ShowtimeattheApollo.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Showtime_(TV_network)"
+  },
+  {
+    "channel": "Starz1.ca",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Starz"
+  },
+  {
+    "channel": "Starz2.ca",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Starz"
+  },
+  {
+    "channel": "StarzCinema.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Starz"
+  },
+  {
+    "channel": "StarzEdge.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Starz"
+  },
+  {
+    "channel": "StarzEncore.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Starz"
+  },
+  {
+    "channel": "StarzEncoreAction.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Starz"
+  },
+  {
+    "channel": "StarzEncoreBlack.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Starz"
+  },
+  {
+    "channel": "StarzEncoreClassic.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Starz"
+  },
+  {
+    "channel": "StarzEncoreFamily.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Starz"
+  },
+  {
+    "channel": "StarzEncoreSuspense.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Starz"
+  },
+  {
+    "channel": "StarzEncoreWesterns.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Starz"
+  },
+  {
+    "channel": "StarzInBlack.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Starz"
+  },
+  {
+    "channel": "MGMHD.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/MGM%2B"
+  },
+  {
+    "channel": "MGMPlus.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/MGM%2B"
+  },
+  {
+    "channel": "MGMPlusDriveIn.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/MGM%2B"
+  },
+  {
+    "channel": "MGMPlusHits.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/MGM%2B"
+  },
+  {
+    "channel": "MGMPlusMarquee.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/MGM%2B"
+  },
+  {
+    "channel": "SundanceTV.es",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/AMC_Networks"
+  },
+  {
+    "channel": "SundanceTV.fr",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/AMC_Networks"
+  },
+  {
+    "channel": "SundanceTV.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/AMC_Networks"
+  },
+  {
+    "channel": "SundanceTV.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/AMC_Networks"
+  },
+  {
+    "channel": "Altitude2.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "AltitudeSports.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "BallySportsArizona.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "BallySportsArizonaExtra.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "BallySportsArizonaPlus.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "BallySportsNewOrleans.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "BallySportsNewOrleansPlus.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "BallySportsSanDiego.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "BallySportsSanDiegoPlus.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelRacing.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetwork.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkDetroit.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkDetroitExtra.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkFlorida.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkFloridaPlus.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkGreatLakes.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkIndiana.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkIndianaPlus.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkKansasCity.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkKansasCityPlus.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkMidwest.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkMidwestCentralDownstateIllinois.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkMidwestIowa.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkMidwestNebraska.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkMidwestPlus.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkMidwestSoutheastMissouri.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkMidwestSouthwestMidMissouri.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkMidwestStLouis.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkNorth.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkNorthExtra.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkNorthPlus.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkOhio.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkOhioCincinnati.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkOhioCleveland.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkOhioPlus.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkOklahoma.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkOklahomaPlus.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSoCal.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSoCalPlus.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSouth.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSouthAlabama.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSouthGeorgia.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSouthKentucky.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSouthMississippi.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSouthNorthCarolina.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSouthPlus.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSouthSouthCarolina.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSouthTennessee.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSoutheast.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSoutheastAlabama.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSoutheastGeorgia.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSoutheastKentucky.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSoutheastMississippi.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSoutheastNorthCarolina.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSoutheastPlus.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSoutheastSouthCarolina.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSoutheastTennessee.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSouthwest.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSouthwestArkansas.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSouthwestDallasFortWorth.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSouthwestHouston.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSouthwestPlus.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSouthwestSanAntonio.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSun.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkSunPlus.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkWest.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkWestPlus.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkWisconsin.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelSportsNetworkWisconsinPlus.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "FanDuelTV.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "MASN.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "MASN2.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "MSG.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "MSG2.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "MSGPlus.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "MSGPlus2.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "MSGWesternNewYork.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "NBCSportsBayArea.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "NBCSportsBayAreaPlus.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "NBCSportsBoston.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "NBCSportsCalifornia.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "NBCSportsCaliforniaPlus.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "NBCSportsChicago.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "NBCSportsChicagoPlus.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "NBCSportsChicagoPlus2.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "NBCSportsNorthwest.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "NBCSportsPhiladelphia.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "NBCSportsPhiladelphiaPlus.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "NBCSportsWashington.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "NBCSportsWashingtonPlus.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "RootSportsNorthwest.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "RootSportsNorthwestAlternate.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "RootSportsNorthwestPlus.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "RootSportsNorthwestSeattle.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "SpectrumSportsNet.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "SpectrumSportsNetLA.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Regional_sports_network"
+  },
+  {
+    "channel": "GoldenMultiplex.mx",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Televisa_Networks"
+  },
+  {
+    "channel": "StudioUniversalAfrica.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Televisa_Networks"
+  },
+  {
+    "channel": "TelecineAction.br",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Televisa_Networks"
+  },
+  {
+    "channel": "TelecineCult.br",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Televisa_Networks"
+  },
+  {
+    "channel": "TelecineFun.br",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Televisa_Networks"
+  },
+  {
+    "channel": "TelecinePipoca.br",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Televisa_Networks"
+  },
+  {
+    "channel": "TelecinePremium.br",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Televisa_Networks"
+  },
+  {
+    "channel": "TelecineTouch.br",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Televisa_Networks"
+  },
+  {
+    "channel": "UniversalPremiere.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Televisa_Networks"
+  },
+  {
+    "channel": "MLBNetwork.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Pay-per-view"
+  },
+  {
+    "channel": "MLBNetworkAlternate.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Pay-per-view"
+  },
+  {
+    "channel": "NBATVCanada.ca",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Pay-per-view"
+  },
+  {
+    "channel": "NBATVInternational.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Pay-per-view"
+  },
+  {
+    "channel": "NBATVLatinAmerica.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Pay-per-view"
+  },
+  {
+    "channel": "NBATVPhilippines.ph",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Pay-per-view"
+  },
+  {
+    "channel": "NFLRedZone.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Pay-per-view"
+  },
+  {
+    "channel": "NHLNetworkAlternate.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Pay-per-view"
+  },
+  {
+    "channel": "WWEChannel.au",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Pay-per-view"
+  },
+  {
+    "channel": "WWEChannelAfrica.za",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Pay-per-view"
+  },
+  {
+    "channel": "WWENetwork.ca",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Pay-per-view"
+  },
+  {
+    "channel": "WWENetwork.us",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Pay-per-view"
+  },
+  {
+    "channel": "FoxCricket.au",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Pay-per-view"
+  },
+  {
+    "channel": "FoxFooty.au",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Pay-per-view"
+  },
+  {
+    "channel": "FoxLeague.au",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Pay-per-view"
+  },
+  {
+    "domain": "magistv.net",
+    "reason": "watch-list",
+    "ref": "https://ustr.gov/sites/default/files/files/Press/Releases/2026/2025%20Notorious%20Markets%20List%20(final).pdf"
+  },
+  {
+    "domain": "themagistv.com",
+    "reason": "watch-list",
+    "ref": "https://ustr.gov/sites/default/files/files/Press/Releases/2026/2025%20Notorious%20Markets%20List%20(final).pdf"
+  },
+  {
+    "domain": "magistvapp.app",
+    "reason": "watch-list",
+    "ref": "https://ustr.gov/sites/default/files/files/Press/Releases/2026/2025%20Notorious%20Markets%20List%20(final).pdf"
+  },
+  {
+    "domain": "magistvplus.com",
+    "reason": "watch-list",
+    "ref": "https://ustr.gov/sites/default/files/files/Press/Releases/2026/2025%20Notorious%20Markets%20List%20(final).pdf"
+  },
+  {
+    "domain": "magis-tv.app",
+    "reason": "watch-list",
+    "ref": "https://ustr.gov/sites/default/files/files/Press/Releases/2026/2025%20Notorious%20Markets%20List%20(final).pdf"
+  },
+  {
+    "domain": "magisapk.com",
+    "reason": "watch-list",
+    "ref": "https://ustr.gov/sites/default/files/files/Press/Releases/2026/2025%20Notorious%20Markets%20List%20(final).pdf"
+  },
+  {
+    "domain": "magistv.video",
+    "reason": "watch-list",
+    "ref": "https://ustr.gov/sites/default/files/files/Press/Releases/2026/2025%20Notorious%20Markets%20List%20(final).pdf"
+  },
+  {
+    "domain": "oficialmagistv.com",
+    "reason": "watch-list",
+    "ref": "https://ustr.gov/sites/default/files/files/Press/Releases/2026/2025%20Notorious%20Markets%20List%20(final).pdf"
+  },
+  {
+    "domain": "magistv.digital",
+    "reason": "watch-list",
+    "ref": "https://ustr.gov/sites/default/files/files/Press/Releases/2026/2025%20Notorious%20Markets%20List%20(final).pdf"
+  },
+  {
+    "domain": "magistv.la",
+    "reason": "watch-list",
+    "ref": "https://ustr.gov/sites/default/files/files/Press/Releases/2026/2025%20Notorious%20Markets%20List%20(final).pdf"
+  },
+  {
+    "domain": "magisla.com",
+    "reason": "watch-list",
+    "ref": "https://ustr.gov/sites/default/files/files/Press/Releases/2026/2025%20Notorious%20Markets%20List%20(final).pdf"
+  },
+  {
+    "domain": "magistvoficial.com",
+    "reason": "watch-list",
+    "ref": "https://ustr.gov/sites/default/files/files/Press/Releases/2026/2025%20Notorious%20Markets%20List%20(final).pdf"
+  },
+  {
+    "domain": "magistv-venezuela.com",
+    "reason": "watch-list",
+    "ref": "https://ustr.gov/sites/default/files/files/Press/Releases/2026/2025%20Notorious%20Markets%20List%20(final).pdf"
+  },
+  {
+    "domain": "apkflujotv.com",
+    "reason": "watch-list",
+    "ref": "https://ustr.gov/sites/default/files/files/Press/Releases/2026/2025%20Notorious%20Markets%20List%20(final).pdf"
+  },
+  {
+    "domain": "biptv.best",
+    "reason": "watch-list",
+    "ref": "https://ec.europa.eu/transparency/documents-register/detail?ref=SWD(2025)132&lang=en"
+  },
+  {
+    "domain": "bestbuyiptv.store",
+    "reason": "watch-list",
+    "ref": "https://ec.europa.eu/transparency/documents-register/detail?ref=SWD(2025)132&lang=en"
+  },
+  {
+    "domain": "king365tv.com",
+    "reason": "watch-list",
+    "ref": "https://ec.europa.eu/transparency/documents-register/detail?ref=SWD(2025)132&lang=en"
+  },
+  {
+    "domain": "theking365tv.site",
+    "reason": "watch-list",
+    "ref": "https://ec.europa.eu/transparency/documents-register/detail?ref=SWD(2025)132&lang=en"
+  },
+  {
+    "domain": "volkaiptv.com",
+    "reason": "watch-list",
+    "ref": "https://ec.europa.eu/transparency/documents-register/detail?ref=SWD(2025)132&lang=en"
+  },
+  {
+    "domain": "volkalive.ru",
+    "reason": "watch-list",
+    "ref": "https://ec.europa.eu/transparency/documents-register/detail?ref=SWD(2025)132&lang=en"
+  },
+  {
+    "domain": "ievpad.com",
+    "reason": "watch-list",
+    "ref": "https://ec.europa.eu/transparency/documents-register/detail?ref=SWD(2025)132&lang=en"
+  },
+  {
+    "domain": "2embed.ru",
+    "reason": "watch-list",
+    "ref": "https://ec.europa.eu/transparency/documents-register/detail?ref=SWD(2025)132&lang=en"
+  },
+  {
+    "domain": "2embed.cc",
+    "reason": "watch-list",
+    "ref": "https://ec.europa.eu/transparency/documents-register/detail?ref=SWD(2025)132&lang=en"
+  },
+  {
+    "domain": "2embed.skin",
+    "reason": "watch-list",
+    "ref": "https://ec.europa.eu/transparency/documents-register/detail?ref=SWD(2025)132&lang=en"
+  },
+  {
+    "domain": "fembed.com",
+    "reason": "watch-list",
+    "ref": "https://ec.europa.eu/transparency/documents-register/detail?ref=SWD(2025)132&lang=en"
+  },
+  {
+    "domain": "vidsrc.to",
+    "reason": "watch-list",
+    "ref": "https://ec.europa.eu/transparency/documents-register/detail?ref=SWD(2025)132&lang=en"
+  },
+  {
+    "domain": "streamtape.com",
+    "reason": "watch-list",
+    "ref": "https://ustr.gov/sites/default/files/files/Press/Releases/2026/2025%20Notorious%20Markets%20List%20(final).pdf"
+  },
+  {
+    "domain": "hianime.to",
+    "reason": "watch-list",
+    "ref": "https://ustr.gov/sites/default/files/files/Press/Releases/2026/2025%20Notorious%20Markets%20List%20(final).pdf"
+  },
+  {
+    "domain": "cuevana.biz",
+    "reason": "watch-list",
+    "ref": "https://ec.europa.eu/transparency/documents-register/detail?ref=SWD(2025)132&lang=en"
+  },
+  {
+    "domain": "cuevana3.eu",
+    "reason": "watch-list",
+    "ref": "https://ec.europa.eu/transparency/documents-register/detail?ref=SWD(2025)132&lang=en"
+  },
+  {
+    "domain": "cuevana3.ch",
+    "reason": "watch-list",
+    "ref": "https://ec.europa.eu/transparency/documents-register/detail?ref=SWD(2025)132&lang=en"
+  },
+  {
+    "domain": "cuevana.is",
+    "reason": "watch-list",
+    "ref": "https://ec.europa.eu/transparency/documents-register/detail?ref=SWD(2025)132&lang=en"
+  },
+  {
+    "channel": "PolsatSportPremium3PPV.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Pay-per-view"
+  },
+  {
+    "channel": "PolsatSportPremium4PPV.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Pay-per-view"
+  },
+  {
+    "channel": "PolsatSportPremium5PPV.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Pay-per-view"
+  },
+  {
+    "channel": "PolsatSportPremium6PPV.pl",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Pay-per-view"
+  },
+  {
+    "channel": "PPVChoice940.jp",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Pay-per-view"
+  },
+  {
+    "channel": "PPVChoice941.jp",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Pay-per-view"
+  },
+  {
+    "channel": "PrimaPPV3.ro",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Pay-per-view"
+  },
+  {
+    "channel": "PrimaSportPPV1.ro",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Pay-per-view"
+  },
+  {
+    "channel": "PrimaSportPPV2.ro",
+    "reason": "pay-tv",
+    "ref": "https://en.wikipedia.org/wiki/Pay-per-view"
+  },
+  {
+    "channel": "ShawPayPerView1.ca",
+    "reason": "pay-tv",
+    "ref": "https://www.shaw.ca/television/channels/"
+  },
+  {
+    "channel": "ShawPayPerView2.ca",
+    "reason": "pay-tv",
+    "ref": "https://www.shaw.ca/television/channels/"
+  },
+  {
+    "channel": "ShawPayPerView3.ca",
+    "reason": "pay-tv",
+    "ref": "https://www.shaw.ca/television/channels/"
+  },
+  {
+    "channel": "ShawPayPerView4.ca",
+    "reason": "pay-tv",
+    "ref": "https://www.shaw.ca/television/channels/"
+  },
+  {
+    "channel": "ShawPayPerView5.ca",
+    "reason": "pay-tv",
+    "ref": "https://www.shaw.ca/television/channels/"
+  },
+  {
+    "channel": "ShawPayPerView6.ca",
+    "reason": "pay-tv",
+    "ref": "https://www.shaw.ca/television/channels/"
+  },
+  {
+    "channel": "ShawPayPerView7.ca",
+    "reason": "pay-tv",
+    "ref": "https://www.shaw.ca/television/channels/"
+  },
+  {
+    "channel": "ShawPayPerView8.ca",
+    "reason": "pay-tv",
+    "ref": "https://www.shaw.ca/television/channels/"
+  },
+  {
+    "channel": "ShawPayPerView11.ca",
+    "reason": "pay-tv",
+    "ref": "https://www.shaw.ca/television/channels/"
+  },
+  {
+    "channel": "ShawPayPerView13.ca",
+    "reason": "pay-tv",
+    "ref": "https://www.shaw.ca/television/channels/"
+  },
+  {
+    "channel": "ShawPayPerView14.ca",
+    "reason": "pay-tv",
+    "ref": "https://www.shaw.ca/television/channels/"
+  },
+  {
+    "channel": "ShawPayPerView15.ca",
+    "reason": "pay-tv",
+    "ref": "https://www.shaw.ca/television/channels/"
+  },
+  {
+    "channel": "ShawPayPerView16.ca",
+    "reason": "pay-tv",
+    "ref": "https://www.shaw.ca/television/channels/"
+  },
+  {
+    "channel": "ShawPayPerView17.ca",
+    "reason": "pay-tv",
+    "ref": "https://www.shaw.ca/television/channels/"
+  },
+  {
+    "channel": "ShawPayPerView18.ca",
+    "reason": "pay-tv",
+    "ref": "https://www.shaw.ca/television/channels/"
+  },
+  {
+    "channel": "ShawPayPerView19.ca",
+    "reason": "pay-tv",
+    "ref": "https://www.shaw.ca/television/channels/"
+  },
+  {
+    "channel": "ShawPayPerView20.ca",
+    "reason": "pay-tv",
+    "ref": "https://www.shaw.ca/television/channels/"
+  },
+  {
+    "channel": "ShawPayPerView22.ca",
+    "reason": "pay-tv",
+    "ref": "https://www.shaw.ca/television/channels/"
+  },
+  {
+    "channel": "ShawPayPerView23.ca",
+    "reason": "pay-tv",
+    "ref": "https://www.shaw.ca/television/channels/"
+  },
+  {
+    "domain": "anime-sama.fr",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "bs.to",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "s.to",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "buffstream.io",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "cineby.app",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "dytt8899.com",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "dytt8.net",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "dytt89.com",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "dytt8.com",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "dygod.net",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "dy2018.net",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "dy2018.com",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "dydytt.net",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "ygdy8.com",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "btwuji.com",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "gimy.ai",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "gimy.video",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "gimy.is",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "gimy.im",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "gimy.cc",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "gimy.tube",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "hydrahd.sh",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "hydrahd.io",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "kisskh.co",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "kisskh.ovh",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "librefutboltv.su",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "livetv.sx",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "netmirror.app",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "net2025.cc",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "nunflix.org",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "redecanais.gd",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "redecanais.ps",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "redecanais.ee",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "redecanaistv.gs",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "redecanaistv.ee",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "futemax.mn",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "rezka.ag",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "hdrezka.me",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "soap2day.day",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "streamingunity.co",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "streamingcommunityz.online",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "animeunity.co",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "streamingcommunity.computer",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "vegamovies.gmbh",
+    "reason": "watch-list",
+    "ref": "https://ustr.gov/sites/default/files/files/Press/Releases/2026/2025%20Notorious%20Markets%20List%20(final).pdf"
+  },
+  {
+    "domain": "vegamovies.hot",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "vglist.nl",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "veronline.cc",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "veronline.sh",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "veronline.tax",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "veronline.blog",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "veronline.love",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "goojara.to",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "goojara.ch",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "levidia.ch",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "supernova.to",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "wootly.ch",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "nebula.to",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "xalaflix.gg",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "xalaflix.art",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "streamed.su",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "videasy.net",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "2embed.to",
+    "reason": "watch-list",
+    "ref": "https://www.motionpictures.org/wp-content/uploads/2025/10/MPA-Notorious-Markets-2025-Submission-.pdf"
+  },
+  {
+    "domain": "myflixerz.to",
+    "reason": "watch-list",
+    "ref": "https://ustr.gov/sites/default/files/files/Press/Releases/2026/2025%20Notorious%20Markets%20List%20(final).pdf"
   }
 ]
