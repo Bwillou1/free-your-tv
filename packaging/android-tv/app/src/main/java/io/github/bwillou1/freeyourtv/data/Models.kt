@@ -8,7 +8,15 @@ data class ChannelItem(
     val streamUrl: String,
     val country: String,
     val category: String,
-    val logoUrl: String?
+    val logoUrl: String?,
+    val languages: List<String> = emptyList()
+) : Serializable
+
+data class ProgrammeItem(
+    val channelId: String,
+    val title: String,
+    val startMs: Long,
+    val stopMs: Long
 ) : Serializable
 
 data class WallpaperItem(

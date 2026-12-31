@@ -22,6 +22,9 @@ import android.widget.TextView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import io.github.bwillou1.freeyourtv.data.AppPrefs
+import io.github.bwillou1.freeyourtv.data.ChannelCache
+import io.github.bwillou1.freeyourtv.data.ChannelItem
+import io.github.bwillou1.freeyourtv.data.EpgRepository
 import io.github.bwillou1.freeyourtv.data.ImageLoader
 import io.github.bwillou1.freeyourtv.data.IptvRepository
 import io.github.bwillou1.freeyourtv.data.PrefsStore
@@ -37,7 +40,7 @@ import java.util.concurrent.Executors
 
 /**
  * 100% Native Kotlin OLED TV Launcher for Android TV, Google TV, and Fire TV.
- * Zero WebView, zero Chromium overhead, native D-Pad focus, hardware Media3 ExoPlayer.
+ * Instant disk cache, parallel catalog fetch, regional language ranking, and bounded Now/Next EPG.
  */
 class MainActivity : Activity() {
 
@@ -52,14 +55,22 @@ class MainActivity : Activity() {
     private lateinit var wpCaption: TextView
     private lateinit var activeTitle: TextView
     private lateinit var statusText: TextView
+    private lateinit var epgCard: LinearLayout
+    private lateinit var epgNowLabel: TextView
+    private lateinit var epgNowTitle: TextView
+    private lateinit var epgNextLine: TextView
+    private lateinit var epgProgressFill: View
     private lateinit var dock: RecyclerView
+    private lateinit var guideBtn: TextView
     private lateinit var settingsBtn: TextView
     private lateinit var adapter: ChannelAdapter
 
     private val worker = Executors.newSingleThreadExecutor()
+    private val epgWorker = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
     @Volatile
     private var loadGeneration = 0
+    private var currentFocusedChannel: ChannelItem? = null
     private var updatePromptShown = false
     private var updateDialog: AlertDialog? = null
     private var userInteracted = false
@@ -67,6 +78,7 @@ class MainActivity : Activity() {
     private val clockRunnable = object : Runnable {
         override fun run() {
             updateClock()
+            currentFocusedChannel?.let { updateEpgPanel(it) }
             mainHandler.postDelayed(this, 30_000L)
         }
     }
@@ -114,6 +126,7 @@ class MainActivity : Activity() {
         updateDialog?.dismiss()
         updateDialog = null
         worker.shutdownNow()
+        epgWorker.shutdownNow()
         Updater.unregister(this)
         super.onDestroy()
     }
@@ -126,8 +139,9 @@ class MainActivity : Activity() {
             prefs = prefsStore.load()
             updateClock()
             applyWallpaper()
+            guideBtn.text = Strings.t(prefs.locale, "guide")
             settingsBtn.text = Strings.t(prefs.locale, "settings")
-            if (prev.region != prefs.region) {
+            if (prev.region != prefs.region || prev.locale != prefs.locale) {
                 loadEverything()
             }
         }
@@ -155,7 +169,7 @@ class MainActivity : Activity() {
                 intArrayOf(
                     Color.parseColor("#99090B0F"),
                     Color.parseColor("#33090B0F"),
-                    Color.parseColor("#CC090B0F")
+                    Color.parseColor("#D8090B0F")
                 )
             )
             layoutParams = FrameLayout.LayoutParams(
@@ -169,7 +183,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             clipChildren = false
             clipToPadding = false
-            setPadding((52 * d).toInt(), (36 * d).toInt(), (52 * d).toInt(), (36 * d).toInt())
+            setPadding((50 * d).toInt(), (32 * d).toInt(), (50 * d).toInt(), (30 * d).toInt())
             layoutParams = FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -199,15 +213,15 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         clockText = TextView(this).apply {
-            textSize = 44f
+            textSize = 42f
             setTextColor(Color.WHITE)
             typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
         }
         dateText = TextView(this).apply {
-            textSize = 16f
+            textSize = 15f
             letterSpacing = 0.08f
             setTextColor(Color.parseColor("#D4D4D8"))
-            setPadding((18 * d).toInt(), (6 * d).toInt(), 0, 0)
+            setPadding((16 * d).toInt(), (6 * d).toInt(), 0, 0)
         }
         clockRow.addView(clockText)
         clockRow.addView(dateText)
@@ -219,40 +233,48 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         wpCaption = TextView(this).apply {
-            textSize = 14f
+            textSize = 13f
             setTextColor(Color.parseColor("#CCFFFFFF"))
-            setPadding(0, 0, (18 * d).toInt(), 0)
+            setPadding(0, 0, (14 * d).toInt(), 0)
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
-            maxWidth = (280 * d).toInt()
+            maxWidth = (220 * d).toInt()
         }
-        settingsBtn = TextView(this).apply {
-            text = Strings.t(prefs.locale, "settings")
-            textSize = 15f
-            setTextColor(Color.WHITE)
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            setPadding((20 * d).toInt(), (10 * d).toInt(), (20 * d).toInt(), (10 * d).toInt())
-            isFocusable = true
-            isFocusableInTouchMode = true
-            background = pillBg(false, d)
-            setOnFocusChangeListener { v, hasFocus ->
-                v.background = pillBg(hasFocus, d)
-                setTextColor(if (hasFocus) Color.parseColor("#09090B") else Color.WHITE)
-            }
-            setOnClickListener { openSettings() }
-        }
+        guideBtn = makePillButton(d, Strings.t(prefs.locale, "guide")) { openGuide() }
+        (guideBtn.layoutParams as LinearLayout.LayoutParams).rightMargin = (10 * d).toInt()
+        settingsBtn = makePillButton(d, Strings.t(prefs.locale, "settings")) { openSettings() }
+
         rightHeader.addView(wpCaption)
+        rightHeader.addView(guideBtn)
         rightHeader.addView(settingsBtn)
 
         header.addView(leftHeader)
         header.addView(rightHeader)
         content.addView(header)
 
-        // Flexible spacer pushes active channel + dock cleanly to the bottom third
+        // Spacer
         content.addView(View(this).apply {
             layoutParams = LinearLayout.LayoutParams(1, 0, 1f)
         })
 
+        // Middle info row: left = channel title, right = bounded Now/Next EPG card
+        val infoRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.BOTTOM
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                bottomMargin = (14 * d).toInt()
+            }
+        }
+
+        val leftInfo = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.56f).apply {
+                rightMargin = (20 * d).toInt()
+            }
+        }
         activeTitle = TextView(this).apply {
             textSize = 32f
             setTextColor(Color.WHITE)
@@ -262,20 +284,79 @@ class MainActivity : Activity() {
             ellipsize = TextUtils.TruncateAt.END
         }
         statusText = TextView(this).apply {
-            textSize = 15f
+            textSize = 14f
             setTextColor(Color.parseColor("#D4D4D8"))
-            setPadding(0, (4 * d).toInt(), 0, (14 * d).toInt())
+            setPadding(0, (4 * d).toInt(), 0, 0)
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
         }
-        content.addView(activeTitle)
-        content.addView(statusText)
+        leftInfo.addView(activeTitle)
+        leftInfo.addView(statusText)
+
+        // Right Now & Next EPG panel (strictly bounded, zero text overflow)
+        epgCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((16 * d).toInt(), (12 * d).toInt(), (16 * d).toInt(), (12 * d).toInt())
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 14 * d
+                setColor(Color.parseColor("#C4121216"))
+                setStroke((1 * d).toInt(), Color.parseColor("#2AFFFFFF"))
+            }
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.44f)
+            visibility = View.INVISIBLE
+        }
+        epgNowLabel = TextView(this).apply {
+            textSize = 11f
+            letterSpacing = 0.08f
+            setTextColor(Color.parseColor("#A1A1AA"))
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+        }
+        epgNowTitle = TextView(this).apply {
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            setPadding(0, (2 * d).toInt(), 0, (6 * d).toInt())
+        }
+        val progressTrack = FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                (3 * d).toInt()
+            ).apply {
+                bottomMargin = (6 * d).toInt()
+            }
+            setBackgroundColor(Color.parseColor("#33FFFFFF"))
+        }
+        epgProgressFill = View(this).apply {
+            layoutParams = FrameLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT)
+            setBackgroundColor(Color.WHITE)
+        }
+        progressTrack.addView(epgProgressFill)
+        epgNextLine = TextView(this).apply {
+            textSize = 12f
+            setTextColor(Color.parseColor("#D4D4D8"))
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+        }
+        epgCard.addView(epgNowLabel)
+        epgCard.addView(epgNowTitle)
+        epgCard.addView(progressTrack)
+        epgCard.addView(epgNextLine)
+
+        infoRow.addView(leftInfo)
+        infoRow.addView(epgCard)
+        content.addView(infoRow)
 
         // Horizontal channel dock
         adapter = ChannelAdapter(
             onFocus = { ch, _ ->
+                currentFocusedChannel = ch
                 activeTitle.text = ch.name
                 statusText.text = "${Strings.t(prefs.locale, "live")}  •  ${ch.country}  •  ${ch.category.replaceFirstChar { it.uppercase() }}"
+                updateEpgPanel(ch)
             },
             onClick = { _, pos ->
                 openPlayer(pos)
@@ -296,12 +377,34 @@ class MainActivity : Activity() {
             }
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                (172 * d).toInt()
+                (170 * d).toInt()
             )
         }
         content.addView(dock)
         root.addView(content)
         return root
+    }
+
+    private fun makePillButton(d: Float, label: String, onClick: () -> Unit): TextView {
+        return TextView(this).apply {
+            text = label
+            textSize = 14f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            setPadding((18 * d).toInt(), (9 * d).toInt(), (18 * d).toInt(), (9 * d).toInt())
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            isFocusable = true
+            isFocusableInTouchMode = true
+            background = pillBg(false, d)
+            setOnFocusChangeListener { v, hasFocus ->
+                v.background = pillBg(hasFocus, d)
+                setTextColor(if (hasFocus) Color.parseColor("#09090B") else Color.WHITE)
+            }
+            setOnClickListener { onClick() }
+        }
     }
 
     private fun pillBg(focused: Boolean, d: Float): GradientDrawable {
@@ -326,6 +429,41 @@ class MainActivity : Activity() {
         dateText.text = SimpleDateFormat("EEE d MMM", loc).format(Date()).uppercase(loc)
     }
 
+    private fun updateEpgPanel(ch: ChannelItem) {
+        val schedule = EpgRepository.getSchedule(prefs.region, ch, limit = 2)
+        if (schedule.isEmpty()) {
+            epgCard.visibility = View.VISIBLE
+            epgNowLabel.text = Strings.t(prefs.locale, "live")
+            epgNowTitle.text = Strings.t(prefs.locale, "noGuide")
+            epgNextLine.text = ""
+            epgProgressFill.layoutParams = epgProgressFill.layoutParams.apply { width = 0 }
+            epgProgressFill.requestLayout()
+            return
+        }
+        val timeFmt = SimpleDateFormat(if (prefs.locale == "en") "h:mm a" else "HH:mm", Locale(prefs.locale))
+        val now = System.currentTimeMillis()
+        val first = schedule[0]
+        val second = schedule.getOrNull(1)
+
+        epgCard.visibility = View.VISIBLE
+        epgNowLabel.text = "${Strings.t(prefs.locale, "nowPlaying")}  •  ${timeFmt.format(Date(first.startMs))} - ${timeFmt.format(Date(first.stopMs))}"
+        epgNowTitle.text = first.title
+        epgNextLine.text = if (second != null) {
+            "${Strings.t(prefs.locale, "upNext")} ${timeFmt.format(Date(second.startMs))}  •  ${second.title}"
+        } else {
+            ""
+        }
+
+        val duration = (first.stopMs - first.startMs).coerceAtLeast(1L)
+        val fraction = ((now - first.startMs).toFloat() / duration.toFloat()).coerceIn(0f, 1f)
+        val trackParent = epgProgressFill.parent as? View
+        trackParent?.post {
+            val w = (trackParent.width * fraction).toInt()
+            epgProgressFill.layoutParams = epgProgressFill.layoutParams.apply { width = w }
+            epgProgressFill.requestLayout()
+        }
+    }
+
     private fun applyWallpaper() {
         val list = remoteConfig.wallpapers
         if (list.isEmpty()) return
@@ -338,12 +476,46 @@ class MainActivity : Activity() {
     private fun loadEverything() {
         val gen = ++loadGeneration
         userInteracted = false
-        adapter.submitList(emptyList())
-        activeTitle.text = "FreeYourTV"
-        statusText.text = Strings.t(prefs.locale, "loading")
+        val regionSnapshot = prefs.region
+        val localeSnapshot = prefs.locale
 
+        // 1. Instant disk cache load (< 0.2s startup)
+        val (cached, isStale) = ChannelCache.load(this, regionSnapshot, localeSnapshot)
+        if (cached.isNotEmpty()) {
+            adapter.submitList(cached)
+            val first = cached[0]
+            currentFocusedChannel = first
+            activeTitle.text = first.name
+            statusText.text = "${Strings.t(localeSnapshot, "live")}  •  ${first.country}  •  ${first.category.replaceFirstChar { it.uppercase() }}"
+            updateEpgPanel(first)
+            dock.post {
+                if (!userInteracted) {
+                    dock.findViewHolderForAdapterPosition(0)?.itemView?.requestFocus()
+                }
+            }
+        } else {
+            adapter.submitList(emptyList())
+            currentFocusedChannel = null
+            epgCard.visibility = View.INVISIBLE
+            activeTitle.text = "FreeYourTV"
+            statusText.text = Strings.t(localeSnapshot, "loading")
+        }
+
+        // 2. Background EPG fetch (does not block channels!)
+        epgWorker.execute {
+            val ok = EpgRepository.loadForRegion(regionSnapshot)
+            if (ok && gen == loadGeneration) {
+                mainHandler.post {
+                    if (!isFinishing && !isDestroyed) {
+                        currentFocusedChannel?.let { updateEpgPanel(it) }
+                    }
+                }
+            }
+        }
+
+        // 3. Background config + blocklist + live channel verification
         worker.execute {
-            val cfg = IptvRepository.loadConfig(prefs.locale)
+            val cfg = IptvRepository.loadConfig(localeSnapshot)
             if (gen != loadGeneration) return@execute
             remoteConfig = cfg
             mainHandler.post {
@@ -352,28 +524,35 @@ class MainActivity : Activity() {
                 maybeShowUpdateDialog(cfg)
             }
             if (!cfg.enabled || !cfg.androidTvEnabled) {
-                mainHandler.post {
-                    statusText.text = Strings.t(prefs.locale, "disabled")
-                }
+                mainHandler.post { statusText.text = Strings.t(localeSnapshot, "disabled") }
                 return@execute
             }
+            if (cached.isNotEmpty() && !isStale) {
+                return@execute
+            }
+
             val guard = IptvRepository.buildGuard(cfg)
-            var firstAdded = false
+            var firstAdded = cached.isNotEmpty()
+            val streamIntoUi = cached.isEmpty()
+
             val verified = IptvRepository.fetchVerifiedChannels(
                 config = cfg,
                 guard = guard,
-                region = prefs.region,
+                region = regionSnapshot,
+                locale = localeSnapshot,
                 maxActive = 36,
                 isCancelled = { gen != loadGeneration || isDestroyed }
             ) { ch ->
-                if (gen != loadGeneration) return@fetchVerifiedChannels
+                if (gen != loadGeneration || !streamIntoUi) return@fetchVerifiedChannels
                 mainHandler.post {
                     if (gen != loadGeneration || isFinishing || isDestroyed) return@post
                     adapter.append(ch)
                     if (!firstAdded) {
                         firstAdded = true
+                        currentFocusedChannel = ch
                         activeTitle.text = ch.name
-                        statusText.text = "${Strings.t(prefs.locale, "live")}  •  ${ch.country}  •  ${ch.category.replaceFirstChar { it.uppercase() }}"
+                        statusText.text = "${Strings.t(localeSnapshot, "live")}  •  ${ch.country}  •  ${ch.category.replaceFirstChar { it.uppercase() }}"
+                        updateEpgPanel(ch)
                         dock.post {
                             if (!userInteracted) {
                                 dock.findViewHolderForAdapterPosition(0)?.itemView?.requestFocus()
@@ -383,10 +562,23 @@ class MainActivity : Activity() {
                 }
             }
             if (gen != loadGeneration) return@execute
-            if (verified.isEmpty()) {
+            if (verified.isNotEmpty()) {
+                ChannelCache.save(this@MainActivity, regionSnapshot, localeSnapshot, verified)
+                mainHandler.post {
+                    if (gen != loadGeneration || isFinishing || isDestroyed) return@post
+                    adapter.submitList(verified)
+                    val first = verified[0]
+                    if (currentFocusedChannel == null || !streamIntoUi) {
+                        currentFocusedChannel = first
+                        activeTitle.text = first.name
+                        statusText.text = "${Strings.t(localeSnapshot, "live")}  •  ${first.country}  •  ${first.category.replaceFirstChar { it.uppercase() }}"
+                        updateEpgPanel(first)
+                    }
+                }
+            } else if (cached.isEmpty()) {
                 mainHandler.post {
                     if (isFinishing || isDestroyed) return@post
-                    statusText.text = Strings.t(prefs.locale, "empty")
+                    statusText.text = Strings.t(localeSnapshot, "empty")
                     settingsBtn.requestFocus()
                 }
             }
@@ -398,7 +590,7 @@ class MainActivity : Activity() {
         val upd = cfg.update ?: return
         val currentVersion = runCatching {
             packageManager.getPackageInfo(packageName, 0).versionName
-        }.getOrNull() ?: "2.0.0"
+        }.getOrNull() ?: "1.0.5"
         val hasNewer = Updater.isNewer(upd.latestVersion, currentVersion)
         val belowMin = Updater.isNewer(upd.minVersion, currentVersion)
         if (!hasNewer && !belowMin) return
@@ -420,6 +612,17 @@ class MainActivity : Activity() {
         }
         updateDialog?.dismiss()
         updateDialog = builder.show()
+    }
+
+    private fun openGuide() {
+        val list = ArrayList(adapter.getItems())
+        if (list.isEmpty()) return
+        val intent = Intent(this, GuideActivity::class.java).apply {
+            putExtra(GuideActivity.EXTRA_CHANNELS, list)
+            putExtra(GuideActivity.EXTRA_LOCALE, prefs.locale)
+            putExtra(GuideActivity.EXTRA_REGION, prefs.region)
+        }
+        startActivity(intent)
     }
 
     private fun openPlayer(startIndex: Int) {

@@ -9,6 +9,7 @@ import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -20,7 +21,26 @@ object IptvRepository {
         "general", "news", "entertainment", "movies", "documentary", "sports", "music", "kids", "culture", "science"
     )
 
-    private fun fetchText(url: String, timeoutMs: Int = 6000, maxBytes: Int = MAX_SMALL_JSON_BYTES): String? {
+    private val REGIONAL_PUBLIC_RE = Regex(
+        "\\b(cbc|radio[- ]?canada|ici\\b|tva|lcn|rdi|noovo|t[eé]l[eé][- ]?qu[eé]bec|savoir|cpac|global|ctv|citynews|chch|tv5|unis|ami[- ]?t[eé]l[eé]|tvo|pbs|bbc|itv|channel\\s*4|france\\s*\\d|arte|tf1|m6|rtve|ard|zdf|dw|orf|srf|rts|rsi)\\b",
+        RegexOption.IGNORE_CASE
+    )
+
+    private val LOCALE_TO_ISO3 = mapOf(
+        "fr" to "fra",
+        "en" to "eng",
+        "es" to "spa",
+        "de" to "deu"
+    )
+
+    private class ChannelMeta(
+        val name: String,
+        val category: String,
+        val logo: String?,
+        val languages: List<String>
+    )
+
+    private fun fetchText(url: String, timeoutMs: Int = 5000, maxBytes: Int = MAX_SMALL_JSON_BYTES): String? {
         var conn: HttpURLConnection? = null
         return try {
             conn = (URL(url).openConnection() as HttpURLConnection).apply {
@@ -28,7 +48,7 @@ object IptvRepository {
                 readTimeout = timeoutMs
                 instanceFollowRedirects = true
                 useCaches = false
-                setRequestProperty("User-Agent", "FreeYourTV/2.0 AndroidTV")
+                setRequestProperty("User-Agent", "FreeYourTV/1.0.5 AndroidTV")
                 setRequestProperty("Accept", "application/json")
             }
             if (conn.responseCode !in 200..299) return null
@@ -52,7 +72,7 @@ object IptvRepository {
         }
     }
 
-    private fun openJsonReader(url: String, timeoutMs: Int = 12000): Pair<HttpURLConnection, JsonReader>? {
+    private fun openJsonReader(url: String, timeoutMs: Int = 9000): Pair<HttpURLConnection, JsonReader>? {
         var conn: HttpURLConnection? = null
         return try {
             conn = (URL(url).openConnection() as HttpURLConnection).apply {
@@ -60,7 +80,7 @@ object IptvRepository {
                 readTimeout = timeoutMs
                 instanceFollowRedirects = true
                 useCaches = false
-                setRequestProperty("User-Agent", "FreeYourTV/2.0 AndroidTV")
+                setRequestProperty("User-Agent", "FreeYourTV/1.0.5 AndroidTV")
                 setRequestProperty("Accept", "application/json")
             }
             if (conn.responseCode !in 200..299) {
@@ -76,7 +96,7 @@ object IptvRepository {
     }
 
     fun loadConfig(locale: String): RemoteConfig {
-        val raw = fetchText(REMOTE_CONFIG_URL, 6000) ?: return RemoteConfig()
+        val raw = fetchText(REMOTE_CONFIG_URL, 5000) ?: return RemoteConfig()
         return try {
             val obj = JSONObject(raw)
             val platforms = obj.optJSONObject("platforms")
@@ -129,72 +149,115 @@ object IptvRepository {
 
     fun buildGuard(config: RemoteConfig): StreamGuard {
         val guard = StreamGuard(config)
-        for (url in config.blocklistUrls) {
-            val raw = fetchText(url, 6000) ?: continue
-            runCatching {
-                val arr = JSONArray(raw)
-                for (i in 0 until arr.length()) {
-                    val item = arr.optJSONObject(i) ?: continue
-                    val ch = item.optString("channel")
-                    val dom = item.optString("domain")
-                    if (ch.isNotBlank()) guard.addBlockedChannel(ch)
-                    if (dom.isNotBlank()) guard.addBlockedDomain(dom)
+        val latch = CountDownLatch(config.blocklistUrls.size)
+        val pool = Executors.newFixedThreadPool(maxOf(1, minOf(4, config.blocklistUrls.size)))
+        try {
+            for (url in config.blocklistUrls) {
+                pool.submit {
+                    try {
+                        val raw = fetchText(url, 5000) ?: return@submit
+                        val arr = JSONArray(raw)
+                        for (i in 0 until arr.length()) {
+                            val item = arr.optJSONObject(i) ?: continue
+                            val ch = item.optString("channel")
+                            val dom = item.optString("domain")
+                            if (ch.isNotBlank()) guard.addBlockedChannel(ch)
+                            if (dom.isNotBlank()) guard.addBlockedDomain(dom)
+                        }
+                    } catch (_: Throwable) {
+                        // Ignore optional blocklist network error
+                    } finally {
+                        latch.countDown()
+                    }
                 }
             }
+            runCatching { latch.await() }
+        } finally {
+            pool.shutdownNow()
         }
         return guard
     }
 
     /**
-     * Streams channels.json, logos.json, and streams.json using JsonReader to keep heap usage tiny
-     * (avoids 90+ MB JSONArray DOM spikes on low-RAM Android TV / Fire TV Stick devices).
+     * Fetches channels.json, logos.json, and streams.json concurrently using streaming JsonReader.
+     * Ranks regional/public broadcasters matching the user's locale first, then verifies manifests
+     * concurrently with a short timeout for fast startup.
      */
     fun fetchVerifiedChannels(
         config: RemoteConfig,
         guard: StreamGuard,
         region: String,
+        locale: String,
         maxActive: Int = 36,
         isCancelled: () -> Boolean = { false },
         onChannelFound: (ChannelItem) -> Unit
     ): List<ChannelItem> {
         val targetCountry = region.uppercase(Locale.ROOT)
-
-        // 1. Stream channels.json -> only keep entries for target country
-        val metaMap = HashMap<String, Triple<String, String, String?>>()
-        if (!readChannelsStreaming(config, targetCountry, metaMap, isCancelled)) {
-            return emptyList()
-        }
-        if (metaMap.isEmpty() || isCancelled()) return emptyList()
-
-        // 2. Stream logos.json -> attach crisp PNG/JPG/WebP logo URLs (skip .svg)
+        val metaMap = HashMap<String, ChannelMeta>()
         val logoMap = HashMap<String, String>()
-        readLogosStreaming(config, metaMap.keys, logoMap, isCancelled)
-        if (isCancelled()) return emptyList()
+        val rawStreams = ArrayList<Pair<String, String>>() // (channelId, url)
 
-        // 3. Stream streams.json -> collect candidate streams matching target country
+        // Download all 3 catalogs in parallel for ~3x faster cold load
+        val fetchPool = Executors.newFixedThreadPool(3)
+        val latch = CountDownLatch(3)
+        try {
+            fetchPool.submit {
+                try {
+                    readChannelsStreaming(config, targetCountry, metaMap, isCancelled)
+                } finally {
+                    latch.countDown()
+                }
+            }
+            fetchPool.submit {
+                try {
+                    readLogosStreaming(config, logoMap, isCancelled)
+                } finally {
+                    latch.countDown()
+                }
+            }
+            fetchPool.submit {
+                try {
+                    readStreamsRawStreaming(config, rawStreams, isCancelled)
+                } finally {
+                    latch.countDown()
+                }
+            }
+            runCatching { latch.await() }
+        } finally {
+            fetchPool.shutdownNow()
+        }
+
+        if (metaMap.isEmpty() || rawStreams.isEmpty() || isCancelled()) return emptyList()
+
         val candidates = ArrayList<ChannelItem>()
-        readStreamsStreaming(config, guard, targetCountry, metaMap, logoMap, candidates, isCancelled)
+        val seenIds = HashSet<String>()
+        for ((chId, url) in rawStreams) {
+            if (chId in seenIds) continue
+            val meta = metaMap[chId] ?: continue
+            if (guard.isRejected(url, meta.name, chId)) continue
+            seenIds.add(chId)
+            val logoUrl = logoMap[chId] ?: meta.logo
+            candidates.add(ChannelItem(chId, meta.name, url, targetCountry, meta.category, logoUrl, meta.languages))
+        }
         if (candidates.isEmpty() || isCancelled()) return emptyList()
 
-        // Prioritize mainstream categories and channels with logos so the dock looks rich immediately
-        candidates.sortBy { ch ->
-            val catIdx = PRIORITY_CATEGORIES.indexOf(ch.category.lowercase(Locale.ROOT))
-            val catScore = if (catIdx >= 0) catIdx else PRIORITY_CATEGORIES.size + 5
-            val logoPenalty = if (ch.logoUrl != null) 0 else 20
-            catScore + logoPenalty
-        }
-        val poolCandidates = candidates.take(120)
+        val wantedIso3 = LOCALE_TO_ISO3[locale.lowercase(Locale.ROOT)] ?: "eng"
+        val secondaryIso3 = if (targetCountry == "CA") {
+            if (wantedIso3 == "fra") "eng" else "fra"
+        } else null
 
-        // 4. Verify manifests concurrently and stream verified channels to UI
+        candidates.sortBy { ch -> scoreChannel(ch, wantedIso3, secondaryIso3) }
+        val poolCandidates = candidates.take(140)
+
         val verified = mutableListOf<ChannelItem>()
         val count = AtomicInteger(0)
-        val pool = Executors.newFixedThreadPool(6)
+        val probePool = Executors.newFixedThreadPool(10)
         val lock = Any()
         try {
             val tasks = poolCandidates.map { candidate ->
-                pool.submit {
+                probePool.submit {
                     if (isCancelled() || Thread.currentThread().isInterrupted || count.get() >= maxActive) return@submit
-                    if (guard.verifyLiveManifest(candidate.streamUrl, 4500)) {
+                    if (guard.verifyLiveManifest(candidate.streamUrl, 2800)) {
                         if (!isCancelled() && count.incrementAndGet() <= maxActive) {
                             synchronized(lock) { verified.add(candidate) }
                             onChannelFound(candidate)
@@ -204,20 +267,44 @@ object IptvRepository {
             }
             tasks.forEach { runCatching { it.get() } }
         } finally {
-            pool.shutdownNow()
+            probePool.shutdownNow()
         }
+        verified.sortBy { ch -> scoreChannel(ch, wantedIso3, secondaryIso3) }
         return verified
+    }
+
+    private fun scoreChannel(ch: ChannelItem, wantedIso3: String, secondaryIso3: String?): Int {
+        val cat = ch.category.lowercase(Locale.ROOT)
+        val isPublic = REGIONAL_PUBLIC_RE.containsMatchIn(ch.name)
+        val hasPrimaryLang = ch.languages.any { it.equals(wantedIso3, ignoreCase = true) }
+        val hasSecondaryLang = secondaryIso3 != null && ch.languages.any { it.equals(secondaryIso3, ignoreCase = true) }
+        val isLatinName = ch.name.all { it.code < 0x0590 || it.isWhitespace() || it.isDigit() }
+        val catIdx = PRIORITY_CATEGORIES.indexOf(cat)
+
+        var score = 0
+        if (isPublic) score -= 120
+        if (hasPrimaryLang) score -= 60
+        else if (hasSecondaryLang) score -= 25
+        else if (ch.languages.isNotEmpty()) score += 55 // de-prioritize unrelated foreign languages
+
+        if (!isLatinName && wantedIso3 in setOf("fra", "eng", "spa", "deu")) score += 80
+        if (cat == "religious") score += 90
+        else if (catIdx >= 0) score += catIdx * 2
+        else score += 25
+
+        if (ch.logoUrl != null) score -= 15
+        return score
     }
 
     private fun readChannelsStreaming(
         config: RemoteConfig,
         targetCountry: String,
-        metaMap: MutableMap<String, Triple<String, String, String?>>,
+        metaMap: MutableMap<String, ChannelMeta>,
         isCancelled: () -> Boolean
-    ): Boolean {
-        val pair = openJsonReader("${config.apiBase}/channels.json") ?: return false
+    ) {
+        val pair = openJsonReader("${config.apiBase}/channels.json") ?: return
         val (conn, reader) = pair
-        return try {
+        try {
             reader.use { r ->
                 r.beginArray()
                 while (r.hasNext() && !isCancelled()) {
@@ -227,6 +314,7 @@ object IptvRepository {
                     var isNsfw = false
                     var cat = "general"
                     var logo: String? = null
+                    val langs = mutableListOf<String>()
                     r.beginObject()
                     while (r.hasNext()) {
                         when (r.nextName()) {
@@ -234,16 +322,25 @@ object IptvRepository {
                             "name" -> name = nextStringOrNull(r).orEmpty()
                             "country" -> country = nextStringOrNull(r).orEmpty()
                             "is_nsfw" -> isNsfw = nextBooleanOrFalse(r)
-                            "logo" -> logo = nextStringOrNull(r)?.takeIf { it.startsWith("https://") && !it.lowercase(Locale.ROOT).endsWith(".svg") }
+                            "logo" -> logo = nextStringOrNull(r)?.takeIf {
+                                it.startsWith("https://") && !it.lowercase(Locale.ROOT).endsWith(".svg")
+                            }
                             "categories" -> {
                                 if (r.peek() == JsonToken.BEGIN_ARRAY) {
                                     r.beginArray()
                                     if (r.hasNext()) cat = nextStringOrNull(r) ?: "general"
                                     while (r.hasNext()) r.skipValue()
                                     r.endArray()
-                                } else {
-                                    r.skipValue()
-                                }
+                                } else r.skipValue()
+                            }
+                            "languages" -> {
+                                if (r.peek() == JsonToken.BEGIN_ARRAY) {
+                                    r.beginArray()
+                                    while (r.hasNext()) {
+                                        nextStringOrNull(r)?.let { if (it.isNotBlank()) langs.add(it.lowercase(Locale.ROOT)) }
+                                    }
+                                    r.endArray()
+                                } else r.skipValue()
                             }
                             else -> r.skipValue()
                         }
@@ -254,14 +351,13 @@ object IptvRepository {
                         id.isNotBlank() && name.isNotBlank() &&
                         cat.lowercase(Locale.ROOT) !in config.blockedCategories
                     ) {
-                        metaMap[id] = Triple(name, cat, logo)
+                        metaMap[id] = ChannelMeta(name, cat, logo, langs)
                     }
                 }
                 if (!isCancelled()) r.endArray()
             }
-            true
         } catch (_: Throwable) {
-            false
+            // Keep partial valid metadata
         } finally {
             conn.disconnect()
         }
@@ -269,7 +365,6 @@ object IptvRepository {
 
     private fun readLogosStreaming(
         config: RemoteConfig,
-        wantedIds: Set<String>,
         logoMap: MutableMap<String, String>,
         isCancelled: () -> Boolean
     ) {
@@ -292,8 +387,7 @@ object IptvRepository {
                         }
                     }
                     r.endObject()
-                    if (channelId !in wantedIds || url.isBlank()) continue
-                    if (!url.startsWith("https://")) continue
+                    if (channelId.isBlank() || url.isBlank() || !url.startsWith("https://")) continue
                     val fmt = format.lowercase(Locale.ROOT)
                     val lowerUrl = url.lowercase(Locale.ROOT)
                     if (fmt == "svg" || lowerUrl.endsWith(".svg")) continue
@@ -305,24 +399,19 @@ object IptvRepository {
                 if (!isCancelled()) r.endArray()
             }
         } catch (_: Throwable) {
-            // Optional logos; ignore failures cleanly
+            // Optional logos
         } finally {
             conn.disconnect()
         }
     }
 
-    private fun readStreamsStreaming(
+    private fun readStreamsRawStreaming(
         config: RemoteConfig,
-        guard: StreamGuard,
-        targetCountry: String,
-        metaMap: Map<String, Triple<String, String, String?>>,
-        logoMap: Map<String, String>,
-        candidates: MutableList<ChannelItem>,
+        out: MutableList<Pair<String, String>>,
         isCancelled: () -> Boolean
     ) {
         val pair = openJsonReader("${config.apiBase}/streams.json") ?: return
         val (conn, reader) = pair
-        val seenIds = HashSet<String>()
         try {
             reader.use { r ->
                 r.beginArray()
@@ -338,17 +427,14 @@ object IptvRepository {
                         }
                     }
                     r.endObject()
-                    if (channelId.isBlank() || channelId in seenIds || url.isBlank()) continue
-                    val meta = metaMap[channelId] ?: continue
-                    if (guard.isRejected(url, meta.first, channelId)) continue
-                    seenIds.add(channelId)
-                    val logoUrl = logoMap[channelId] ?: meta.third
-                    candidates.add(ChannelItem(channelId, meta.first, url, targetCountry, meta.second, logoUrl))
+                    if (channelId.isNotBlank() && url.isNotBlank()) {
+                        out.add(channelId to url)
+                    }
                 }
                 if (!isCancelled()) r.endArray()
             }
         } catch (_: Throwable) {
-            // Return whatever valid candidates were collected before failure
+            // Keep collected streams
         } finally {
             conn.disconnect()
         }
