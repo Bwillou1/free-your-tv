@@ -99,6 +99,15 @@ export function playHlsStream(
     return false;
   };
 
+  const onVisibilityChange = (): void => {
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+      video.pause();
+    }
+  };
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', onVisibilityChange);
+  }
+
   const setupHls = (): void => {
     listenForEncryption();
     const playerPolicy = getPlayerPolicy();
@@ -107,15 +116,19 @@ export function playHlsStream(
     const isPackagedWebView =
       typeof window !== 'undefined' &&
       (window.location.protocol === 'file:' || 'tizen' in window);
-    const isTizen = typeof window !== 'undefined' && 'tizen' in window;
+    const isLowMemTv =
+      typeof document !== 'undefined' &&
+      (document.documentElement.classList.contains('platform-tizen') ||
+        document.documentElement.classList.contains('platform-webos') ||
+        document.documentElement.classList.contains('platform-androidtv'));
     hls = new Hls({
       // Disable Blob Web Workers inside file:// packaged TV WebViews (Samsung Tizen 9.0).
       enableWorker: !isPackagedWebView,
       lowLatencyMode: !isPackagedWebView,
-      capLevelToPlayerSize: isTizen ? true : !highPerfDevice,
-      maxBufferLength: isTizen ? 10 : playerPolicy.maxBufferLength,
-      maxMaxBufferLength: isTizen ? 20 : 60,
-      abrEwmaDefaultEstimate: isTizen ? 2_000_000 : 500_000,
+      capLevelToPlayerSize: isLowMemTv ? true : !highPerfDevice,
+      maxBufferLength: isLowMemTv ? 10 : playerPolicy.maxBufferLength,
+      maxMaxBufferLength: isLowMemTv ? 20 : 60,
+      abrEwmaDefaultEstimate: isLowMemTv ? 2_000_000 : 500_000,
       liveSyncDurationCount: playerPolicy.liveSyncDurationCount,
       // Keep software AES decryption and EME disabled unless explicitly configured otherwise.
       enableSoftwareAES: !playerPolicy.disableSoftwareAes,
@@ -247,6 +260,9 @@ export function playHlsStream(
       if (destroyed) return;
       destroyed = true;
       abort.abort();
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+      }
       unsubscribe();
       removeEncryptionListeners?.();
       removeEncryptionListeners = null;

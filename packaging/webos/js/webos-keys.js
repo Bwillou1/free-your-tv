@@ -10,6 +10,7 @@
   var KEY_CODES = {
     BACK: 461,
     EXIT: 1001,
+    PLAY_PAUSE: 10252,
     PLAY: 415,
     PAUSE: 19,
     STOP: 413,
@@ -80,17 +81,26 @@
       return;
     }
 
-    if (code === KEY_CODES.PLAY) {
+    if (code === KEY_CODES.PLAY_PAUSE) {
+      event.preventDefault();
+      dispatchSyntheticKey('MediaPlayPause', 'MediaPlayPause', 10252);
+    } else if (code === KEY_CODES.PLAY) {
+      event.preventDefault();
       dispatchSyntheticKey('MediaPlay', 'MediaPlay', 415);
     } else if (code === KEY_CODES.PAUSE) {
+      event.preventDefault();
       dispatchSyntheticKey('MediaPause', 'MediaPause', 19);
     } else if (code === KEY_CODES.REWIND) {
+      event.preventDefault();
       dispatchSyntheticKey('ArrowLeft', 'ArrowLeft', 37);
     } else if (code === KEY_CODES.FAST_FORWARD) {
+      event.preventDefault();
       dispatchSyntheticKey('ArrowRight', 'ArrowRight', 39);
     } else if (code === KEY_CODES.CHANNEL_UP) {
+      event.preventDefault();
       dispatchSyntheticKey('ArrowUp', 'ArrowUp', 38);
     } else if (code === KEY_CODES.CHANNEL_DOWN) {
+      event.preventDefault();
       dispatchSyntheticKey('ArrowDown', 'ArrowDown', 40);
     }
   }
@@ -100,6 +110,9 @@
       document.documentElement.classList.add('platform-webos');
     }
     document.addEventListener('keydown', onKeyDown, false);
+    document.addEventListener('webOSRelaunch', function () {
+      if (global.focus) global.focus();
+    }, false);
   }
 
   if (document.readyState === 'loading') {

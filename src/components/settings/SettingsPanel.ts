@@ -180,6 +180,7 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
                 (wallpaper, index) => {
                   const isLiteTv =
                     document.documentElement.classList.contains('platform-tizen') ||
+                    document.documentElement.classList.contains('platform-webos') ||
                     document.documentElement.classList.contains('platform-androidtv');
                   return `
                   <button

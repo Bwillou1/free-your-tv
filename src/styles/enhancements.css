@@ -810,8 +810,9 @@ html.platform-tizen .ag-active-name {
   font-size: 2rem;
 }
 
-/* Disable all expensive GPU blurs on ARM32 Samsung Tizen & Android TV / Fire TV */
+/* Disable all expensive GPU blurs on ARM32 Samsung Tizen, LG webOS & Android TV / Fire TV */
 html.platform-tizen *,
+html.platform-webos *,
 html.platform-androidtv * {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
@@ -828,6 +829,17 @@ html.platform-tizen .player-controls-bar,
 html.platform-tizen .player-mini-guide,
 html.platform-tizen .header-pill,
 html.platform-tizen .settings-btn,
+html.platform-webos .ag-dock,
+html.platform-webos .home-epg,
+html.platform-webos .glass-modal,
+html.platform-webos .settings-panel,
+html.platform-webos .library-overlay,
+html.platform-webos .library-header,
+html.platform-webos .library-tabs,
+html.platform-webos .player-controls-bar,
+html.platform-webos .player-mini-guide,
+html.platform-webos .header-pill,
+html.platform-webos .settings-btn,
 html.platform-androidtv .ag-dock,
 html.platform-androidtv .home-epg,
 html.platform-androidtv .glass-modal,
@@ -851,6 +863,7 @@ html.platform-tizen .player-top-bar {
   padding: 36px 64px 28px;
 }
 
+html.platform-webos .player-top-bar,
 html.platform-androidtv .player-top-bar {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
@@ -859,6 +872,7 @@ html.platform-androidtv .player-top-bar {
 }
 
 html.platform-tizen .player-controls-bar,
+html.platform-webos .player-controls-bar,
 html.platform-androidtv .player-controls-bar {
   left: 56px;
   right: 56px;
@@ -904,11 +918,13 @@ html.platform-tizen .glass-modal {
 }
 
 html.platform-tizen .live-backdrop-video,
+html.platform-webos .live-backdrop-video,
 html.platform-androidtv .live-backdrop-video {
   display: none !important;
 }
 
 html.platform-tizen .ag-dock-track,
+html.platform-webos .ag-dock-track,
 html.platform-androidtv .ag-dock-track {
   scroll-behavior: auto;
 }
@@ -1470,6 +1486,7 @@ html[data-text-scale='large'] .home-epg-programme strong {
 }
 
 html.platform-tizen .update-modal,
+html.platform-webos .update-modal,
 html.platform-androidtv .update-modal {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;

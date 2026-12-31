@@ -2,7 +2,7 @@
 <widget xmlns="http://www.w3.org/ns/widgets"
         xmlns:tizen="http://tizen.org/ns/widgets"
         id="https://bwillou1.github.io/free-your-tv"
-        version="1.0.1"
+        version="1.0.3"
         viewmodes="maximized">
   <tizen:application id="FreeyourTV.app" package="FreeyourTV" required_version="4.0" />
   <content src="index.html" />
@@ -21,7 +21,7 @@
 
   <!-- Network access for dynamic client-side iptv-org metadata and user-selected HLS streams -->
   <access origin="*" subdomains="true" />
-  <tizen:allow-navigation>*</tizen:allow-navigation>
+  <tizen:allow-navigation>https://bwillou1.github.io/*</tizen:allow-navigation>
 
   <tizen:profile name="tv-samsung" />
   <tizen:metadata key="http://samsung.com/tv/metadata/prelaunch.support" value="true" />
