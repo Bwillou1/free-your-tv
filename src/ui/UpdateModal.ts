@@ -94,6 +94,15 @@ export function openUpdateModal(info: UpdateInfo, onDismiss: () => void): Update
 
   const openBtn = overlay.querySelector<HTMLButtonElement>('[data-role="update-open"]');
   openBtn?.addEventListener('click', () => {
+    const updater = (window as unknown as { AndroidUpdater?: { installUpdate?: (url: string) => boolean } }).AndroidUpdater;
+    if (updater?.installUpdate && info.apkUrl) {
+      const started = updater.installUpdate(info.apkUrl);
+      if (started && openBtn) {
+        openBtn.disabled = true;
+        openBtn.textContent = `${t('update.openRelease')}...`;
+        return;
+      }
+    }
     try {
       window.open(info.releaseUrl, '_blank', 'noopener,noreferrer');
     } catch {

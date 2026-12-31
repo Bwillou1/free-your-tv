@@ -8,6 +8,7 @@
     "minVersion": "1.0.0",
     "force": false,
     "releaseUrl": "https://github.com/Bwillou1/free-your-tv/releases/latest",
+    "apkUrl": "https://github.com/Bwillou1/free-your-tv/releases/download/v1.0.4/free-your-tv-android-tv-v1.0.4.apk",
     "reason": {
       "en": "Major Fire TV / Android TV / webOS performance fixes, 2D D-Pad navigation in Settings and player, memory/OOM hardening, and security updates.",
       "fr": "Gros correctifs de fluidité sur Fire TV / Android TV / webOS, navigation D-Pad 2D dans les Réglages et le lecteur, protection mémoire et mises à jour de sécurité.",

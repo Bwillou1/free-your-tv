@@ -12,6 +12,7 @@ export interface UpdateInfo {
   minVersion: string;
   forced: boolean;
   releaseUrl: string;
+  apkUrl: string | null;
   reason: string;
 }
 
@@ -21,6 +22,7 @@ interface RawUpdateBlock {
   minVersion?: unknown;
   force?: unknown;
   releaseUrl?: unknown;
+  apkUrl?: unknown;
   reason?: unknown;
 }
 
@@ -124,6 +126,12 @@ export async function checkForAppUpdate(locale: Locale): Promise<UpdateInfo | nu
     if (!forced && getDismissedUpdateVersion() === latestVersion) return null;
 
     const releaseUrl = isSafeHttpsUrl(block?.releaseUrl) ? block.releaseUrl.trim() : DEFAULT_RELEASE_URL;
+    const apkUrl =
+      isSafeHttpsUrl(block?.apkUrl) &&
+      block.apkUrl.startsWith('https://github.com/Bwillou1/free-your-tv/releases/') &&
+      block.apkUrl.toLowerCase().endsWith('.apk')
+        ? block.apkUrl.trim()
+        : null;
     const reason = resolveLocalizedReason(block?.reason, locale);
 
     return {
@@ -132,6 +140,7 @@ export async function checkForAppUpdate(locale: Locale): Promise<UpdateInfo | nu
       minVersion,
       forced,
       releaseUrl,
+      apkUrl,
       reason
     };
   } catch {
