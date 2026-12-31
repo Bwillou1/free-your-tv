@@ -810,7 +810,13 @@ html.platform-tizen .ag-active-name {
   font-size: 2rem;
 }
 
-/* Disable expensive GPU blurs and live video backdrop on ARM32 Samsung Tizen & Android TV / Fire TV */
+/* Disable all expensive GPU blurs on ARM32 Samsung Tizen & Android TV / Fire TV */
+html.platform-tizen *,
+html.platform-androidtv * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
 html.platform-tizen .ag-dock,
 html.platform-tizen .home-epg,
 html.platform-tizen .glass-modal,

@@ -178,17 +178,19 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
             <div class="wallpaper-grid" role="listbox" aria-label="${t('settings.wallpaperChoice')}">
               ${WALLPAPERS.map(
                 (wallpaper, index) => {
-                  const isTizen = document.documentElement.classList.contains('platform-tizen');
+                  const isLiteTv =
+                    document.documentElement.classList.contains('platform-tizen') ||
+                    document.documentElement.classList.contains('platform-androidtv');
                   return `
                   <button
                     type="button"
-                    class="wallpaper-thumb ${isTizen ? 'wallpaper-thumb-lite' : ''} ${index === preferences.wallpaperIndex ? 'active' : ''}"
+                    class="wallpaper-thumb ${isLiteTv ? 'wallpaper-thumb-lite' : ''} ${index === preferences.wallpaperIndex ? 'active' : ''}"
                     data-wallpaper-index="${index}"
                     role="option"
                     aria-selected="${index === preferences.wallpaperIndex}"
                     title="${escapeHtml(wallpaper.caption)}"
                   >
-                    ${isTizen ? '' : `<img src="${escapeHtml(wallpaper.url)}" alt="${escapeHtml(wallpaper.caption)}" loading="lazy" decoding="async" />`}
+                    ${isLiteTv ? '' : `<img src="${escapeHtml(wallpaper.url)}" alt="${escapeHtml(wallpaper.caption)}" loading="lazy" decoding="async" />`}
                     <span class="wallpaper-thumb-caption">${escapeHtml(wallpaper.caption)}</span>
                   </button>`;
                 }
