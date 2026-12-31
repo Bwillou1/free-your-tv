@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -97,11 +98,13 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         webView.onResume()
+        webView.resumeTimers()
         hideSystemUi()
     }
 
     override fun onPause() {
         webView.onPause()
+        webView.pauseTimers()
         super.onPause()
     }
 
@@ -182,6 +185,9 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        (webView.parent as? ViewGroup)?.removeView(webView)
+        webView.stopLoading()
+        webView.removeAllViews()
         webView.destroy()
         super.onDestroy()
     }
