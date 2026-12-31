@@ -29,10 +29,15 @@ object EpgRepository {
     private val ALIASES = mapOf(
         "lcn" to listOf("le canal nouvelles tva", "lcn"),
         "ici rdi" to listOf("ici rdi", "rdi"),
-        "ici radio canada tele" to listOf("ici radio canada", "radio canada", "cbft"),
+        "ici radio canada tele" to listOf("cbft montreal", "cbft dt", "cbaft dt", "cbaft"),
         "cbc news network" to listOf("cbc news network", "cbc news"),
         "tele quebec" to listOf("tele quebec", "civm"),
         "noovo" to listOf("noovo", "cfjp")
+    )
+
+    private val EXCLUDED_SUBSTRINGS = mapOf(
+        "tva" to listOf("sports", "nouvelles", "lcn"),
+        "ici radio canada tele" to listOf("rdi", "explora", "artv", "tou")
     )
 
     fun loadForRegion(region: String): Boolean {
@@ -81,12 +86,13 @@ object EpgRepository {
                                     inChannel = true
                                     curChannelId = parser.getAttributeValue(null, "id")
                                 }
-                                "display-name" -> if (inChannel && !curChannelId.isNullOrBlank()) {
+                                "display-name" -> if (inChannel) {
+                                    val cid = curChannelId ?: continue
                                     val text = runCatching { parser.nextText() }.getOrNull().orEmpty()
                                     val norm = normalizeName(text)
                                     if (norm.isNotEmpty()) {
                                         val list = byName.getOrPut(norm) { mutableListOf() }
-                                        if (curChannelId !in list) list.add(curChannelId!!)
+                                        if (cid !in list) list.add(cid)
                                     }
                                 }
                                 "programme" -> {
@@ -108,15 +114,17 @@ object EpgRepository {
                                     curChannelId = null
                                 }
                                 "programme" -> {
+                                    val cid = progChannelId
+                                    val pTitle = progTitle
                                     if (inProgramme &&
-                                        !progChannelId.isNullOrBlank() &&
-                                        !progTitle.isNullOrBlank() &&
+                                        !cid.isNullOrBlank() &&
+                                        !pTitle.isNullOrBlank() &&
                                         progStop > minStop &&
                                         progStart < maxStart &&
                                         progStop > progStart
                                     ) {
-                                        byId.getOrPut(progChannelId!!) { mutableListOf() }
-                                            .add(ProgrammeItem(progChannelId!!, progTitle!!, progStart, progStop))
+                                        byId.getOrPut(cid) { mutableListOf() }
+                                            .add(ProgrammeItem(cid, pTitle, progStart, progStop))
                                     }
                                     inProgramme = false
                                     progChannelId = null
@@ -146,15 +154,21 @@ object EpgRepository {
 
         val norm = normalizeName(channel.name)
         if (norm.isNotEmpty()) {
-            idx.byName[norm]?.let { candidates.addAll(it) }
+            // 1. Explicit curated aliases first (prevents wrong feeds like ICI Television vs CBFT)
             ALIASES[norm]?.forEach { alias ->
                 idx.byName[alias]?.let { candidates.addAll(it) }
             }
-            if (candidates.isEmpty()) {
+            // 2. Exact normalized display-name match
+            idx.byName[norm]?.let { candidates.addAll(it) }
+            // 3. Careful substring fallback only when long enough and not excluded
+            if (candidates.isEmpty() && norm.length >= 6) {
+                val excluded = EXCLUDED_SUBSTRINGS[norm].orEmpty()
                 for ((key, ids) in idx.byName) {
-                    if (key.length >= 4 && (key.contains(norm) || norm.contains(key))) {
+                    if (key.length < 5) continue
+                    if (excluded.any { key.contains(it) }) continue
+                    if (key.contains(norm) || norm.contains(key)) {
                         candidates.addAll(ids)
-                        if (candidates.size >= 3) break
+                        if (candidates.size >= 2) break
                     }
                 }
             }
