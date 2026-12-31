@@ -64,10 +64,14 @@ class MainActivity : Activity() {
                     view: WebView?,
                     request: WebResourceRequest?
                 ): Boolean {
-                    val host = request?.url?.host.orEmpty()
-                    return !(host == APP_HOST || host == "bwillou1.github.io" || host.endsWith(".github.io"))
+                    val uri = request?.url ?: return true
+                    val host = uri.host.orEmpty().lowercase()
+                    return !(uri.scheme == "https" && (host == APP_HOST || host == "bwillou1.github.io"))
                 }
             }
+            val appVersion = runCatching {
+                packageManager.getPackageInfo(packageName, 0).versionName
+            }.getOrNull() ?: "1.0.3"
             settings.apply {
                 javaScriptEnabled = true
                 domStorageEnabled = true
@@ -76,7 +80,7 @@ class MainActivity : Activity() {
                 mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                 allowFileAccess = false
                 allowContentAccess = false
-                userAgentString = "$userAgentString FreeYourTV/1.0.1 AndroidTV"
+                userAgentString = "$userAgentString FreeYourTV/$appVersion AndroidTV"
             }
         }
 
