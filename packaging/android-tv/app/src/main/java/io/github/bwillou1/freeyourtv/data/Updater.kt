@@ -22,11 +22,12 @@ object Updater {
 
     fun isAllowedApkUrl(rawUrl: String?): Boolean {
         if (rawUrl.isNullOrBlank()) return false
-        val uri = runCatching { Uri.parse(rawUrl.trim()) }.getOrNull() ?: return false
-        return uri.scheme == "https" &&
+        val trimmed = rawUrl.trim()
+        val uri = runCatching { Uri.parse(trimmed) }.getOrNull() ?: return false
+        return uri.scheme.equals("https", ignoreCase = true) &&
             uri.host.equals("github.com", ignoreCase = true) &&
-            rawUrl.trim().startsWith(OFFICIAL_PREFIX) &&
-            rawUrl.trim().endsWith(".apk", ignoreCase = true)
+            trimmed.startsWith(OFFICIAL_PREFIX) &&
+            trimmed.endsWith(".apk", ignoreCase = true)
     }
 
     fun isNewer(latest: String, current: String): Boolean {
@@ -41,10 +42,14 @@ object Updater {
         return false
     }
 
-    fun startUpdate(context: Context, apkUrl: String) {
+    fun startUpdate(context: Context, apkUrl: String, locale: String = "en") {
         if (!isAllowedApkUrl(apkUrl)) return
+        if (activeDownloadId != -1L) {
+            Toast.makeText(context, Strings.t(locale, "alreadyDownloading"), Toast.LENGTH_SHORT).show()
+            return
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !context.packageManager.canRequestPackageInstalls()) {
-            Toast.makeText(context, "Allow unknown apps for FreeYourTV to install updates", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, Strings.t(locale, "unknownAppsHint"), Toast.LENGTH_LONG).show()
             val intent = Intent(
                 Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                 Uri.parse("package:${context.packageName}")
@@ -65,7 +70,7 @@ object Updater {
                 if (id == -1L || id != activeDownloadId) return
                 activeDownloadId = -1L
                 unregister(appCtx)
-                launchApk(appCtx, destFile)
+                launchApk(appCtx, destFile, locale)
             }
         }
         receiver = br
@@ -79,17 +84,20 @@ object Updater {
 
         val req = DownloadManager.Request(Uri.parse(apkUrl.trim()))
             .setTitle("FreeYourTV Update")
-            .setDescription("Downloading latest release...")
+            .setDescription(Strings.t(locale, "downloading"))
             .setMimeType("application/vnd.android.package-archive")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             .setDestinationInExternalFilesDir(appCtx, Environment.DIRECTORY_DOWNLOADS, UPDATE_FILE_NAME)
 
-        val dm = appCtx.getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager ?: return
+        val dm = appCtx.getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager ?: run {
+            unregister(appCtx)
+            return
+        }
         activeDownloadId = dm.enqueue(req)
-        Toast.makeText(context, "Downloading FreeYourTV update...", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, Strings.t(locale, "downloading"), Toast.LENGTH_SHORT).show()
     }
 
-    private fun launchApk(context: Context, apkFile: File) {
+    private fun launchApk(context: Context, apkFile: File, locale: String) {
         if (!apkFile.exists()) return
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", apkFile)
         val intent = Intent(Intent.ACTION_VIEW).apply {
@@ -97,7 +105,10 @@ object Updater {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        runCatching { context.startActivity(intent) }
+        val launched = runCatching { context.startActivity(intent) }.isSuccess
+        if (!launched) {
+            Toast.makeText(context, Strings.t(locale, "installerMissing"), Toast.LENGTH_LONG).show()
+        }
     }
 
     fun unregister(context: Context) {

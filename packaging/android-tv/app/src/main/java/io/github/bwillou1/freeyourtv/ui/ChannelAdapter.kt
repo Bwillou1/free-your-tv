@@ -65,7 +65,7 @@ class ChannelAdapter(
         }
 
         val logo = ImageView(ctx).apply {
-            layoutParams = LinearLayout.LayoutParams((110 * d).toInt(), (56 * d).toInt()).apply {
+            layoutParams = LinearLayout.LayoutParams((116 * d).toInt(), (56 * d).toInt()).apply {
                 bottomMargin = (8 * d).toInt()
             }
             scaleType = ImageView.ScaleType.FIT_CENTER
@@ -80,7 +80,7 @@ class ChannelAdapter(
             textSize = 14f
             setTextColor(Color.parseColor("#F4F4F5"))
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            maxLines = 1
+            maxLines = 2
             ellipsize = TextUtils.TruncateAt.END
         }
 
@@ -96,18 +96,43 @@ class ChannelAdapter(
     override fun onBindViewHolder(holder: VH, position: Int) {
         val item = items[position]
         val d = holder.container.resources.displayMetrics.density
+        holder.container.animate().cancel()
+        val focused = holder.container.hasFocus()
+        holder.container.scaleX = if (focused) 1.06f else 1f
+        holder.container.scaleY = if (focused) 1.06f else 1f
+        holder.container.background = cardBg(focused, d)
+
         holder.label.text = item.name
-        holder.logo.visibility = View.VISIBLE
-        ImageLoader.load(holder.logo, item.logoUrl, maxDim = 220) {
-            holder.logo.visibility = View.INVISIBLE
+        if (item.logoUrl.isNullOrBlank()) {
+            holder.logo.visibility = View.GONE
+            holder.logo.setImageDrawable(null)
+            holder.label.textSize = 16f
+        } else {
+            holder.logo.visibility = View.VISIBLE
+            holder.label.textSize = 13f
+            ImageLoader.load(
+                target = holder.logo,
+                url = item.logoUrl,
+                maxDim = 220,
+                preserveAlpha = true,
+                onLoaded = {
+                    holder.logo.visibility = View.VISIBLE
+                    holder.label.textSize = 13f
+                },
+                onMissing = {
+                    holder.logo.visibility = View.GONE
+                    holder.label.textSize = 16f
+                }
+            )
         }
-        holder.container.background = cardBg(holder.container.hasFocus(), d)
+
         holder.container.setOnFocusChangeListener { v, hasFocus ->
+            v.animate().cancel()
             v.background = cardBg(hasFocus, d)
             v.animate()
                 .scaleX(if (hasFocus) 1.06f else 1f)
                 .scaleY(if (hasFocus) 1.06f else 1f)
-                .setDuration(120L)
+                .setDuration(110L)
                 .start()
             if (hasFocus) {
                 val pos = holder.bindingAdapterPosition

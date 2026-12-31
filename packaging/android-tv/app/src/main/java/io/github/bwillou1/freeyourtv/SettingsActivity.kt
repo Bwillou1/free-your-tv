@@ -29,12 +29,23 @@ class SettingsActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        hideSystemUi()
         prefsStore = PrefsStore(this)
         prefs = prefsStore.load()
         wallpapers = intent.getStringArrayListExtra(EXTRA_WALLPAPERS) ?: emptyList()
         updateVersion = intent.getStringExtra(EXTRA_UPDATE_VERSION)
         updateApk = intent.getStringExtra(EXTRA_UPDATE_APK)
         render(0)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        hideSystemUi()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) hideSystemUi()
     }
 
     private fun render(focusIdx: Int = 0) {
@@ -101,7 +112,7 @@ class SettingsActivity : Activity() {
         }
         rows.add(makeRow(d, updateLabel) {
             if (hasNewer && !updateApk.isNullOrBlank()) {
-                Updater.startUpdate(this, updateApk!!)
+                Updater.startUpdate(this, updateApk!!, prefs.locale)
             } else {
                 Toast.makeText(this, Strings.t(prefs.locale, "upToDate"), Toast.LENGTH_SHORT).show()
             }
@@ -158,6 +169,18 @@ class SettingsActivity : Activity() {
             setColor(if (focused) Color.parseColor("#F4F4F5") else Color.parseColor("#18181B"))
             setStroke((1.5f * d).toInt(), if (focused) Color.WHITE else Color.parseColor("#27272A"))
         }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun hideSystemUi() {
+        window.decorView.systemUiVisibility = (
+            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                or View.SYSTEM_UI_FLAG_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+        )
     }
 
     companion object {

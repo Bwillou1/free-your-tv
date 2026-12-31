@@ -6,6 +6,7 @@ import android.graphics.Typeface
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
@@ -23,6 +24,8 @@ import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
 import io.github.bwillou1.freeyourtv.data.ChannelItem
+import io.github.bwillou1.freeyourtv.data.RemoteConfig
+import io.github.bwillou1.freeyourtv.data.StreamGuard
 import io.github.bwillou1.freeyourtv.data.Strings
 
 /**
@@ -32,6 +35,8 @@ import io.github.bwillou1.freeyourtv.data.Strings
 class PlayerActivity : Activity() {
 
     private var player: ExoPlayer? = null
+    private lateinit var httpFactory: DefaultHttpDataSource.Factory
+    private lateinit var streamGuard: StreamGuard
     private lateinit var playerView: PlayerView
     private lateinit var osdBar: LinearLayout
     private lateinit var channelTitle: TextView
@@ -57,6 +62,13 @@ class PlayerActivity : Activity() {
             finish()
             return
         }
+
+        streamGuard = StreamGuard(RemoteConfig())
+        httpFactory = DefaultHttpDataSource.Factory()
+            .setUserAgent("FreeYourTV/2.0 AndroidTV")
+            .setAllowCrossProtocolRedirects(false)
+            .setConnectTimeoutMs(8000)
+            .setReadTimeoutMs(8000)
 
         setContentView(buildUi())
         initPlayer()
@@ -93,10 +105,12 @@ class PlayerActivity : Activity() {
             textSize = 26f
             setTextColor(Color.WHITE)
             typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
         }
         statusView = TextView(this).apply {
             textSize = 14f
-            setTextColor(Color.parseColor("#A1A1AA"))
+            setTextColor(Color.parseColor("#D4D4D8"))
             setPadding(0, (4 * d).toInt(), 0, 0)
         }
         osdBar.addView(channelTitle)
@@ -106,12 +120,6 @@ class PlayerActivity : Activity() {
     }
 
     private fun initPlayer() {
-        val httpFactory = DefaultHttpDataSource.Factory()
-            .setUserAgent("FreeYourTV/2.0 AndroidTV")
-            .setAllowCrossProtocolRedirects(false)
-            .setConnectTimeoutMs(8000)
-            .setReadTimeoutMs(8000)
-
         val exo = ExoPlayer.Builder(this)
             .setMediaSourceFactory(DefaultMediaSourceFactory(httpFactory))
             .build()
@@ -119,13 +127,19 @@ class PlayerActivity : Activity() {
         exo.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) {
                 if (state == Player.STATE_READY) {
-                    statusView.text = "${Strings.t(locale, "live")}  •  OK: Pause  •  ↑↓: Zap  •  ←→: ±10s"
+                    updateStatusLine(exo)
                     scheduleHideOsd()
                 }
             }
 
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (exo.playbackState == Player.STATE_READY) {
+                    updateStatusLine(exo)
+                }
+            }
+
             override fun onPlayerError(error: PlaybackException) {
-                statusView.text = Strings.t(locale, "playbackError")
+                statusView.text = "${Strings.t(locale, "playbackError")}  •  ↑↓: Zap"
                 revealOsd(autoHide = false)
             }
         })
@@ -133,18 +147,29 @@ class PlayerActivity : Activity() {
         playerView.player = exo
     }
 
+    private fun updateStatusLine(exo: ExoPlayer) {
+        val stateLabel = if (exo.isPlaying) Strings.t(locale, "live") else Strings.t(locale, "paused")
+        val hintKey = if (exo.isCurrentMediaItemSeekable) "playerHint" else "playerLiveHint"
+        statusView.text = "$stateLabel  •  ${Strings.t(locale, hintKey)}"
+    }
+
     private fun tuneTo(index: Int) {
         if (channels.isEmpty()) return
         currentIndex = ((index % channels.size) + channels.size) % channels.size
         val ch = channels[currentIndex]
         channelTitle.text = "${String.format("%02d", currentIndex + 1)}  ${ch.name}"
+
+        if (streamGuard.isRejected(ch.streamUrl, ch.name, ch.id)) {
+            player?.stop()
+            statusView.text = Strings.t(locale, "blockedStream")
+            revealOsd(autoHide = false)
+            return
+        }
+
         statusView.text = Strings.t(locale, "loading")
         revealOsd(autoHide = true)
 
         val exo = player ?: return
-        val httpFactory = DefaultHttpDataSource.Factory()
-            .setUserAgent("FreeYourTV/2.0 AndroidTV")
-            .setAllowCrossProtocolRedirects(false)
         val source = HlsMediaSource.Factory(httpFactory)
             .createMediaSource(MediaItem.fromUri(ch.streamUrl))
         exo.setMediaSource(source)
@@ -170,33 +195,50 @@ class PlayerActivity : Activity() {
                 finish()
                 true
             }
-            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_UP -> {
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_UP, KeyEvent.KEYCODE_MEDIA_PREVIOUS -> {
                 tuneTo(currentIndex - 1)
                 true
             }
-            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN -> {
+            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN, KeyEvent.KEYCODE_MEDIA_NEXT -> {
                 tuneTo(currentIndex + 1)
                 true
             }
             KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_REWIND -> {
-                exo?.seekTo(maxOf(0L, exo.currentPosition - 10_000L))
+                if (exo != null && exo.isCurrentMediaItemSeekable) {
+                    exo.seekTo(maxOf(0L, exo.currentPosition - 10_000L))
+                }
                 revealOsd(true)
                 true
             }
             KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> {
-                exo?.seekTo(exo.currentPosition + 10_000L)
+                if (exo != null && exo.isCurrentMediaItemSeekable) {
+                    val dur = exo.duration
+                    val target = exo.currentPosition + 10_000L
+                    exo.seekTo(if (dur > 0L) minOf(dur, target) else target)
+                }
                 revealOsd(true)
                 true
             }
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
                 if (exo != null) {
                     if (exo.isPlaying) exo.pause() else exo.play()
+                    updateStatusLine(exo)
                     revealOsd(exo.isPlaying)
                 }
                 true
             }
             else -> super.onKeyDown(keyCode, event)
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        hideSystemUi()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) hideSystemUi()
     }
 
     override fun onPause() {
