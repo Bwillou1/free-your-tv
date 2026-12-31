@@ -1062,6 +1062,7 @@ async function loadRegionContent(regionCode: string, restoreSavedState = false):
     status = 'verifying';
     render();
     const candidateOrder = new Map(candidates.map((channel, index) => [channel.id, index] as const));
+    let lastVerifyRenderAt = 0;
     await verifyActiveChannels(candidates, {
       concurrency: 8,
       maxActive: 60,
@@ -1077,7 +1078,11 @@ async function loadRegionContent(regionCode: string, restoreSavedState = false):
           const restored = channels.findIndex((c) => c.id === previousFocusedId);
           if (restored >= 0) focusedIndex = restored;
         }
-        render();
+        const now = Date.now();
+        if (now - lastVerifyRenderAt >= 180) {
+          lastVerifyRenderAt = now;
+          render();
+        }
       }
     });
     if (abort.signal.aborted) return;

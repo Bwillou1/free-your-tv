@@ -297,8 +297,23 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
     `;
   };
 
+  const getFocusedSelector = (): string | null => {
+    const active = document.activeElement as HTMLElement | null;
+    if (!active || !overlay.contains(active)) return null;
+    if (active.dataset.role) return `[data-role="${CSS.escape(active.dataset.role)}"]`;
+    if (active.dataset.locale) return `[data-locale="${CSS.escape(active.dataset.locale)}"]`;
+    if (active.dataset.wallpaper) return `[data-wallpaper="${CSS.escape(active.dataset.wallpaper)}"]`;
+    if (active.dataset.textScale) return `[data-text-scale="${CSS.escape(active.dataset.textScale)}"]`;
+    if (active.dataset.wallpaperInterval) {
+      return `[data-wallpaper-interval="${CSS.escape(active.dataset.wallpaperInterval)}"]`;
+    }
+    return null;
+  };
+
   const render = (): void => {
     if (destroyed) return;
+    const focusSelector = getFocusedSelector();
+    const scrollTop = overlay.scrollTop;
     overlay.innerHTML = template();
     const pseudonymElement = overlay.querySelector<HTMLElement>('[data-role="tv-pseudonym"]');
     if (pseudonymElement) pseudonymElement.textContent = props.getPseudonym() || t('profile.notSet');
@@ -306,6 +321,10 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
     updatePairing();
     updateShield();
     renderAndroidDetail();
+    overlay.scrollTop = scrollTop;
+    if (focusSelector) {
+      overlay.querySelector<HTMLElement>(focusSelector)?.focus({ preventScroll: true });
+    }
   };
 
   const bind = (): void => {
@@ -315,13 +334,14 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
         const locale = button.dataset.locale as Locale | undefined;
         if (!locale) return;
         props.onPreferencesChange({ locale });
-        render();
       });
     });
     overlay.querySelector<HTMLSelectElement>('[data-role="region"]')?.addEventListener('change', (event) => {
-      const select = event.currentTarget as HTMLSelectElement;
-      props.onPreferencesChange({ region: select.value });
-      render();
+      const region = (event.currentTarget as HTMLSelectElement).value;
+      // Defer re-render one tick so Android WebView closes the native <select> picker cleanly.
+      window.setTimeout(() => {
+        if (!destroyed) props.onPreferencesChange({ region });
+      }, 0);
     });
     overlay.querySelectorAll<HTMLImageElement>('.wallpaper-thumb img').forEach((img) => {
       img.addEventListener('error', () => {
