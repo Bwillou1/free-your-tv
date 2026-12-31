@@ -5,10 +5,13 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>profile.json Builder</title>
   <style>
-    body{margin:0;background:#09090b;color:#f4f4f5;font-family:system-ui,-apple-system,sans-serif;padding:28px 18px;max-width:760px;margin-inline:auto}
+    body{margin:0;background:#09090b;color:#f4f4f5;font-family:system-ui,-apple-system,sans-serif;padding:28px 18px;max-width:780px;margin-inline:auto}
     h1{font-size:26px;margin:0 0 8px}
     p{color:#a1a1aa;font-size:14px;line-height:1.5;margin:0 0 18px}
     .notice{background:#18181b;border:1px solid #3f3f46;border-radius:12px;padding:14px 16px;font-size:13px;color:#d4d4d8;margin-bottom:20px}
+    .drop{border:1px dashed #3f3f46;border-radius:12px;padding:16px;background:#111114;margin-bottom:18px;text-align:center}
+    .drop input{margin-top:8px;max-width:340px}
+    .status{font-size:13px;color:#a1a1aa;margin-top:8px}
     label{display:block;font-size:13px;color:#a1a1aa;margin:14px 0 6px}
     input,textarea{width:100%;box-sizing:border-box;background:#18181b;color:#f4f4f5;border:1px solid #27272a;border-radius:10px;padding:11px 12px;font-size:14px}
     textarea{min-height:90px;font-family:monospace;font-size:13px}
@@ -21,9 +24,15 @@
 </head>
 <body>
   <h1>Local profile.json Builder</h1>
-  <p>Build a personal <code>profile.json</code> in your browser without cloning or forking any repository. Everything stays on your device.</p>
+  <p>Build a personal <code>profile.json</code> in your browser without cloning or forking any repository. Everything runs locally on your device: nothing is uploaded to GitHub or any external server.</p>
   <div class="notice">
-    <strong>Responsibility and security notice:</strong> You are solely responsible for verifying that every stream you add is legally authorized in your jurisdiction. Untrusted stream URLs or playlists carry security risks (malware, phishing, malicious redirects, tracking). Official apps keep StreamGuard active and accept HTTPS streams without DRM or embedded credentials.
+    <strong>Responsibility and security notice:</strong> You are solely responsible for verifying that every stream you add is legally authorized in your jurisdiction. Untrusted stream URLs or playlists carry security risks (malware, phishing, malicious redirects, tracking). Official apps enforce StreamGuard (HTTPS streams only, no embedded credentials, no Xtream paths, and no DRM bypass).
+  </div>
+
+  <div class="drop" id="dropZone">
+    <div><strong>Import a local .m3u / .m3u8 file</strong> (parsed locally in your browser)</div>
+    <input type="file" id="m3uInput" accept=".m3u,.m3u8,text/plain,audio/x-mpegurl">
+    <div class="status" id="m3uStatus"></div>
   </div>
 
   <label for="blocklist">Extra blocklist (one domain or channel name per line)</label>
@@ -48,16 +57,89 @@
     const previewEl = document.getElementById('preview');
     const blocklistEl = document.getElementById('blocklist');
     const hiddenEl = document.getElementById('hidden');
+    const m3uInput = document.getElementById('m3uInput');
+    const m3uStatus = document.getElementById('m3uStatus');
 
-    function addRow(name = '', url = '', category = 'general') {
+    const CREDENTIAL_PARAMS = new Set(['username', 'password', 'pass', 'pwd']);
+    const XTREAM_RE = /(?:\/(get|player_api|panel_api)\.php$|^\/(live|movie|series)\/[^/]+\/[^/]+\/\d+)/i;
+
+    function isSafeHttpsUrl(raw) {
+      try {
+        const u = new URL(raw.trim());
+        if (u.protocol !== 'https:') return false;
+        if (u.username || u.password) return false;
+        if (XTREAM_RE.test(u.pathname)) return false;
+        for (const k of u.searchParams.keys()) {
+          if (CREDENTIAL_PARAMS.has(k.toLowerCase())) return false;
+        }
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function escapeAttr(val) {
+      return String(val || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function addRow(name = '', url = '', category = 'general', logo = '') {
       const row = document.createElement('div');
       row.className = 'row';
-      row.innerHTML = `<input placeholder="Name" value="${name}"><input placeholder="https://.../stream.m3u8" value="${url}"><input placeholder="Category" value="${category}"><button type="button" class="ghost">X</button>`;
+      row.dataset.logo = logo || '';
+      row.innerHTML = `<input placeholder="Name" value="${escapeAttr(name)}"><input placeholder="https://.../stream.m3u8" value="${escapeAttr(url)}"><input placeholder="Category" value="${escapeAttr(category)}"><button type="button" class="ghost">X</button>`;
       row.querySelector('button').onclick = () => { row.remove(); update(); };
       row.querySelectorAll('input').forEach(i => i.addEventListener('input', update));
       channelsEl.appendChild(row);
       update();
     }
+
+    function parseM3u(text) {
+      const lines = text.split(/\r?\n/);
+      let pendingName = '';
+      let pendingCategory = 'general';
+      let pendingLogo = '';
+      let added = 0;
+      let skipped = 0;
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) continue;
+        if (line.startsWith('#EXTINF:')) {
+          const comma = line.lastIndexOf(',');
+          pendingName = comma >= 0 ? line.slice(comma + 1).trim() : '';
+          const gMatch = line.match(/group-title="([^"]*)"/i);
+          pendingCategory = gMatch && gMatch[1].trim() ? gMatch[1].trim().toLowerCase() : 'general';
+          const lMatch = line.match(/tvg-logo="([^"]*)"/i);
+          pendingLogo = lMatch && lMatch[1].trim().startsWith('https://') && !lMatch[1].trim().toLowerCase().endsWith('.svg')
+            ? lMatch[1].trim()
+            : '';
+          continue;
+        }
+        if (line.startsWith('#')) continue;
+        if (!isSafeHttpsUrl(line)) {
+          skipped++;
+        } else {
+          const name = pendingName || new URL(line).hostname;
+          addRow(name, line, pendingCategory, pendingLogo);
+          added++;
+        }
+        pendingName = '';
+        pendingCategory = 'general';
+        pendingLogo = '';
+      }
+      return { added, skipped };
+    }
+
+    m3uInput.addEventListener('change', () => {
+      const file = m3uInput.files && m3uInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const { added, skipped } = parseM3u(String(reader.result || ''));
+        m3uStatus.textContent = `Imported ${added} HTTPS stream(s). Skipped ${skipped} non-HTTPS or restricted entry/entries.`;
+      };
+      reader.readAsText(file);
+    });
 
     function lines(val) {
       return val.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
@@ -70,8 +152,11 @@
         const name = inputs[0].value.trim();
         const url = inputs[1].value.trim();
         const category = inputs[2].value.trim() || 'general';
-        if (name && url.startsWith('https://')) {
-          customChannels.push({ name, url, category });
+        const logo = row.dataset.logo || '';
+        if (name && isSafeHttpsUrl(url)) {
+          const entry = { name, url, category };
+          if (logo) entry.logo = logo;
+          customChannels.push(entry);
         }
       });
       return {

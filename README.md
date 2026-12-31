@@ -145,4 +145,16 @@ cd roku && zip -r -X ../free-your-tv-roku.zip manifest source components data im
 
 MIT License. The application is free software; access to third-party services, content, and any subscriptions depends exclusively on each official provider.
 
+## Local Profile & Custom Builds (No Fork Needed)
+
+You can keep receiving official app updates while keeping your own channel overrides, hidden channels, and extra blocklist locally:
+
+1. Open the standalone browser builder (nothing is uploaded to GitHub or any server): https://bwillou1.github.io/free-your-tv/profile-builder.html
+2. Add your authorized HTTPS streams (or import a local `.m3u` / `.m3u8` file directly in your browser), optional `extraBlocklist`, and `hiddenChannels`, then download `profile.json`.
+3. On **Android TV / Google TV / Fire TV (`v1.0.6+`)**, open **Settings > Local profile** to start the temporary PIN-protected local Wi-Fi transfer page (`http://<TV_IP>:<PORT>`) and upload `profile.json` from your phone. Your profile lives in persistent app storage and survives normal app updates.
+
+> **Note:** Official builds enforce StreamGuard (`https://` streams only, no embedded credentials, no Xtream paths, and no DRM bypass). Rejected entries in a profile are skipped safely while valid entries keep working. You are solely responsible for verifying that every stream you add is authorized in your jurisdiction, and untrusted stream URLs, playlists, or third-party forks carry security risks.
+
+For developers maintaining a local self-hosted build or MIT fork, see `src/config/forkSources.ts` and `npm run build:local` (`scripts/local-builder.py`). Modified forks must preserve the MIT notice in `LICENSE` and remove `dev@williamguindon.me` and official `Bwillou1/free-your-tv` branding.
+
 If **free-your-tv** helped you reclaim your living room, consider giving it a ⭐ on GitHub so more households can discover it.
