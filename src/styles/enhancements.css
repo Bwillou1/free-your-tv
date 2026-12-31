@@ -1469,8 +1469,16 @@ html[data-text-scale='large'] .home-epg-programme strong {
 }
 
 /* Native Update Notification Modal with QR Code */
+.glass-modal-overlay,
 .update-modal-overlay {
+  position: fixed;
+  inset: 0;
   z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  background: rgba(9, 9, 11, 0.82);
 }
 
 .update-modal {

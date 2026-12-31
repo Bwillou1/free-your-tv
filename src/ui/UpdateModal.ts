@@ -89,7 +89,7 @@ export function openUpdateModal(info: UpdateInfo, onDismiss: () => void): Update
     if (buttons.length === 0) return;
     focusIdx = Math.max(0, Math.min(buttons.length - 1, idx));
     buttons.forEach((btn, i) => btn.classList.toggle('is-focused', i === focusIdx));
-    buttons[focusIdx].focus();
+    buttons[focusIdx].focus({ preventScroll: true });
   };
 
   const openBtn = overlay.querySelector<HTMLButtonElement>('[data-role="update-open"]');
