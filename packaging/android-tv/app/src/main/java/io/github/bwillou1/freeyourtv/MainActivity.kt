@@ -1,280 +1,408 @@
 package io.github.bwillou1.freeyourtv
 
-import android.annotation.SuppressLint
 import android.app.Activity
-import android.app.DownloadManager
-import android.content.BroadcastReceiver
-import android.content.Context
+import android.app.AlertDialog
 import android.content.Intent
-import android.content.IntentFilter
-import android.graphics.Bitmap
 import android.graphics.Color
-import android.net.Uri
-import android.os.Build
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.os.Environment
-import android.provider.Settings
-import android.view.KeyEvent
+import android.os.Handler
+import android.os.Looper
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.webkit.JavascriptInterface
-import android.webkit.WebChromeClient
-import android.webkit.WebResourceRequest
-import android.webkit.WebResourceResponse
-import android.webkit.WebSettings
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import android.widget.Toast
-import androidx.core.content.FileProvider
-import androidx.webkit.WebViewAssetLoader
-import java.io.File
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import io.github.bwillou1.freeyourtv.data.AppPrefs
+import io.github.bwillou1.freeyourtv.data.ChannelItem
+import io.github.bwillou1.freeyourtv.data.ImageLoader
+import io.github.bwillou1.freeyourtv.data.IptvRepository
+import io.github.bwillou1.freeyourtv.data.PrefsStore
+import io.github.bwillou1.freeyourtv.data.RemoteConfig
+import io.github.bwillou1.freeyourtv.data.Strings
+import io.github.bwillou1.freeyourtv.data.Updater
+import io.github.bwillou1.freeyourtv.ui.ChannelAdapter
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.concurrent.Executors
 
 /**
- * Self-contained full-screen native WebView shell for Android TV, Google TV, and Fire TV.
- * Serves the bundled web app via WebViewAssetLoader on a real HTTPS origin
- * (appassets.androidplatform.net) for instant boot, zero file:// CORS issues,
- * full Web Worker / HLS / IndexedDB support, native TV remote key mapping,
- * and optional 1-click self-update strictly from official GitHub Releases.
+ * 100% Native Kotlin OLED TV Launcher for Android TV, Google TV, and Fire TV.
+ * Zero WebView, zero Chromium overhead, native D-Pad focus, hardware Media3 ExoPlayer.
  */
 class MainActivity : Activity() {
 
-    private lateinit var webView: WebView
-    private lateinit var assetLoader: WebViewAssetLoader
-    private var activeDownloadId: Long = -1L
-    private var downloadReceiverRegistered = false
+    private lateinit var prefsStore: PrefsStore
+    private lateinit var prefs: AppPrefs
+    private var remoteConfig: RemoteConfig = RemoteConfig()
 
-    private companion object {
-        const val APP_HOST = "appassets.androidplatform.net"
-        const val APP_URL = "https://$APP_HOST/assets/www/index.html?platform=androidtv"
-        const val OFFICIAL_RELEASE_PREFIX = "https://github.com/Bwillou1/free-your-tv/releases/"
-        const val UPDATE_FILE_NAME = "free-your-tv-update.apk"
-    }
+    private lateinit var backdrop: ImageView
+    private lateinit var greetingText: TextView
+    private lateinit var clockText: TextView
+    private lateinit var dateText: TextView
+    private lateinit var wpCaption: TextView
+    private lateinit var activeTitle: TextView
+    private lateinit var statusText: TextView
+    private lateinit var dock: RecyclerView
+    private lateinit var settingsBtn: TextView
+    private lateinit var adapter: ChannelAdapter
 
-    private val downloadReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) {
-            val id = intent?.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L) ?: -1L
-            if (id == -1L || id != activeDownloadId) return
-            activeDownloadId = -1L
-            launchDownloadedApk()
+    private val worker = Executors.newSingleThreadExecutor()
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var loadGeneration = 0
+    private var updatePromptShown = false
+
+    private val clockRunnable = object : Runnable {
+        override fun run() {
+            updateClock()
+            mainHandler.postDelayed(this, 30_000L)
         }
     }
 
-    private inner class AndroidUpdaterBridge {
-        @JavascriptInterface
-        fun installUpdate(apkUrl: String): Boolean {
-            val clean = apkUrl.trim()
-            if (!isAllowedUpdateApkUrl(clean)) return false
-            runOnUiThread {
-                startApkDownload(clean)
-            }
-            return true
-        }
-    }
-
-    private fun isAllowedUpdateApkUrl(rawUrl: String): Boolean {
-        val uri = runCatching { Uri.parse(rawUrl) }.getOrNull() ?: return false
-        return uri.scheme == "https" &&
-            uri.host.equals("github.com", ignoreCase = true) &&
-            rawUrl.startsWith(OFFICIAL_RELEASE_PREFIX) &&
-            rawUrl.endsWith(".apk", ignoreCase = true)
-    }
-
-    private fun startApkDownload(apkUrl: String) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
-            Toast.makeText(this, "Allow unknown apps for FreeYourTV to install updates", Toast.LENGTH_LONG).show()
-            val intent = Intent(
-                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                Uri.parse("package:$packageName")
-            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            runCatching { startActivity(intent) }
-            return
-        }
-
-        val dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: return
-        val destFile = File(dir, UPDATE_FILE_NAME)
-        if (destFile.exists()) destFile.delete()
-
-        val request = DownloadManager.Request(Uri.parse(apkUrl))
-            .setTitle("FreeYourTV Update")
-            .setDescription("Downloading latest release...")
-            .setMimeType("application/vnd.android.package-archive")
-            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            .setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, UPDATE_FILE_NAME)
-
-        val dm = getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager ?: return
-        activeDownloadId = dm.enqueue(request)
-        Toast.makeText(this, "Downloading FreeYourTV update...", Toast.LENGTH_SHORT).show()
-    }
-
-    private fun launchDownloadedApk() {
-        val dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: return
-        val apkFile = File(dir, UPDATE_FILE_NAME)
-        if (!apkFile.exists()) {
-            Toast.makeText(this, "Update download failed", Toast.LENGTH_SHORT).show()
-            return
-        }
-        val apkUri = FileProvider.getUriForFile(this, "$packageName.fileprovider", apkFile)
-        val installIntent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(apkUri, "application/vnd.android.package-archive")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        runCatching { startActivity(installIntent) }
-            .onFailure {
-                Toast.makeText(this, "Could not launch installer", Toast.LENGTH_SHORT).show()
-            }
-    }
-
-    @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         hideSystemUi()
 
-        val filter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(downloadReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
-        } else {
-            @Suppress("DEPRECATION")
-            registerReceiver(downloadReceiver, filter)
-        }
-        downloadReceiverRegistered = true
+        prefsStore = PrefsStore(this)
+        prefs = prefsStore.load()
 
-        assetLoader = WebViewAssetLoader.Builder()
-            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
-            .build()
-
-        webView = WebView(this).apply {
-            setBackgroundColor(Color.parseColor("#09090B"))
-            isFocusable = true
-            isFocusableInTouchMode = true
-            addJavascriptInterface(AndroidUpdaterBridge(), "AndroidUpdater")
-            webChromeClient = object : WebChromeClient() {
-                override fun getDefaultVideoPoster(): Bitmap {
-                    return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
-                }
-            }
-            webViewClient = object : WebViewClient() {
-                override fun shouldInterceptRequest(
-                    view: WebView,
-                    request: WebResourceRequest
-                ): WebResourceResponse? {
-                    return assetLoader.shouldInterceptRequest(request.url)
-                }
-
-                override fun shouldOverrideUrlLoading(
-                    view: WebView?,
-                    request: WebResourceRequest?
-                ): Boolean {
-                    val uri = request?.url ?: return true
-                    val host = uri.host.orEmpty().lowercase()
-                    return !(uri.scheme == "https" && (host == APP_HOST || host == "bwillou1.github.io"))
-                }
-            }
-            val appVersion = runCatching {
-                packageManager.getPackageInfo(packageName, 0).versionName
-            }.getOrNull() ?: "1.0.4"
-            settings.apply {
-                javaScriptEnabled = true
-                domStorageEnabled = true
-                mediaPlaybackRequiresUserGesture = false
-                cacheMode = WebSettings.LOAD_DEFAULT
-                mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-                allowFileAccess = false
-                allowContentAccess = false
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    safeBrowsingEnabled = true
-                }
-                userAgentString = "$userAgentString FreeYourTV/$appVersion AndroidTV"
-            }
-        }
-
-        setContentView(webView)
-        webView.requestFocus()
-
-        if (savedInstanceState == null) {
-            webView.loadUrl(APP_URL)
-        } else {
-            webView.restoreState(savedInstanceState)
-        }
+        setContentView(buildUi())
+        updateClock()
+        loadEverything()
     }
 
     override fun onResume() {
         super.onResume()
-        webView.onResume()
-        webView.resumeTimers()
         hideSystemUi()
+        mainHandler.removeCallbacks(clockRunnable)
+        mainHandler.post(clockRunnable)
     }
 
     override fun onPause() {
-        webView.onPause()
-        webView.pauseTimers()
+        mainHandler.removeCallbacks(clockRunnable)
         super.onPause()
     }
 
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        webView.saveState(outState)
+    override fun onDestroy() {
+        mainHandler.removeCallbacks(clockRunnable)
+        worker.shutdownNow()
+        Updater.unregister(this)
+        super.onDestroy()
     }
 
-    private fun dispatchWebKey(key: String, keyCode: Int) {
-        val js = """
-            (function() {
-              var ev = new KeyboardEvent('keydown', {
-                key: '$key',
-                code: '$key',
-                keyCode: $keyCode,
-                bubbles: true,
-                cancelable: true
-              });
-              document.dispatchEvent(ev);
-            })();
-        """.trimIndent()
-        webView.evaluateJavascript(js, null)
-    }
-
-    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        return when (keyCode) {
-            KeyEvent.KEYCODE_BACK -> {
-                dispatchWebKey("Escape", 27)
-                true
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_SETTINGS && resultCode == RESULT_OK) {
+            val prev = prefs
+            prefs = prefsStore.load()
+            updateClock()
+            applyWallpaper()
+            settingsBtn.text = Strings.t(prefs.locale, "settings")
+            if (prev.region != prefs.region) {
+                loadEverything()
             }
-            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
-                dispatchWebKey("MediaPlayPause", 179)
-                true
-            }
-            KeyEvent.KEYCODE_MEDIA_PLAY -> {
-                dispatchWebKey("MediaPlay", 126)
-                true
-            }
-            KeyEvent.KEYCODE_MEDIA_PAUSE -> {
-                dispatchWebKey("MediaPause", 127)
-                true
-            }
-            KeyEvent.KEYCODE_MEDIA_REWIND -> {
-                dispatchWebKey("ArrowLeft", 37)
-                true
-            }
-            KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> {
-                dispatchWebKey("ArrowRight", 39)
-                true
-            }
-            KeyEvent.KEYCODE_CHANNEL_UP -> {
-                dispatchWebKey("ArrowUp", 38)
-                true
-            }
-            KeyEvent.KEYCODE_CHANNEL_DOWN -> {
-                dispatchWebKey("ArrowDown", 40)
-                true
-            }
-            else -> super.onKeyDown(keyCode, event)
         }
     }
 
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) hideSystemUi()
+    private fun buildUi(): View {
+        val d = resources.displayMetrics.density
+        val root = FrameLayout(this).apply {
+            setBackgroundColor(Color.parseColor("#09090B"))
+        }
+
+        backdrop = ImageView(this).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        }
+        root.addView(backdrop)
+
+        val scrim = View(this).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(
+                    Color.parseColor("#99090B0F"),
+                    Color.parseColor("#33090B0F"),
+                    Color.parseColor("#CC090B0F")
+                )
+            )
+            layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        }
+        root.addView(scrim)
+
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((52 * d).toInt(), (36 * d).toInt(), (52 * d).toInt(), (36 * d).toInt())
+            layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        }
+
+        // Top header bar
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+
+        val leftHeader = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+
+        greetingText = TextView(this).apply {
+            textSize = 13f
+            letterSpacing = 0.14f
+            setTextColor(Color.parseColor("#CCFFFFFF"))
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        }
+
+        val clockRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        clockText = TextView(this).apply {
+            textSize = 44f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+        }
+        dateText = TextView(this).apply {
+            textSize = 16f
+            letterSpacing = 0.08f
+            setTextColor(Color.parseColor("#D4D4D8"))
+            setPadding((18 * d).toInt(), (6 * d).toInt(), 0, 0)
+        }
+        clockRow.addView(clockText)
+        clockRow.addView(dateText)
+        leftHeader.addView(greetingText)
+        leftHeader.addView(clockRow)
+
+        val rightHeader = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        wpCaption = TextView(this).apply {
+            textSize = 14f
+            setTextColor(Color.parseColor("#CCFFFFFF"))
+            setPadding(0, 0, (18 * d).toInt(), 0)
+        }
+        settingsBtn = TextView(this).apply {
+            text = Strings.t(prefs.locale, "settings")
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            setPadding((20 * d).toInt(), (10 * d).toInt(), (20 * d).toInt(), (10 * d).toInt())
+            isFocusable = true
+            isFocusableInTouchMode = true
+            background = pillBg(false, d)
+            setOnFocusChangeListener { v, hasFocus -> v.background = pillBg(hasFocus, d) }
+            setOnClickListener { openSettings() }
+        }
+        rightHeader.addView(wpCaption)
+        rightHeader.addView(settingsBtn)
+
+        header.addView(leftHeader)
+        header.addView(rightHeader)
+        content.addView(header)
+
+        // Flexible spacer pushes active channel + dock cleanly to the bottom third
+        content.addView(View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(1, 0, 1f)
+        })
+
+        activeTitle = TextView(this).apply {
+            textSize = 32f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            setShadowLayer(12f, 0f, 4f, Color.parseColor("#AA000000"))
+        }
+        statusText = TextView(this).apply {
+            textSize = 15f
+            setTextColor(Color.parseColor("#D4D4D8"))
+            setPadding(0, (4 * d).toInt(), 0, (14 * d).toInt())
+        }
+        content.addView(activeTitle)
+        content.addView(statusText)
+
+        // Horizontal channel dock
+        adapter = ChannelAdapter(
+            onFocus = { ch, _ ->
+                activeTitle.text = ch.name
+                statusText.text = "${Strings.t(prefs.locale, "live")}  •  ${ch.country}  •  ${ch.category.replaceFirstChar { it.uppercase() }}"
+            },
+            onClick = { _, pos ->
+                openPlayer(pos)
+            }
+        )
+        dock = RecyclerView(this).apply {
+            layoutManager = LinearLayoutManager(this@MainActivity, LinearLayoutManager.HORIZONTAL, false)
+            this.adapter = this@MainActivity.adapter
+            clipToPadding = false
+            setPadding((10 * d).toInt(), (10 * d).toInt(), (10 * d).toInt(), (10 * d).toInt())
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 20 * d
+                setColor(Color.parseColor("#C809090B"))
+                setStroke((1 * d).toInt(), Color.parseColor("#24FFFFFF"))
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                (168 * d).toInt()
+            )
+        }
+        content.addView(dock)
+        root.addView(content)
+        return root
+    }
+
+    private fun pillBg(focused: Boolean, d: Float): GradientDrawable {
+        return GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 999 * d
+            setColor(if (focused) Color.parseColor("#F4F4F5") else Color.parseColor("#9918181B"))
+            setStroke((1.5f * d).toInt(), if (focused) Color.WHITE else Color.parseColor("#44FFFFFF"))
+        }.also {
+            if (::settingsBtn.isInitialized) {
+                settingsBtn.setTextColor(if (focused) Color.parseColor("#09090B") else Color.WHITE)
+            }
+        }
+    }
+
+    private fun updateClock() {
+        val loc = Locale(prefs.locale)
+        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        greetingText.text = when {
+            hour < 12 -> Strings.t(prefs.locale, "morning")
+            hour < 18 -> Strings.t(prefs.locale, "afternoon")
+            else -> Strings.t(prefs.locale, "evening")
+        }
+        val timeFmt = if (prefs.locale == "en") "h:mm a" else "HH:mm"
+        clockText.text = SimpleDateFormat(timeFmt, loc).format(Date())
+        dateText.text = SimpleDateFormat("EEE d MMM", loc).format(Date()).uppercase(loc)
+    }
+
+    private fun applyWallpaper() {
+        val list = remoteConfig.wallpapers
+        if (list.isEmpty()) return
+        val idx = ((prefs.wallpaperIndex % list.size) + list.size) % list.size
+        val item = list[idx]
+        wpCaption.text = item.caption
+        ImageLoader.load(backdrop, item.url, maxDim = 1280)
+    }
+
+    private fun loadEverything() {
+        val gen = ++loadGeneration
+        adapter.submitList(emptyList())
+        activeTitle.text = "FreeYourTV"
+        statusText.text = Strings.t(prefs.locale, "loading")
+
+        worker.execute {
+            val cfg = IptvRepository.loadConfig(prefs.locale)
+            if (gen != loadGeneration) return@execute
+            remoteConfig = cfg
+            mainHandler.post {
+                applyWallpaper()
+                maybeShowUpdateDialog(cfg)
+            }
+            if (!cfg.enabled || !cfg.androidTvEnabled) {
+                mainHandler.post {
+                    statusText.text = Strings.t(prefs.locale, "disabled")
+                }
+                return@execute
+            }
+            val guard = IptvRepository.buildGuard(cfg)
+            var firstFocused = false
+            val verified = IptvRepository.fetchVerifiedChannels(
+                config = cfg,
+                guard = guard,
+                region = prefs.region,
+                maxActive = 36
+            ) { ch ->
+                if (gen != loadGeneration) return@fetchVerifiedChannels
+                mainHandler.post {
+                    if (gen != loadGeneration) return@post
+                    adapter.append(ch)
+                    if (!firstFocused) {
+                        firstFocused = true
+                        activeTitle.text = ch.name
+                        statusText.text = "${Strings.t(prefs.locale, "live")}  •  ${ch.country}  •  ${ch.category.replaceFirstChar { it.uppercase() }}"
+                        dock.post { dock.findViewHolderForAdapterPosition(0)?.itemView?.requestFocus() }
+                    }
+                }
+            }
+            if (gen != loadGeneration) return@execute
+            if (verified.isEmpty()) {
+                mainHandler.post {
+                    statusText.text = Strings.t(prefs.locale, "empty")
+                    settingsBtn.requestFocus()
+                }
+            }
+        }
+    }
+
+    private fun maybeShowUpdateDialog(cfg: RemoteConfig) {
+        if (updatePromptShown) return
+        val upd = cfg.update ?: return
+        val currentVersion = runCatching {
+            packageManager.getPackageInfo(packageName, 0).versionName
+        }.getOrNull() ?: "2.0.0"
+        val hasNewer = Updater.isNewer(upd.latestVersion, currentVersion)
+        val belowMin = Updater.isNewer(upd.minVersion, currentVersion)
+        if (!hasNewer && !belowMin) return
+        val forced = belowMin || upd.forced
+        updatePromptShown = true
+
+        val builder = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("${Strings.t(prefs.locale, "updateReady")} (v${upd.latestVersion})")
+            .setMessage(upd.reason.ifBlank { "A newer version is available." })
+            .setCancelable(!forced)
+        val apkUrl = upd.apkUrl
+        if (!apkUrl.isNullOrBlank()) {
+            builder.setPositiveButton("Update Now") { _, _ ->
+                Updater.startUpdate(this, apkUrl)
+            }
+        }
+        if (!forced) {
+            builder.setNegativeButton(Strings.t(prefs.locale, "close"), null)
+        }
+        builder.show()
+    }
+
+    private fun openPlayer(startIndex: Int) {
+        val list = ArrayList(adapter.getItems())
+        if (list.isEmpty()) return
+        val intent = Intent(this, PlayerActivity::class.java).apply {
+            putExtra(PlayerActivity.EXTRA_CHANNELS, list)
+            putExtra(PlayerActivity.EXTRA_INDEX, startIndex)
+            putExtra(PlayerActivity.EXTRA_LOCALE, prefs.locale)
+        }
+        startActivity(intent)
+    }
+
+    private fun openSettings() {
+        val captions = ArrayList(remoteConfig.wallpapers.map { it.caption })
+        val intent = Intent(this, SettingsActivity::class.java).apply {
+            putStringArrayListExtra(SettingsActivity.EXTRA_WALLPAPERS, captions)
+            putExtra(SettingsActivity.EXTRA_UPDATE_VERSION, remoteConfig.update?.latestVersion)
+            putExtra(SettingsActivity.EXTRA_UPDATE_APK, remoteConfig.update?.apkUrl)
+        }
+        @Suppress("DEPRECATION")
+        startActivityForResult(intent, REQ_SETTINGS)
     }
 
     @Suppress("DEPRECATION")
@@ -289,15 +417,7 @@ class MainActivity : Activity() {
         )
     }
 
-    override fun onDestroy() {
-        if (downloadReceiverRegistered) {
-            runCatching { unregisterReceiver(downloadReceiver) }
-            downloadReceiverRegistered = false
-        }
-        (webView.parent as? ViewGroup)?.removeView(webView)
-        webView.stopLoading()
-        webView.removeAllViews()
-        webView.destroy()
-        super.onDestroy()
+    companion object {
+        private const val REQ_SETTINGS = 1001
     }
 }

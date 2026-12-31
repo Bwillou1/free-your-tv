@@ -51,9 +51,6 @@ jobs:
           TAG="${GITHUB_REF_NAME#refs/tags/}"
           if [ -z "$TAG" ] || [ "$TAG" = "main" ]; then TAG="dev"; fi
           mkdir -p release-assets
-          rm -rf packaging/android-tv/app/src/main/assets/www
-          mkdir -p packaging/android-tv/app/src/main/assets/www
-          cp -r dist/. packaging/android-tv/app/src/main/assets/www/
           gradle -p packaging/android-tv assembleDebug --no-daemon
           cp packaging/android-tv/app/build/outputs/apk/debug/app-debug.apk "release-assets/free-your-tv-android-tv-${TAG}.apk"
 
