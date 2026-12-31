@@ -1,19 +1,19 @@
 {
   "enabled": true,
-  "version": "1.0.5",
+  "version": "1.0.6",
   "minAppVersion": "1.0.0",
   "update": {
     "enabled": true,
-    "latestVersion": "1.0.5",
+    "latestVersion": "1.0.6",
     "minVersion": "1.0.0",
     "force": false,
     "releaseUrl": "https://github.com/Bwillou1/free-your-tv/releases/latest",
-    "apkUrl": "https://github.com/Bwillou1/free-your-tv/releases/download/v1.0.5/free-your-tv-android-tv-v1.0.5.apk",
+    "apkUrl": "https://github.com/Bwillou1/free-your-tv/releases/download/v1.0.6/free-your-tv-android-tv-v1.0.6.apk",
     "reason": {
-      "en": "Android TV and Fire TV are now 100% native Kotlin + Media3 ExoPlayer (zero WebView, ~8x less memory, crisp PNG logos, SSRF redirect guard). Previous WebView releases v1.0.4 and v1.0.3 remain available on GitHub.",
-      "fr": "Android TV et Fire TV passent en 100 % natif Kotlin + Media3 ExoPlayer (zéro WebView, ~8x moins de mémoire, logos PNG nets, protection SSRF). Les anciennes versions WebView v1.0.4 et v1.0.3 restent disponibles sur GitHub.",
-      "es": "Android TV y Fire TV ahora son 100 % nativos en Kotlin + Media3 ExoPlayer (sin WebView, ~8x menos memoria, logos PNG nítidos, protección SSRF). Las versiones anteriores v1.0.4 y v1.0.3 siguen disponibles en GitHub.",
-      "de": "Android TV und Fire TV sind jetzt 100 % nativ in Kotlin + Media3 ExoPlayer (ohne WebView, ~8x weniger Speicher, scharfe PNG-Logos, SSRF-Schutz). Ältere Versionen v1.0.4 und v1.0.3 bleiben auf GitHub verfügbar."
+      "en": "Android TV and Fire TV now include instant cache, regional channel ranking, Roku-style horizontal TV Guide, and PIN-protected local profile.json transfer over Wi-Fi (survives app updates).",
+      "fr": "Android TV et Fire TV ajoutent le cache instantané, le classement régional, le Guide TV horaire style Roku et le profil local profile.json par Wi-Fi avec code PIN (conservé lors des mises à jour).",
+      "es": "Android TV y Fire TV incluyen caché instantáneo, orden regional, guía horaria estilo Roku y perfil local profile.json por Wi-Fi con PIN (se conserva en actualizaciones).",
+      "de": "Android TV und Fire TV bieten Sofort-Cache, regionale Sortierung, Roku-Programmführer und PIN-geschützten lokalen profile.json-Transfer über WLAN (bleibt bei Updates erhalten)."
     }
   },
   "requireDisclaimerVersion": "2026-12-29",
