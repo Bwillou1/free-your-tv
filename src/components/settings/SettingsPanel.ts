@@ -537,11 +537,39 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
     if (focusable.length === 0) return;
     event.preventDefault();
     const activeIndex = focusable.indexOf(active as HTMLElement);
-    const offset = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1;
-    const nextIndex = activeIndex < 0
-      ? offset > 0 ? 0 : focusable.length - 1
-      : Math.max(0, Math.min(focusable.length - 1, activeIndex + offset));
-    const next = focusable[nextIndex];
+    let next: HTMLElement | undefined;
+    if (activeIndex < 0) {
+      next = event.key === 'ArrowRight' || event.key === 'ArrowDown'
+        ? focusable[0]
+        : focusable[focusable.length - 1];
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      const offset = event.key === 'ArrowRight' ? 1 : -1;
+      const nextIndex = Math.max(0, Math.min(focusable.length - 1, activeIndex + offset));
+      next = focusable[nextIndex];
+    } else {
+      const curRect = active!.getBoundingClientRect();
+      const curCenterX = curRect.left + curRect.width / 2;
+      const isDown = event.key === 'ArrowDown';
+      const candidates = focusable
+        .map((el) => ({ el, rect: el.getBoundingClientRect() }))
+        .filter(({ el, rect }) =>
+          el !== active &&
+          (isDown ? rect.top >= curRect.top + 8 : rect.bottom <= curRect.bottom - 8)
+        );
+      if (candidates.length > 0) {
+        candidates.sort((a, b) => {
+          const dyA = isDown ? a.rect.top - curRect.bottom : curRect.top - a.rect.bottom;
+          const dyB = isDown ? b.rect.top - curRect.bottom : curRect.top - b.rect.bottom;
+          const rowDiff = Math.abs(dyA - dyB);
+          if (rowDiff > 16) return dyA - dyB;
+          const dxA = Math.abs(a.rect.left + a.rect.width / 2 - curCenterX);
+          const dxB = Math.abs(b.rect.left + b.rect.width / 2 - curCenterX);
+          return dxA - dxB;
+        });
+        next = candidates[0].el;
+      }
+    }
+    if (!next) return;
     focusElement(next);
     scrollElementIntoView(next, false);
   };

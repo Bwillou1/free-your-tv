@@ -520,6 +520,46 @@ export function openPlayerOverlay(
       }
     }
 
+    if (miniGuideOpen) {
+      const items = Array.from(miniGuideTrack.querySelectorAll<HTMLButtonElement>('.mini-guide-item'));
+      if (items.length > 0 && (event.key === 'ArrowLeft' || event.key === 'ArrowRight' || event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+        const idx = items.indexOf(document.activeElement as HTMLButtonElement);
+        const delta = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1;
+        const nextIdx = idx < 0 ? 0 : Math.max(0, Math.min(items.length - 1, idx + delta));
+        focusElement(items[nextIdx]);
+        items[nextIdx].scrollIntoView({ block: 'nearest', inline: 'center' });
+        return;
+      }
+    }
+
+    const activeEl = document.activeElement as HTMLElement | null;
+    const inControls = Boolean(activeEl && (controlsBar.contains(activeEl) || topBar.contains(activeEl)));
+    if (inControls && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+      const barButtons = [
+        backBtn,
+        ...Array.from(controlsBar.querySelectorAll<HTMLButtonElement>('button'))
+      ].filter((btn) => !btn.hidden && btn.style.display !== 'none' && btn.tabIndex >= 0);
+      const idx = barButtons.indexOf(activeEl as HTMLButtonElement);
+      if (idx >= 0) {
+        const delta = event.key === 'ArrowRight' ? 1 : -1;
+        const nextIdx = Math.max(0, Math.min(barButtons.length - 1, idx + delta));
+        focusElement(barButtons[nextIdx]);
+        return;
+      }
+    }
+    if (inControls && event.key === 'ArrowDown' && topBar.contains(activeEl)) {
+      focusElement(playPauseBtn);
+      return;
+    }
+    if (inControls && event.key === 'ArrowUp' && controlsBar.contains(activeEl)) {
+      focusElement(backBtn);
+      return;
+    }
+    if (!inControls && event.key === 'ArrowDown' && !overlay.classList.contains('hud-hidden')) {
+      focusElement(playPauseBtn);
+      return;
+    }
+
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       seekBy(event.key === 'ArrowRight' ? 10 : -10);
       return;
