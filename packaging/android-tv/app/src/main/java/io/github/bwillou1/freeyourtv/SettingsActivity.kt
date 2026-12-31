@@ -17,6 +17,7 @@ import android.widget.TextView
 import android.widget.Toast
 import io.github.bwillou1.freeyourtv.data.AppPrefs
 import io.github.bwillou1.freeyourtv.data.LocalProfile
+import io.github.bwillou1.freeyourtv.data.LocalProfileServer
 import io.github.bwillou1.freeyourtv.data.PrefsStore
 import io.github.bwillou1.freeyourtv.data.SUPPORTED_LOCALES
 import io.github.bwillou1.freeyourtv.data.SUPPORTED_REGIONS
@@ -30,6 +31,7 @@ class SettingsActivity : Activity() {
     private var wallpapers: List<String> = emptyList()
     private var updateVersion: String? = null
     private var updateApk: String? = null
+    private var profileServer: LocalProfileServer? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,6 +52,12 @@ class SettingsActivity : Activity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) hideSystemUi()
+    }
+
+    override fun onDestroy() {
+        profileServer?.stop()
+        profileServer = null
+        super.onDestroy()
     }
 
     private fun render(focusIdx: Int = 0) {
@@ -156,15 +164,30 @@ class SettingsActivity : Activity() {
     }
 
     private fun showProfileDialog(returnFocusIdx: Int) {
+        profileServer?.stop()
+        val server = LocalProfileServer(this, prefs.locale) {
+            runOnUiThread {
+                setResult(RESULT_OK)
+                Toast.makeText(this, Strings.t(prefs.locale, "profileSaved"), Toast.LENGTH_SHORT).show()
+                render(returnFocusIdx)
+            }
+        }
+        val started = server.start()
+        if (started) profileServer = server
+
+        val lanInfo = if (started) {
+            "\n\nWi-Fi: ${server.getDisplayUrl()}  •  PIN: ${server.pin}"
+        } else ""
+
         val input = EditText(this).apply {
             hint = "https://example.com/profile.json"
             setText(LocalProfile.getProfileUrl(this@SettingsActivity))
             setSingleLine(true)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
         }
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setTitle(Strings.t(prefs.locale, "profileNoticeTitle"))
-            .setMessage(Strings.t(prefs.locale, "profileNoticeBody"))
+            .setMessage(Strings.t(prefs.locale, "profileNoticeBody") + lanInfo)
             .setView(input)
             .setPositiveButton(Strings.t(prefs.locale, "save")) { _, _ ->
                 val raw = input.text.toString().trim()
@@ -189,7 +212,12 @@ class SettingsActivity : Activity() {
                 render(returnFocusIdx)
             }
             .setNegativeButton(Strings.t(prefs.locale, "cancel"), null)
-            .show()
+            .setOnDismissListener {
+                profileServer?.stop()
+                profileServer = null
+            }
+            .create()
+        dialog.show()
     }
 
     private fun makeRow(d: Float, label: String, onClick: () -> Unit): View {

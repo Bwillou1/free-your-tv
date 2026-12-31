@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>profile.json Builder</title>
+  <style>
+    body{margin:0;background:#09090b;color:#f4f4f5;font-family:system-ui,-apple-system,sans-serif;padding:28px 18px;max-width:760px;margin-inline:auto}
+    h1{font-size:26px;margin:0 0 8px}
+    p{color:#a1a1aa;font-size:14px;line-height:1.5;margin:0 0 18px}
+    .notice{background:#18181b;border:1px solid #3f3f46;border-radius:12px;padding:14px 16px;font-size:13px;color:#d4d4d8;margin-bottom:20px}
+    label{display:block;font-size:13px;color:#a1a1aa;margin:14px 0 6px}
+    input,textarea{width:100%;box-sizing:border-box;background:#18181b;color:#f4f4f5;border:1px solid #27272a;border-radius:10px;padding:11px 12px;font-size:14px}
+    textarea{min-height:90px;font-family:monospace;font-size:13px}
+    .row{display:grid;grid-template-columns:1fr 2fr 1fr auto;gap:8px;margin-bottom:8px}
+    button{background:#f4f4f5;color:#09090b;border:0;border-radius:10px;padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer}
+    button.ghost{background:#27272a;color:#f4f4f5}
+    .actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+    pre{background:#111114;border:1px solid #27272a;border-radius:10px;padding:14px;overflow:auto;font-size:12px;color:#d4d4d8;margin-top:16px}
+  </style>
+</head>
+<body>
+  <h1>Local profile.json Builder</h1>
+  <p>Build a personal <code>profile.json</code> in your browser without cloning or forking any repository. Everything stays on your device.</p>
+  <div class="notice">
+    <strong>Responsibility and security notice:</strong> You are solely responsible for verifying that every stream you add is legally authorized in your jurisdiction. Untrusted stream URLs or playlists carry security risks (malware, phishing, malicious redirects, tracking). Official apps keep StreamGuard active and accept HTTPS streams without DRM or embedded credentials.
+  </div>
+
+  <label for="blocklist">Extra blocklist (one domain or channel name per line)</label>
+  <textarea id="blocklist" placeholder="example.com&#10;Unwanted Channel"></textarea>
+
+  <label for="hidden">Hidden channels (one channel name per line)</label>
+  <textarea id="hidden" placeholder="Channel Name To Hide"></textarea>
+
+  <label>Custom HTTPS channels</label>
+  <div id="channels"></div>
+  <button type="button" class="ghost" id="addBtn">+ Add channel</button>
+
+  <div class="actions">
+    <button type="button" id="downloadBtn">Download profile.json</button>
+    <button type="button" class="ghost" id="copyBtn">Copy JSON</button>
+  </div>
+
+  <pre id="preview"></pre>
+
+  <script>
+    const channelsEl = document.getElementById('channels');
+    const previewEl = document.getElementById('preview');
+    const blocklistEl = document.getElementById('blocklist');
+    const hiddenEl = document.getElementById('hidden');
+
+    function addRow(name = '', url = '', category = 'general') {
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.innerHTML = `<input placeholder="Name" value="${name}"><input placeholder="https://.../stream.m3u8" value="${url}"><input placeholder="Category" value="${category}"><button type="button" class="ghost">X</button>`;
+      row.querySelector('button').onclick = () => { row.remove(); update(); };
+      row.querySelectorAll('input').forEach(i => i.addEventListener('input', update));
+      channelsEl.appendChild(row);
+      update();
+    }
+
+    function lines(val) {
+      return val.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    }
+
+    function buildObject() {
+      const customChannels = [];
+      channelsEl.querySelectorAll('.row').forEach(row => {
+        const inputs = row.querySelectorAll('input');
+        const name = inputs[0].value.trim();
+        const url = inputs[1].value.trim();
+        const category = inputs[2].value.trim() || 'general';
+        if (name && url.startsWith('https://')) {
+          customChannels.push({ name, url, category });
+        }
+      });
+      return {
+        extraBlocklist: lines(blocklistEl.value),
+        hiddenChannels: lines(hiddenEl.value),
+        customChannels
+      };
+    }
+
+    function update() {
+      previewEl.textContent = JSON.stringify(buildObject(), null, 2);
+    }
+
+    document.getElementById('addBtn').onclick = () => addRow();
+    blocklistEl.addEventListener('input', update);
+    hiddenEl.addEventListener('input', update);
+
+    document.getElementById('downloadBtn').onclick = () => {
+      const blob = new Blob([JSON.stringify(buildObject(), null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'profile.json';
+      a.click();
+    };
+
+    document.getElementById('copyBtn').onclick = async () => {
+      await navigator.clipboard.writeText(JSON.stringify(buildObject(), null, 2));
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy JSON'; }, 1500);
+    };
+
+    addRow();
+  </script>
+</body>
+</html>
