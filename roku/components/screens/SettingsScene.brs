@@ -88,6 +88,29 @@ sub renderList(keepFocusIdx = -1 as integer)
     addRow(root, t("settings.wallpaper") + ":  " + wpName)
     addRow(root, t("nav.pair") + " (QR)")
     addRow(root, "GitHub: Bwillou1/free-your-tv (QR)")
+    profUrl = loadProfileUrl()
+    profLbl = "Local profile"
+    if m.prefs.locale = "fr" then
+        profLbl = "Profil local"
+    else if m.prefs.locale = "es" then
+        profLbl = "Perfil local"
+    else if m.prefs.locale = "de" then
+        profLbl = "Lokales Profil"
+    end if
+    if profUrl <> "" then
+        profLbl = profLbl + ":  " + Left(profUrl, 34)
+    else
+        if m.prefs.locale = "fr" then
+            profLbl = profLbl + ":  Aucun"
+        else if m.prefs.locale = "es" then
+            profLbl = profLbl + ":  Ninguno"
+        else if m.prefs.locale = "de" then
+            profLbl = profLbl + ":  Keines"
+        else
+            profLbl = profLbl + ":  None"
+        end if
+    end if
+    addRow(root, profLbl)
     addRow(root, t("settings.clearData"))
     addRow(root, t("settings.close"))
     m.list.content = root
@@ -143,11 +166,76 @@ sub onSettingSelected()
         ' GitHub repository QR code modal.
         m.top.openGithubQr = true
     else if idx = 5 then
+        ' Local profile.json HTTPS URL dialog (survives app updates).
+        openProfileDialog()
+    else if idx = 6 then
         ' Clear all local data - two-click confirmation.
         runClearData()
-    else if idx = 6 then
+    else if idx = 7 then
         close()
     end if
+end sub
+
+sub openProfileDialog()
+    dlg = CreateObject("roSGNode", "StandardKeyboardDialog")
+    loc = m.prefs.locale
+    if loc = "fr" then
+        dlg.title = "Profil local (profile.json)"
+        dlg.message = ["Entrez l'URL HTTPS de votre profile.json (ex. depuis profile-builder.html). Vous etes seul responsable des flux ajoutes et de la securite."]
+        dlg.buttons = ["Enregistrer", "Effacer", "Annuler"]
+    else if loc = "es" then
+        dlg.title = "Perfil local (profile.json)"
+        dlg.message = ["Introduce la URL HTTPS de tu profile.json. Eres el unico responsable de los flujos agregados y de la seguridad."]
+        dlg.buttons = ["Guardar", "Borrar", "Cancelar"]
+    else if loc = "de" then
+        dlg.title = "Lokales Profil (profile.json)"
+        dlg.message = ["Gib die HTTPS-URL deiner profile.json ein. Du bist allein verantwortlich fuer Rechtmaessigkeit und Sicherheit."]
+        dlg.buttons = ["Speichern", "Loeschen", "Abbrechen"]
+    else
+        dlg.title = "Local profile (profile.json)"
+        dlg.message = ["Enter the HTTPS URL of your profile.json (from profile-builder.html). You are solely responsible for added streams and security risks."]
+        dlg.buttons = ["Save", "Clear", "Cancel"]
+    end if
+    dlg.text = loadProfileUrl()
+    dlg.observeField("buttonSelected", "onProfileDialogButton")
+    m.profileDialog = dlg
+    m.top.getScene().dialog = dlg
+end sub
+
+sub onProfileDialogButton()
+    dlg = m.profileDialog
+    if dlg = invalid then
+        return
+    end if
+    btn = dlg.buttonSelected
+    entered = trimStr(toStr(dlg.text))
+    m.top.getScene().dialog = invalid
+    m.profileDialog = invalid
+
+    if btn = 0 then
+        if entered = "" then
+            clearProfileUrl()
+            setStatus("Profile cleared")
+            renderList(5)
+            m.top.profileChanged = false
+            m.top.profileChanged = true
+        else if isValidProfileHttpsUrl(entered) then
+            saveProfileUrl(entered)
+            setStatus("Profile saved")
+            renderList(5)
+            m.top.profileChanged = false
+            m.top.profileChanged = true
+        else
+            setStatus("Invalid HTTPS URL")
+        end if
+    else if btn = 1 then
+        clearProfileUrl()
+        setStatus("Profile cleared")
+        renderList(5)
+        m.top.profileChanged = false
+        m.top.profileChanged = true
+    end if
+    m.list.setFocus(true)
 end sub
 
 ' ---- Clear all local data (two-click confirm) ----
@@ -158,14 +246,17 @@ sub runClearData()
     else
         m.clearArmed = false
         clearAllLocalData()
+        clearProfileUrl()
         m.prefs = loadPrefs()
         setLocale(m.prefs.locale)
         savePrefs(m.prefs)
-        renderList(5)
+        renderList(6)
         setStatus(t("settings.clearDataDone"))
         m.top.headerRefresh = true
         m.top.regionChanged = true
         m.top.wallpaperChanged = true
+        m.top.profileChanged = false
+        m.top.profileChanged = true
     end if
 end sub
 

@@ -331,10 +331,57 @@ sub onChannelsLoaded()
         return
     end if
 
-    m.allChannels = channels
-    m.top.allChannels = channels
+    m.rawChannels = channels
+    if m.profileData = invalid then
+        m.profileData = {}
+    end if
+    merged = applyProfileToChannels(m.rawChannels, m.profileData, m.prefs.region)
+    m.allChannels = merged
+    m.top.allChannels = merged
     m.shortcuts = getWebTvShortcuts(m.prefs.region)
     rebuildDock()
+    if m.profileTask = invalid then
+        reloadProfile()
+    end if
+end sub
+
+sub reloadProfile()
+    url = loadProfileUrl()
+    if url = "" then
+        m.profileData = {}
+        if m.rawChannels <> invalid and m.rawChannels.Count() > 0 then
+            merged = applyProfileToChannels(m.rawChannels, m.profileData, m.prefs.region)
+            m.allChannels = merged
+            m.top.allChannels = merged
+            rebuildDock()
+        end if
+        return
+    end if
+    if m.profileTask <> invalid then
+        m.profileTask.control = "STOP"
+    end if
+    task = CreateObject("roSGNode", "ProfileFetchTask")
+    task.profileUrl = url
+    task.observeField("status", "onProfileLoaded")
+    m.profileTask = task
+    task.control = "RUN"
+end sub
+
+sub onProfileLoaded()
+    if m.profileTask = invalid then
+        return
+    end if
+    if m.profileTask.status = "ok" then
+        m.profileData = m.profileTask.profileData
+    else
+        m.profileData = {}
+    end if
+    if m.rawChannels <> invalid and m.rawChannels.Count() > 0 then
+        merged = applyProfileToChannels(m.rawChannels, m.profileData, m.prefs.region)
+        m.allChannels = merged
+        m.top.allChannels = merged
+        rebuildDock()
+    end if
 end sub
 
 sub rebuildDock()

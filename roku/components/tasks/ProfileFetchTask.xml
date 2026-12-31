@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="ProfileFetchTask" extends="Task">
+  <interface>
+    <field id="profileUrl" type="string" value="" />
+    <field id="profileData" type="associativearray" />
+    <field id="status" type="string" value="" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/source/utils/strings.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/profile.brs" />
+  <script type="text/brightscript" uri="pkg:/components/tasks/ProfileFetchTask.brs" />
+</component>

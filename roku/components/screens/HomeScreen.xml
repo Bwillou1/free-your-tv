@@ -10,6 +10,7 @@
     <function name="onPrefsReady" />
     <function name="setHomeFocusZone" />
     <function name="startFetch" />
+    <function name="reloadProfile" />
     <function name="applyWallpaper" />
     <function name="updateHeader" />
     <function name="handleKey" />
@@ -18,6 +19,7 @@
   <script type="text/brightscript" uri="pkg:/source/utils/strings.brs" />
   <script type="text/brightscript" uri="pkg:/source/utils/i18n.brs" />
   <script type="text/brightscript" uri="pkg:/source/utils/storage.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/profile.brs" />
   <script type="text/brightscript" uri="pkg:/source/utils/wallpapers.brs" />
   <script type="text/brightscript" uri="pkg:/source/utils/apps.brs" />
   <script type="text/brightscript" uri="pkg:/components/screens/HomeScreen.brs" />

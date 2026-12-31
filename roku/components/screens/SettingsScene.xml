@@ -8,6 +8,7 @@
     <field id="openWallpaperPicker" type="boolean" value="false" />
     <field id="openPairing" type="boolean" value="false" />
     <field id="openGithubQr" type="boolean" value="false" />
+    <field id="profileChanged" type="boolean" value="false" />
     <field id="headerRefresh" type="boolean" value="false" />
     <function name="open" />
     <function name="handleKey" />
@@ -16,6 +17,7 @@
   <script type="text/brightscript" uri="pkg:/source/utils/strings.brs" />
   <script type="text/brightscript" uri="pkg:/source/utils/i18n.brs" />
   <script type="text/brightscript" uri="pkg:/source/utils/storage.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/profile.brs" />
   <script type="text/brightscript" uri="pkg:/source/utils/wallpapers.brs" />
   <script type="text/brightscript" uri="pkg:/components/screens/SettingsScene.brs" />
   <children>

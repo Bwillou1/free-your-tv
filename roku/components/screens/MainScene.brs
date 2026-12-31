@@ -55,6 +55,7 @@ sub init()
     m.settings.observeField("openWallpaperPicker", "onOpenWallpaperPickerRequested")
     m.settings.observeField("openPairing", "onOpenPairingRequested")
     m.settings.observeField("openGithubQr", "onOpenGithubQrRequested")
+    m.settings.observeField("profileChanged", "onProfileChangedRequested")
     m.settings.observeField("headerRefresh", "onHeaderRefreshRequested")
 
     ' --- Wire TV Guide / Catalogue overlay ---
@@ -286,6 +287,10 @@ end sub
 
 sub onHeaderRefreshRequested()
     m.home.callFunc("updateHeader")
+end sub
+
+sub onProfileChangedRequested()
+    m.home.callFunc("reloadProfile")
 end sub
 
 ' ---- Settings -> Pairing ----
