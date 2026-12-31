@@ -302,7 +302,9 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
     if (!active || !overlay.contains(active)) return null;
     if (active.dataset.role) return `[data-role="${CSS.escape(active.dataset.role)}"]`;
     if (active.dataset.locale) return `[data-locale="${CSS.escape(active.dataset.locale)}"]`;
-    if (active.dataset.wallpaper) return `[data-wallpaper="${CSS.escape(active.dataset.wallpaper)}"]`;
+    if (active.dataset.wallpaperIndex) {
+      return `[data-wallpaper-index="${CSS.escape(active.dataset.wallpaperIndex)}"]`;
+    }
     if (active.dataset.textScale) return `[data-text-scale="${CSS.escape(active.dataset.textScale)}"]`;
     if (active.dataset.wallpaperInterval) {
       return `[data-wallpaper-interval="${CSS.escape(active.dataset.wallpaperInterval)}"]`;
@@ -391,23 +393,24 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
       void props.onClearLocalData();
     });
     overlay.querySelector<HTMLSelectElement>('[data-role="text-scale"]')?.addEventListener('change', (event) => {
-      const select = event.currentTarget as HTMLSelectElement;
-      props.onPreferencesChange({ textScale: select.value as TvPreferencesPatch['textScale'] });
-      render();
+      const value = (event.currentTarget as HTMLSelectElement).value as TvPreferencesPatch['textScale'];
+      window.setTimeout(() => {
+        if (!destroyed) props.onPreferencesChange({ textScale: value });
+      }, 0);
     });
     overlay.querySelectorAll<HTMLButtonElement>('[data-wallpaper-index]').forEach((button) => {
       button.addEventListener('click', () => {
         const idx = Number(button.dataset.wallpaperIndex);
         if (Number.isInteger(idx)) {
           props.onPreferencesChange({ wallpaperIndex: idx });
-          render();
         }
       });
     });
     overlay.querySelector<HTMLSelectElement>('[data-role="wallpaper-interval"]')?.addEventListener('change', (event) => {
-      const select = event.currentTarget as HTMLSelectElement;
-      props.onPreferencesChange({ wallpaperIntervalMinutes: Number(select.value) });
-      render();
+      const value = Number((event.currentTarget as HTMLSelectElement).value);
+      window.setTimeout(() => {
+        if (!destroyed) props.onPreferencesChange({ wallpaperIntervalMinutes: value });
+      }, 0);
     });
     overlay.querySelector('[data-role="screensaver"]')?.addEventListener('click', () => {
       props.onClose();
