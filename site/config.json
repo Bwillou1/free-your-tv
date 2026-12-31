@@ -1,18 +1,18 @@
 {
   "enabled": true,
-  "version": "1.0.1",
+  "version": "1.0.4",
   "minAppVersion": "1.0.0",
   "update": {
     "enabled": true,
-    "latestVersion": "1.0.1",
+    "latestVersion": "1.0.4",
     "minVersion": "1.0.0",
     "force": false,
     "releaseUrl": "https://github.com/Bwillou1/free-your-tv/releases/latest",
     "reason": {
-      "en": "",
-      "fr": "",
-      "es": "",
-      "de": ""
+      "en": "Major Fire TV / Android TV / webOS performance fixes, 2D D-Pad navigation in Settings and player, memory/OOM hardening, and security updates.",
+      "fr": "Gros correctifs de fluidité sur Fire TV / Android TV / webOS, navigation D-Pad 2D dans les Réglages et le lecteur, protection mémoire et mises à jour de sécurité.",
+      "es": "Mejoras importantes de fluidez en Fire TV / Android TV / webOS, navegación D-Pad 2D en Ajustes y reproductor, protección de memoria y seguridad.",
+      "de": "Große Performance-Verbesserungen für Fire TV / Android TV / webOS, 2D-D-Pad-Navigation in Einstellungen und Player, Speicherschutz und Sicherheitsupdates."
     }
   },
   "requireDisclaimerVersion": "2026-12-29",
