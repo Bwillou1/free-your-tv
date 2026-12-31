@@ -211,9 +211,12 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
         if (previewFallback) previewFallback.hidden = false;
       });
     }
-    const isTizen = document.documentElement.classList.contains('platform-tizen');
+    const isLiteTv =
+      document.documentElement.classList.contains('platform-tizen') ||
+      document.documentElement.classList.contains('platform-webos') ||
+      document.documentElement.classList.contains('platform-androidtv');
     const videoEl = preview.querySelector<HTMLVideoElement>('[data-role="guide-video"]');
-    if (videoEl && !isTizen) {
+    if (videoEl && !isLiteTv) {
       previewTimer = window.setTimeout(() => {
         if (destroyed || previewChannelId !== channel.id) return;
         previewPlayer = playHlsStream(
@@ -457,8 +460,15 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
 
   // Load real epg.pw schedules in the background and update rows smoothly.
   const loadSchedulesFor = (list: LiveChannel[]): void => {
+    const isLiteTv =
+      document.documentElement.classList.contains('platform-tizen') ||
+      document.documentElement.classList.contains('platform-webos') ||
+      document.documentElement.classList.contains('platform-androidtv');
+    const batch = isLiteTv
+      ? list.slice(windowOffset, windowOffset + 12)
+      : list.slice(0, 80);
     void Promise.all(
-      list.slice(0, 80).map(async (channel) => {
+      batch.map(async (channel) => {
         if (scheduleMap.has(channel.id)) return;
         const progs = await getProgrammeSchedule(channel, Date.now(), 8).catch(() => [] as Programme[]);
         if (destroyed) return;

@@ -56,6 +56,21 @@
   overflow: hidden;
 }
 
+/* Keep the TV Guide header compact on Smart TVs so more channel rows fit on screen */
+html.platform-androidtv .tvguide-preview,
+html.platform-webos .tvguide-preview,
+html.platform-tizen .tvguide-preview {
+  flex: 0 0 132px;
+  padding: 12px 28px;
+  gap: 18px;
+}
+
+html.platform-androidtv .tvguide-preview-art,
+html.platform-webos .tvguide-preview-art,
+html.platform-tizen .tvguide-preview-art {
+  flex: 0 0 180px;
+}
+
 .tvguide-preview-logo {
   max-width: 72%;
   max-height: 62%;
