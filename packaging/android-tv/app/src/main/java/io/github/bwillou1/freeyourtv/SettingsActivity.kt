@@ -1,18 +1,22 @@
 package io.github.bwillou1.freeyourtv
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.text.InputType
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import io.github.bwillou1.freeyourtv.data.AppPrefs
+import io.github.bwillou1.freeyourtv.data.LocalProfile
 import io.github.bwillou1.freeyourtv.data.PrefsStore
 import io.github.bwillou1.freeyourtv.data.SUPPORTED_LOCALES
 import io.github.bwillou1.freeyourtv.data.SUPPORTED_REGIONS
@@ -102,6 +106,19 @@ class SettingsActivity : Activity() {
             })
         }
 
+        // Local profile row (zero recompilation, survives app updates, StreamGuard enforced)
+        val savedProfileUrl = LocalProfile.getProfileUrl(this)
+        val hasLocalFile = LocalProfile.localFile(this)?.exists() == true
+        val profileStatus = when {
+            hasLocalFile -> "profile.json"
+            savedProfileUrl.isNotBlank() -> savedProfileUrl.removePrefix("https://").take(36)
+            else -> Strings.t(prefs.locale, "profileNone")
+        }
+        val profileIdx = rows.size
+        rows.add(makeRow(d, "${Strings.t(prefs.locale, "profile")}:  $profileStatus") {
+            showProfileDialog(profileIdx)
+        })
+
         // Update row
         val curVersion = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "2.0.0"
         val hasNewer = updateVersion != null && Updater.isNewer(updateVersion!!, curVersion) && !updateApk.isNullOrBlank()
@@ -136,6 +153,43 @@ class SettingsActivity : Activity() {
         scroll.addView(root)
         setContentView(scroll)
         rows.getOrNull(focusIdx)?.post { rows.getOrNull(focusIdx)?.requestFocus() }
+    }
+
+    private fun showProfileDialog(returnFocusIdx: Int) {
+        val input = EditText(this).apply {
+            hint = "https://example.com/profile.json"
+            setText(LocalProfile.getProfileUrl(this@SettingsActivity))
+            setSingleLine(true)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+        }
+        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle(Strings.t(prefs.locale, "profileNoticeTitle"))
+            .setMessage(Strings.t(prefs.locale, "profileNoticeBody"))
+            .setView(input)
+            .setPositiveButton(Strings.t(prefs.locale, "save")) { _, _ ->
+                val raw = input.text.toString().trim()
+                if (raw.isEmpty()) {
+                    LocalProfile.clear(this)
+                    setResult(RESULT_OK)
+                    Toast.makeText(this, Strings.t(prefs.locale, "profileCleared"), Toast.LENGTH_SHORT).show()
+                    render(returnFocusIdx)
+                } else if (LocalProfile.isValidProfileUrl(raw)) {
+                    LocalProfile.setProfileUrl(this, raw)
+                    setResult(RESULT_OK)
+                    Toast.makeText(this, Strings.t(prefs.locale, "profileSaved"), Toast.LENGTH_SHORT).show()
+                    render(returnFocusIdx)
+                } else {
+                    Toast.makeText(this, Strings.t(prefs.locale, "profileInvalid"), Toast.LENGTH_LONG).show()
+                }
+            }
+            .setNeutralButton(Strings.t(prefs.locale, "profileClear")) { _, _ ->
+                LocalProfile.clear(this)
+                setResult(RESULT_OK)
+                Toast.makeText(this, Strings.t(prefs.locale, "profileCleared"), Toast.LENGTH_SHORT).show()
+                render(returnFocusIdx)
+            }
+            .setNegativeButton(Strings.t(prefs.locale, "cancel"), null)
+            .show()
     }
 
     private fun makeRow(d: Float, label: String, onClick: () -> Unit): View {

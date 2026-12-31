@@ -27,8 +27,10 @@ import io.github.bwillou1.freeyourtv.data.ChannelItem
 import io.github.bwillou1.freeyourtv.data.EpgRepository
 import io.github.bwillou1.freeyourtv.data.ImageLoader
 import io.github.bwillou1.freeyourtv.data.IptvRepository
+import io.github.bwillou1.freeyourtv.data.LocalProfile
 import io.github.bwillou1.freeyourtv.data.PrefsStore
 import io.github.bwillou1.freeyourtv.data.RemoteConfig
+import io.github.bwillou1.freeyourtv.data.StreamGuard
 import io.github.bwillou1.freeyourtv.data.Strings
 import io.github.bwillou1.freeyourtv.data.Updater
 import io.github.bwillou1.freeyourtv.ui.ChannelAdapter
@@ -74,6 +76,7 @@ class MainActivity : Activity() {
     private var updatePromptShown = false
     private var updateDialog: AlertDialog? = null
     private var userInteracted = false
+    private var lastProfileKey = ""
 
     private val clockRunnable = object : Runnable {
         override fun run() {
@@ -90,6 +93,7 @@ class MainActivity : Activity() {
 
         prefsStore = PrefsStore(this)
         prefs = prefsStore.load()
+        lastProfileKey = currentProfileKey()
 
         setContentView(buildUi())
         updateClock()
@@ -141,10 +145,18 @@ class MainActivity : Activity() {
             applyWallpaper()
             guideBtn.text = Strings.t(prefs.locale, "guide")
             settingsBtn.text = Strings.t(prefs.locale, "settings")
-            if (prev.region != prefs.region || prev.locale != prefs.locale) {
+            val newProfileKey = currentProfileKey()
+            if (prev.region != prefs.region || prev.locale != prefs.locale || newProfileKey != lastProfileKey) {
+                lastProfileKey = newProfileKey
                 loadEverything()
             }
         }
+    }
+
+    private fun currentProfileKey(): String {
+        val f = LocalProfile.localFile(this)
+        val fileSig = if (f != null && f.exists()) "${f.length()}:${f.lastModified()}" else "none"
+        return "${LocalProfile.getProfileUrl(this)}|$fileSig"
     }
 
     private fun buildUi(): View {
@@ -532,6 +544,7 @@ class MainActivity : Activity() {
             }
 
             val guard = IptvRepository.buildGuard(cfg)
+            val profile = LocalProfile.load(this@MainActivity, guard, regionSnapshot)
             var firstAdded = cached.isNotEmpty()
             val streamIntoUi = cached.isEmpty()
 
@@ -544,6 +557,7 @@ class MainActivity : Activity() {
                 isCancelled = { gen != loadGeneration || isDestroyed }
             ) { ch ->
                 if (gen != loadGeneration || !streamIntoUi) return@fetchVerifiedChannels
+                if (StreamGuard.normalize(ch.name) in profile.hiddenChannels) return@fetchVerifiedChannels
                 mainHandler.post {
                     if (gen != loadGeneration || isFinishing || isDestroyed) return@post
                     adapter.append(ch)
@@ -562,12 +576,15 @@ class MainActivity : Activity() {
                 }
             }
             if (gen != loadGeneration) return@execute
-            if (verified.isNotEmpty()) {
-                ChannelCache.save(this@MainActivity, regionSnapshot, localeSnapshot, verified)
+            val merged = (profile.customChannels + verified)
+                .filter { StreamGuard.normalize(it.name) !in profile.hiddenChannels }
+                .distinctBy { it.id }
+            if (merged.isNotEmpty()) {
+                ChannelCache.save(this@MainActivity, regionSnapshot, localeSnapshot, merged)
                 mainHandler.post {
                     if (gen != loadGeneration || isFinishing || isDestroyed) return@post
-                    adapter.submitList(verified)
-                    val first = verified[0]
+                    adapter.submitList(merged)
+                    val first = merged[0]
                     if (currentFocusedChannel == null || !streamIntoUi) {
                         currentFocusedChannel = first
                         activeTitle.text = first.name
