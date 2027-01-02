@@ -112,6 +112,8 @@
     document.addEventListener('keydown', onKeyDown, false);
     document.addEventListener('webOSRelaunch', function () {
       if (global.focus) global.focus();
+      // Notify the app to revalidate TTL-cached data on relaunch.
+      document.dispatchEvent(new CustomEvent('fytv:relaunch', { bubbles: true }));
     }, false);
   }
 
