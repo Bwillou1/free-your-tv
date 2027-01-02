@@ -25,6 +25,12 @@ sub run()
         return
     end if
 
+    ' Destination policy (F2): validate before any request is issued.
+    if not isAllowedStreamDestinationUrl(url) then
+        m.top.reason = "destination"
+        return
+    end if
+
     xfer = CreateObject("roUrlTransfer")
     xfer.SetUrl(url)
     xfer.AddHeader("Cache-Control", "no-store")
@@ -34,6 +40,21 @@ sub run()
     if raw = invalid or raw = "" then
         m.top.reason = "network"
         return
+    end if
+
+    statusCode = xfer.GetResponseCode()
+    if statusCode < 200 or statusCode > 299 then
+        m.top.reason = "http"
+        return
+    end if
+
+    ' Re-validate if the transfer followed a redirect to a new URL.
+    finalUrl = xfer.GetUrl()
+    if finalUrl <> invalid and finalUrl <> "" and finalUrl <> url then
+        if not isAllowedStreamDestinationUrl(finalUrl) then
+            m.top.reason = "destination"
+            return
+        end if
     end if
 
     trimmed = LCase(trimStr(raw))

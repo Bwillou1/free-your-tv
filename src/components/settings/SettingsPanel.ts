@@ -5,6 +5,7 @@ import { WALLPAPERS } from '../../config/wallpapers';
 import {
   WALLPAPER_INTERVAL_OPTIONS,
   TEXT_SCALE_OPTIONS,
+  VIDEO_QUALITY_OPTIONS,
   type TvPreferences,
   type TvPreferencesPatch
 } from '../../core/preferences';
@@ -12,8 +13,8 @@ import { getLocale, SUPPORTED_LOCALES, t, type Locale } from '../../i18n';
 import { getRemoteUrl } from '../../pwa/paths';
 import type { PairingStatus } from '../../sync/PairingTypes';
 import type { RemoteCommand } from '../../sync/protocol';
-import { buildPairingUrl, formatShortPairCode, resetPairToken } from '../../sync/protocol';
-import type { TvPairingController } from '../../sync/TvPairingController';
+import { buildPairingUrl, formatShortPairCode } from '../../sync/protocol';
+import type { PendingPairingRequest, TvPairingController } from '../../sync/TvPairingController';
 import {
   addCustomStream,
   clearCustomStreams,
@@ -45,7 +46,6 @@ export interface SettingsPanelProps {
   onClearLocalData: () => Promise<void>;
   onSynchronizeShield: () => void;
   onOpenScreensaver: () => void;
-  onStopPairing: () => void;
   onRemoteCommand: (command: RemoteCommand, value?: string) => void;
   onClose: () => void;
 }
@@ -64,7 +64,7 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
   overlay.className = 'modal-overlay settings-overlay';
   document.body.appendChild(overlay);
 
-  const pairingUrl = buildPairingUrl(props.pairing.payload, getRemoteUrl().toString());
+  let pairingUrl = '';
   let advancedOpen = false;
   let pairingOpen = false;
   let androidSection: AndroidSection = 'tv';
@@ -73,6 +73,10 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
   let pairingStatus: PairingStatus = 'connecting';
   let qrDataUrl = '';
   let repoQrDataUrl = '';
+  let verificationCode = 'TV';
+  let pendingRequest: PendingPairingRequest | null = null;
+  let pairingTokenExpiresAt: number | undefined;
+  let pairingQrGeneration = 0;
   const branding = getBranding();
   let shieldStatus = props.getShieldStatus();
   let destroyed = false;
@@ -82,9 +86,13 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
 
   let pairingQrError = false;
 
-  const startPairingIfNeeded = (): void => {
-    if (pairingStarted) return;
-    pairingStarted = true;
+  const refreshPairingQr = (): void => {
+    const payload = props.pairing.payload;
+    if (!payload.pairToken) return;
+    pairingTokenExpiresAt = payload.expiresAt;
+    pairingUrl = buildPairingUrl(payload, getRemoteUrl().toString());
+    const generation = ++pairingQrGeneration;
+    qrDataUrl = '';
     pairingQrError = false;
     void toDataURL(pairingUrl, {
       width: 240,
@@ -93,19 +101,36 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
       color: { dark: '#09090b', light: '#ffffff' }
     })
       .then((dataUrl) => {
+        if (destroyed || generation !== pairingQrGeneration) return;
         qrDataUrl = dataUrl;
         pairingQrError = false;
         updatePairing();
       })
       .catch(() => {
+        if (destroyed || generation !== pairingQrGeneration) return;
         qrDataUrl = '';
         pairingQrError = true;
         updatePairing();
       });
-    void props.pairing.start();
+    void formatShortPairCode(payload.pairToken, payload.tvPublicKey)
+      .then((code) => {
+        if (destroyed || generation !== pairingQrGeneration) return;
+        verificationCode = code;
+        updatePairing();
+      })
+      .catch(() => undefined);
   };
 
-  const shortPairCode = (): string => formatShortPairCode(props.pairing.payload.pairToken);
+  const startPairingIfNeeded = (): void => {
+    if (pairingStarted) return;
+    pairingStarted = true;
+    // Opening the pairing screen issues a fresh TTL-bound token (F1); the
+    // payload subscription below regenerates the QR when it rotates.
+    props.pairing.openPairingWindow();
+    refreshPairingQr();
+  };
+
+  const shortPairCode = (): string => verificationCode;
 
   const template = (): string => {
     const activeLocale = getLocale();
@@ -140,6 +165,14 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
             </select>
           </div>
           <div class="settings-row">
+            <label for="settings-video-quality">${t('settings.videoQuality')}</label>
+            <select id="settings-video-quality" class="settings-select" data-role="video-quality">
+              ${VIDEO_QUALITY_OPTIONS.map(
+                (quality) => `<option value="${quality}" ${quality === preferences.videoQuality ? 'selected' : ''}>${t(`settings.videoQualityOption.${quality}`)}</option>`
+              ).join('')}
+            </select>
+          </div>
+          <div class="settings-row">
             <label for="settings-text-scale">${t('settings.textSize')}</label>
             <select id="settings-text-scale" class="settings-select" data-role="text-scale">
               ${TEXT_SCALE_OPTIONS.map(
@@ -166,10 +199,20 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
                 <p class="glass-modal-text">${t('pairing.subtitle')}</p>
                 <span class="pairing-code-label">${t('pairing.session')}</span>
                 <strong class="pairing-session-value" data-role="pairing-session">${shortPairCode()}</strong>
+                ${pairingTokenExpiresAt ? `<span class="pairing-code-label">${t('pairing.expiresIn', { minutes: Math.max(1, Math.ceil((pairingTokenExpiresAt - Date.now()) / 60_000)) })}</span>` : ''}
                 ${pseudonym ? `<span class="pairing-code-label">${t('profile.label')}</span><strong class="pairing-session-value" data-role="tv-pseudonym">${escapeHtml(pseudonym)}</strong>` : ''}
                 <button type="button" class="settings-action" data-role="copy-link">${t('pairing.copy')}</button>
               </div>
             </div>
+            ${pendingRequest ? `
+            <div class="settings-pairing-consent" role="alertdialog" aria-label="${t('pairing.consentTitle')}">
+              <strong>${t('pairing.consentTitle')}</strong>
+              <p class="glass-modal-text">${t('pairing.consentBody', { code: `${pendingRequest.publicKey.slice(0, 8)}…${pendingRequest.publicKey.slice(-4)}` })}</p>
+              <div class="settings-pairing-consent-actions">
+                <button type="button" class="settings-action" data-role="accept-pairing">${t('pairing.accept')}</button>
+                <button type="button" class="settings-action settings-action-quiet" data-role="reject-pairing">${t('pairing.reject')}</button>
+              </div>
+            </div>` : ''}
             <button type="button" class="settings-action settings-action-quiet" data-role="stop-pairing">${t('settings.stopPairing')}</button>
           </div>
 
@@ -395,6 +438,12 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
       render();
       void props.onClearLocalData();
     });
+    overlay.querySelector<HTMLSelectElement>('[data-role="video-quality"]')?.addEventListener('change', (event) => {
+      const value = (event.currentTarget as HTMLSelectElement).value as TvPreferencesPatch['videoQuality'];
+      window.setTimeout(() => {
+        if (!destroyed) props.onPreferencesChange({ videoQuality: value });
+      }, 0);
+    });
     overlay.querySelector<HTMLSelectElement>('[data-role="text-scale"]')?.addEventListener('change', (event) => {
       const value = (event.currentTarget as HTMLSelectElement).value as TvPreferencesPatch['textScale'];
       window.setTimeout(() => {
@@ -435,17 +484,35 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
     });
     overlay.querySelector('[data-role="toggle-pairing"]')?.addEventListener('click', () => {
       pairingOpen = !pairingOpen;
-      if (pairingOpen) startPairingIfNeeded();
+      if (pairingOpen) {
+        startPairingIfNeeded();
+      } else {
+        pairingStarted = false;
+        props.pairing.closePairingWindow();
+      }
       render();
       updatePairing();
     });
+    overlay.querySelector('[data-role="accept-pairing"]')?.addEventListener('click', () => {
+      props.pairing.acceptPendingPairing();
+      render();
+    });
+    overlay.querySelector('[data-role="reject-pairing"]')?.addEventListener('click', () => {
+      props.pairing.rejectPendingPairing();
+      render();
+    });
     overlay.querySelector('[data-role="stop-pairing"]')?.addEventListener('click', () => {
-      resetPairToken();
-      props.onStopPairing();
+      // Revoke the authorized phone + bootstrap token from Settings (F1).
+      props.pairing.revokePairing();
+      pairingStarted = false;
+      pairingOpen = false;
+      pairingTokenExpiresAt = undefined;
+      render();
     });
     overlay.querySelector('[data-role="copy-link"]')?.addEventListener('click', () => {
       if (!navigator.clipboard) return;
-      void navigator.clipboard.writeText(pairingUrl).then(() => {
+      const urlToCopy = pairingUrl || buildPairingUrl(props.pairing.payload, getRemoteUrl().toString());
+      void navigator.clipboard.writeText(urlToCopy).then(() => {
         const button = overlay.querySelector<HTMLButtonElement>('[data-role="copy-link"]');
         if (button) button.textContent = t('pairing.copied');
       });
@@ -584,6 +651,15 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
     pairingStatus = status;
     updatePairing();
   });
+  const unsubscribePending = props.pairing.subscribePairingRequests((request) => {
+    pendingRequest = request;
+    if (!destroyed) render();
+  });
+  const unsubscribePayload = props.pairing.subscribePairingPayload((payload) => {
+    if (!payload.pairToken) return;
+    pairingTokenExpiresAt = payload.expiresAt;
+    if (pairingOpen) refreshPairingQr();
+  });
   const unsubscribeShield = subscribeToStreamGuard((status) => {
     shieldStatus = status;
     updateShield();
@@ -612,7 +688,12 @@ export function openSettingsPanel(props: SettingsPanelProps): SettingsPanelHandl
       destroyed = true;
       window.removeEventListener('keydown', onNavigationKey);
       unsubscribe();
+      unsubscribePending();
+      unsubscribePayload();
       unsubscribeShield();
+      // Leaving Settings closes the pairing window and revokes its token;
+      // an authorized phone stays connected on the restricted filter.
+      props.pairing.closePairingWindow();
       overlay.remove();
     },
     refresh: render

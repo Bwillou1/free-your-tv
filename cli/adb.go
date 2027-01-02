@@ -1,12 +1,17 @@
 package main
 
 import (
+	"bufio"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"strings"
 	"time"
@@ -17,6 +22,25 @@ const (
 	androidActivity = ".MainActivity"
 	githubRepo      = "Bwillou1/free-your-tv"
 )
+
+// assumeYes is set by --yes/-y. Without it, direct CLI commands require an
+// explicit interactive confirmation before ADB connect/install actions.
+var assumeYes = false
+
+var stdinReader = bufio.NewReader(os.Stdin)
+
+func confirmAction(prompt string) bool {
+	if assumeYes {
+		return true
+	}
+	fmt.Fprintf(os.Stderr, "%s [y/N]: ", prompt)
+	answer, err := stdinReader.ReadString('\n')
+	if err != nil && strings.TrimSpace(answer) == "" {
+		return false
+	}
+	answer = strings.ToLower(strings.TrimSpace(answer))
+	return answer == "y" || answer == "yes"
+}
 
 type adbDevice struct {
 	Serial string
@@ -111,7 +135,7 @@ func fetchLatestAPKURL() (string, error) {
 			return a.URL, nil
 		}
 	}
-	return "https://github.com/" + githubRepo + "/releases/latest/download/free-your-tv-android-tv-v1.0.1.apk", nil
+	return "", fmt.Errorf("no Android APK asset found in the latest GitHub Release")
 }
 
 func downloadFile(url, dest string) error {
@@ -131,6 +155,82 @@ func downloadFile(url, dest string) error {
 	defer f.Close()
 	_, err = io.Copy(f, resp.Body)
 	return err
+}
+
+func sha256File(filePath string) (string, error) {
+	f, err := os.Open(filePath)
+	if err != nil {
+		return "", err
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
+}
+
+func fetchExpectedSHA256(downloadURL, filename string) (string, error) {
+	parsed, err := url.Parse(downloadURL)
+	if err != nil {
+		return "", err
+	}
+	if parsed.Scheme != "https" || parsed.Host == "" {
+		return "", fmt.Errorf("refusing non-HTTPS APK URL")
+	}
+	dir := path.Dir(parsed.Path)
+	sumsURL := parsed.Scheme + "://" + parsed.Host + path.Join(dir, "SHA256SUMS.txt")
+	client := &http.Client{Timeout: 15 * time.Second}
+	resp, err := client.Get(sumsURL)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("HTTP %d fetching SHA256SUMS.txt", resp.StatusCode)
+	}
+	body, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if err != nil {
+		return "", err
+	}
+	for _, line := range strings.Split(string(body), "\n") {
+		fields := strings.Fields(strings.TrimSpace(line))
+		if len(fields) >= 2 && fields[1] == filename && len(fields[0]) == 64 {
+			if _, err := hex.DecodeString(fields[0]); err == nil {
+				return strings.ToLower(fields[0]), nil
+			}
+		}
+	}
+	return "", fmt.Errorf("no SHA-256 entry for %s in SHA256SUMS.txt", filename)
+}
+
+// downloadVerifiedFile downloads url to dest and refuses to keep the file
+// unless its SHA-256 matches the same release's SHA256SUMS.txt manifest.
+func downloadVerifiedFile(downloadURL, dest string) (string, error) {
+	parsed, err := url.Parse(downloadURL)
+	if err != nil {
+		return "", err
+	}
+	filename := path.Base(parsed.Path)
+	if filename == "." || filename == "/" || filename == "" {
+		return "", fmt.Errorf("could not determine APK filename from URL")
+	}
+	expected, err := fetchExpectedSHA256(downloadURL, filename)
+	if err != nil {
+		return "", err
+	}
+	if err := downloadFile(downloadURL, dest); err != nil {
+		return "", err
+	}
+	actual, err := sha256File(dest)
+	if err != nil {
+		return "", err
+	}
+	if !strings.EqualFold(actual, expected) {
+		os.Remove(dest)
+		return "", fmt.Errorf("SHA-256 mismatch for %s (expected %s, got %s)", filename, expected, actual)
+	}
+	return actual, nil
 }
 
 func installAndLaunchAPK(adb, serial, apkPath string) error {

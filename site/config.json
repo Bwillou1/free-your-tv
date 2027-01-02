@@ -138,7 +138,7 @@
   "timing": {
     "wallpaperIntervalMinutes": 0,
     "screensaverIdleMinutes": 10,
-    "pairingTokenTtlMinutes": 60,
+    "pairingTokenTtlMinutes": 5,
     "maxCommandAgeSeconds": 300,
     "epgRefreshHours": 6
   },

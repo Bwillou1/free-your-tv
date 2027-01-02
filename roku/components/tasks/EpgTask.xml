@@ -10,6 +10,7 @@
   </interface>
   <script type="text/brightscript" uri="pkg:/source/utils/theme.brs" />
   <script type="text/brightscript" uri="pkg:/source/utils/strings.brs" />
+  <script type="text/brightscript" uri="pkg:/source/utils/security.brs" />
   <script type="text/brightscript" uri="pkg:/source/utils/i18n.brs" />
   <script type="text/brightscript" uri="pkg:/components/tasks/EpgTask.brs" />
 </component>

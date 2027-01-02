@@ -1,4 +1,5 @@
 import { getStreamRejection } from '../streams/streamGuard';
+import { isAllowedStreamDestinationUrl } from '../streams/streamDestination';
 import { getPriorityChannelBoost } from '../config/priorityChannels';
 import { getSupplementalPublicChannels } from './publicPlaylists';
 import {
@@ -109,7 +110,7 @@ function streamPreference(stream: ApiStream): number {
 function streamMap(streams: ApiStream[]): Map<string, ApiStream> {
   const result = new Map<string, ApiStream>();
   for (const stream of streams) {
-    if (!stream.channel || !stream.url || !stream.url.startsWith('https://')) continue;
+    if (!stream.channel || !stream.url || !isAllowedStreamDestinationUrl(stream.url)) continue;
     if (stream.status === 'error') continue;
     const existing = result.get(stream.channel);
     if (!existing || streamPreference(stream) > streamPreference(existing)) {
@@ -122,7 +123,7 @@ function streamMap(streams: ApiStream[]): Map<string, ApiStream> {
 function logoMap(logos: ApiLogo[]): Map<string, string> {
   const result = new Map<string, string>();
   for (const logo of logos) {
-    if (!logo.channel || !logo.url?.startsWith('https://')) continue;
+    if (!logo.channel || !logo.url?.startsWith('https://') || !isAllowedStreamDestinationUrl(logo.url)) continue;
     if (!result.has(logo.channel)) result.set(logo.channel, logo.url);
   }
   return result;

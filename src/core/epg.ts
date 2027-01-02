@@ -23,6 +23,9 @@ const FETCH_TIMEOUT_MS = 12_000;
 const countryCache = new Map<string, CountryGuideIndex>();
 const countryRequests = new Map<string, Promise<CountryGuideIndex | null>>();
 
+// Hard cap (~5 MB) for downloaded XMLTV feeds to protect TV storage/memory.
+const MAX_EPG_BYTES = 5 * 1024 * 1024;
+
 const CHANNEL_ALIASES: Record<string, string[]> = {
   lcn: ['le canal nouvelles tva', 'lcn'],
   'ici rdi': ['ici rdi', 'rdi'],
@@ -40,17 +43,29 @@ function stripXmlTags(input: string): string {
   return out.replace(/[<>]/g, '');
 }
 
-function decodeXml(value: string): string {
-  const withoutCdata = value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
-  return stripXmlTags(withoutCdata)
+function decodeEntities(value: string): string {
+  return value
+    .replace(/&#(\d+);/g, (_match, code: string) => {
+      const cp = Number(code);
+      return Number.isInteger(cp) && cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : '';
+    })
+    .replace(/&#x([\da-f]+);/gi, (_match, code: string) => {
+      const cp = Number.parseInt(code, 16);
+      return Number.isInteger(cp) && cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : '';
+    })
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
-    .replace(/&amp;/g, '&')
-    .replace(/&#(\d+);/g, (_match, code: string) => String.fromCodePoint(Number(code)))
-    .replace(/&#x([\da-f]+);/gi, (_match, code: string) => String.fromCodePoint(Number.parseInt(code, 16)))
-    .trim();
+    .replace(/&amp;/g, '&');
+}
+
+function decodeXml(value: string): string {
+  const withoutCdata = value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
+  // Decode entities FIRST, then strip any tags (including tags recreated by
+  // encoded entities such as &lt;script&gt;), so decoded markup can never
+  // re-enter the DOM as an element.
+  return stripXmlTags(decodeEntities(withoutCdata)).trim();
 }
 
 function attributes(source: string): Record<string, string> {
@@ -211,8 +226,36 @@ async function loadCountryIndex(countryCode: string): Promise<CountryGuideIndex 
         mode: 'cors'
       });
       if (!response.ok) return null;
-      const xml = await response.text();
-      if (!xml.includes('<programme')) return null;
+      const declaredLength = Number(response.headers.get('content-length'));
+      if (Number.isFinite(declaredLength) && declaredLength > MAX_EPG_BYTES) return cached ?? null;
+      const reader = response.body?.getReader();
+      let xml = '';
+      if (reader) {
+        const decoder = new TextDecoder();
+        let bytes = 0;
+        let truncated = false;
+        while (true) {
+          const { done, value: chunk } = await reader.read();
+          if (done) break;
+          bytes += chunk.byteLength;
+          if (bytes > MAX_EPG_BYTES) {
+            truncated = true;
+            await reader.cancel();
+            break;
+          }
+          xml += decoder.decode(chunk, { stream: true });
+          if (xml.length > MAX_EPG_BYTES) {
+            truncated = true;
+            await reader.cancel();
+            break;
+          }
+        }
+        if (!truncated) xml += decoder.decode();
+      } else {
+        xml = await response.text();
+        if (xml.length > MAX_EPG_BYTES) return cached ?? null;
+      }
+      if (xml.length > MAX_EPG_BYTES || !xml.includes('<programme')) return cached ?? null;
       const index = indexXmltv(xml, Date.now());
       countryCache.set(code, index);
       return index;

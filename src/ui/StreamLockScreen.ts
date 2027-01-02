@@ -32,9 +32,11 @@ export function openStreamLockScreen(
       ? t('player.blockedBlocklist')
       : rejection.reason === 'encrypted'
         ? t('player.blockedEncrypted')
-        : rejection.reason === 'http'
-          ? t('player.blockedHttp', { status: rejection.status ?? '?' })
-          : t('player.blockedDrm');
+        : rejection.reason === 'destination'
+          ? t('player.blockedDestination')
+          : rejection.reason === 'http'
+            ? t('player.blockedHttp', { status: rejection.status ?? '?' })
+            : t('player.blockedDrm');
   const homeLabel = t('player.backChannels');
 
   setSafeHtml(overlay, `

@@ -28,7 +28,7 @@ func printHelp(locale Locale) {
 	fmt.Println("\n" + header)
 	cmds := [][2]string{
 		{"freeyourtv [-fr|-en|-es|-de]", "Interactive full-screen dashboard"},
-		{"freeyourtv auto", "Auto-detect, connect, install & launch on all TVs"},
+		{"freeyourtv auto [--yes]", "Discover TVs; confirm each ADB connect/install (or --yes)"},
 		{"freeyourtv scan [--json]", "Scan LAN & fingerprint TVs (name, model, OS)"},
 		{"freeyourtv guide <brand> [IP]", "Show Markdown setup guide (roku/tizen/android)"},
 		{"freeyourtv open [IP|URL]", "Open TV dev page or FreeYourTV Web in browser"},
@@ -36,9 +36,9 @@ func printHelp(locale Locale) {
 		{"freeyourtv update [--json]", "Check for newer CLI/app version"},
 		{"freeyourtv cert [--json]", "Inspect TLS certs & local Samsung cert profiles"},
 		{"freeyourtv devices [--json]", "List connected ADB TVs"},
-		{"freeyourtv connect <IP>", "Connect ADB over Wi-Fi (:5555)"},
+		{"freeyourtv connect <IP> [--yes]", "Connect ADB over Wi-Fi (:5555); asks first unless --yes"},
 		{"freeyourtv pair <IP:PORT> <CODE>", "Wireless ADB pairing (Android 11+ / Google TV)"},
-		{"freeyourtv install <IP|SERIAL>", "Download latest APK, install (-r) & launch"},
+		{"freeyourtv install <IP|SERIAL> [--yes]", "Verify APK SHA-256, confirm, install (-r) & launch"},
 		{"freeyourtv launch <IP|SERIAL>", "Launch FreeYourTV on TV"},
 		{"freeyourtv logs <IP|SERIAL>", "Stream live TV logcat"},
 		{"freeyourtv doctor [--json]", "Full system, LAN, TLS & remote diagnostic"},
@@ -50,7 +50,7 @@ func printHelp(locale Locale) {
 		b.WriteString(subtitleStyle.Render(fmt.Sprintf("  %-34s", c[0])) + " " + c[1] + "\n")
 	}
 	fmt.Println(panelStyle.Render(strings.TrimRight(b.String(), "\n")))
-	fmt.Println(hintStyle.Render("  Add -fr/-en/-es/-de or --json.  brew upgrade Bwillou1/tap/freeyourtv\n"))
+	fmt.Println(hintStyle.Render("  Add -fr/-en/-es/-de, --json or --yes.  brew upgrade Bwillou1/tap/freeyourtv\n"))
 }
 
 func runAutoMode(locale Locale, asJSON bool, logger *log.Logger) {
@@ -63,22 +63,25 @@ func runAutoMode(locale Locale, asJSON bool, logger *log.Logger) {
 	if adbErr == nil {
 		// Connect to any newly discovered Android TV / Fire TV exposing :5555
 		for _, tv := range tvs {
-			if tv.Port == 5555 {
+			if tv.Port == 5555 && confirmAction(fmt.Sprintf("Connect ADB to discovered TV %s?", tv.IP)) {
 				_, _ = connectADB(adb, tv.IP)
 			}
 		}
 		devs, _ := listADBDevices(adb)
 		if len(devs) > 0 {
 			apkPath := hasLocalAPK()
+			apkHash := ""
 			cleanup := false
 			if apkPath == "" {
 				if url, err := fetchLatestAPKURL(); err == nil {
 					if tmp, err := os.CreateTemp("", "freeyourtv-*.apk"); err == nil {
 						apkPath = tmp.Name()
 						tmp.Close()
-						if err := downloadFile(url, apkPath); err == nil {
+						if hash, err := downloadVerifiedFile(url, apkPath); err == nil {
 							cleanup = true
+							apkHash = hash
 						} else {
+							logger.Warn("APK verification failed; refusing to install", "err", err)
 							os.Remove(apkPath)
 							apkPath = ""
 						}
@@ -86,8 +89,13 @@ func runAutoMode(locale Locale, asJSON bool, logger *log.Logger) {
 				}
 			}
 			if apkPath != "" {
+				if apkHash == "" {
+					if hash, err := sha256File(apkPath); err == nil {
+						apkHash = hash
+					}
+				}
 				for _, d := range devs {
-					if d.State == "device" {
+					if d.State == "device" && confirmAction(fmt.Sprintf("Install FreeYourTV APK (SHA-256 %s) on %s?", apkHash, d.Serial)) {
 						if err := installAndLaunchAPK(adb, d.Serial, apkPath); err == nil {
 							installed = append(installed, d.Serial)
 						}
@@ -114,7 +122,7 @@ func runAutoMode(locale Locale, asJSON bool, logger *log.Logger) {
 
 	fmt.Println(headerBoxStyle.Render(
 		titleStyle.Render("FreeYourTV AUTO") + "  " + badgeLiveStyle.Render("v"+version) + "\n" +
-			subtitleStyle.Render("Autonomous setup complete (zero AI used)"),
+			subtitleStyle.Render("Confirmed setup complete (zero AI used)"),
 	))
 	var b strings.Builder
 	b.WriteString(okStyle.Render("✓ ") + fmt.Sprintf("Config online=%v  latest=v%s  update=%v  forced=%v\n", st.Online, st.LatestVersion, st.HasUpdate, st.Forced))
@@ -126,7 +134,7 @@ func runAutoMode(locale Locale, asJSON bool, logger *log.Logger) {
 	if len(installed) > 0 {
 		b.WriteString(okStyle.Render("✓ ") + "Installed & launched on: " + strings.Join(installed, ", "))
 	} else {
-		b.WriteString(warnStyle.Render("! ") + "No ADB Android TV installed automatically (connect via: freeyourtv connect <IP>)")
+		b.WriteString(warnStyle.Render("! ") + "No ADB Android TV installed (confirmation may have been declined; use freeyourtv connect <IP>)")
 	}
 	fmt.Println(panelStyle.Render(strings.TrimRight(b.String(), "\n")))
 	if !asJSON {
@@ -287,6 +295,10 @@ func runCLI(mode string, pos []string, locale Locale, asJSON bool, logger *log.L
 		if err != nil {
 			logger.Fatal("adb missing", "err", err)
 		}
+		if !confirmAction(fmt.Sprintf("Connect ADB to %s?", pos[0])) {
+			logger.Warn("connect cancelled")
+			return
+		}
 		out, err := connectADB(adb, pos[0])
 		if err != nil {
 			logger.Fatal("connect failed", "out", out, "err", err)
@@ -317,6 +329,10 @@ func runCLI(mode string, pos []string, locale Locale, asJSON bool, logger *log.L
 		}
 		target := pos[0]
 		if strings.Count(target, ".") == 3 && !strings.Contains(target, ":") {
+			if !confirmAction(fmt.Sprintf("Connect ADB to %s?", target)) {
+				logger.Warn("connect cancelled; install aborted")
+				return
+			}
 			out, err := connectADB(adb, target)
 			if err == nil {
 				logger.Info("connected", "out", out)
@@ -324,6 +340,7 @@ func runCLI(mode string, pos []string, locale Locale, asJSON bool, logger *log.L
 			}
 		}
 		apkPath := hasLocalAPK()
+		apkHash := ""
 		cleanup := false
 		if apkPath == "" {
 			url, err := fetchLatestAPKURL()
@@ -338,13 +355,27 @@ func runCLI(mode string, pos []string, locale Locale, asJSON bool, logger *log.L
 			tmp.Close()
 			cleanup = true
 			logger.Info("downloading APK", "url", url)
-			if err := downloadFile(url, apkPath); err != nil {
+			hash, err := downloadVerifiedFile(url, apkPath)
+			if err != nil {
 				os.Remove(apkPath)
-				logger.Fatal("download failed", "err", err)
+				logger.Fatal("download/verification failed", "err", err)
 			}
+			apkHash = hash
+			logger.Info("APK verified", "sha256", apkHash)
 		}
 		if cleanup {
 			defer os.Remove(apkPath)
+		}
+		if apkHash == "" {
+			hash, err := sha256File(apkPath)
+			if err != nil {
+				logger.Fatal("could not hash local APK", "err", err)
+			}
+			apkHash = hash
+		}
+		if !confirmAction(fmt.Sprintf("Install APK %s (SHA-256 %s) on %s?", apkPath, apkHash, target)) {
+			logger.Warn("install cancelled")
+			return
 		}
 		if err := installAndLaunchAPK(adb, target, apkPath); err != nil {
 			logger.Fatal("install failed", "err", err)
@@ -441,6 +472,8 @@ func main() {
 			locale = LocaleDE
 		case "--json":
 			asJSON = true
+		case "--yes", "-y":
+			assumeYes = true
 		case "--lang":
 			if i+1 < len(args) {
 				i++

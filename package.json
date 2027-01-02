@@ -8,15 +8,16 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "build:local": "python3 scripts/local-builder.py",
-    "preview": "vite preview --host 0.0.0.0",
+    "preview": "vite preview",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/qrcode": "^1.5.6",
     "typescript": "^5.7.2",
-    "vite": "^6.0.3"
+    "vite": "^6.4.2"
   },
   "dependencies": {
+    "@noble/curves": "2.4.0",
     "dompurify": "^3.5.2",
     "hls.js": "^1.7.5",
     "nostr-tools": "^2.27.0",

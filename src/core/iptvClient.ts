@@ -110,6 +110,9 @@ const DB_STORE = 'snapshots';
 const CACHE_NAME = 'free-your-tv-api-v1';
 const memoryCache = new Map<string, CacheEnvelope<unknown>>();
 const pendingRequests = new Map<string, Promise<unknown>>();
+const SNAPSHOT_TTL = 24 * 60 * 60 * 1000;
+const MAX_MEMORY_SNAPSHOTS = 12;
+const MAX_PERSISTED_SNAPSHOTS = 24;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object';
@@ -130,6 +133,46 @@ function fresh(envelope: CacheEnvelope<unknown> | null, ttlMs: number): envelope
   return Boolean(envelope && Date.now() - envelope.fetchedAt <= ttlMs);
 }
 
+function isExpired(envelope: CacheEnvelope<unknown>, now = Date.now()): boolean {
+  return now - envelope.fetchedAt > SNAPSHOT_TTL;
+}
+
+function isQuotaError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const name = (error as { name?: unknown }).name;
+  return name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED';
+}
+
+/** Map insertion order is the LRU order: reads and writes move entries to the end. */
+function pruneMemoryCache(): void {
+  const cutoff = Date.now() - SNAPSHOT_TTL;
+  for (const [key, envelope] of memoryCache) {
+    if (envelope.fetchedAt < cutoff) memoryCache.delete(key);
+  }
+  while (memoryCache.size > MAX_MEMORY_SNAPSHOTS) {
+    const oldest = memoryCache.keys().next().value as string | undefined;
+    if (oldest === undefined) break;
+    memoryCache.delete(oldest);
+  }
+}
+
+function touchMemorySnapshot(key: string, envelope: CacheEnvelope<unknown>): void {
+  memoryCache.delete(key);
+  memoryCache.set(key, envelope);
+  pruneMemoryCache();
+}
+
+function getMemorySnapshot(key: string): CacheEnvelope<unknown> | null {
+  const envelope = memoryCache.get(key);
+  if (!envelope) return null;
+  if (isExpired(envelope)) {
+    memoryCache.delete(key);
+    return null;
+  }
+  touchMemorySnapshot(key, envelope);
+  return envelope;
+}
+
 let databasePromise: Promise<IDBDatabase | null> | null = null;
 
 function openDatabase(): Promise<IDBDatabase | null> {
@@ -137,9 +180,11 @@ function openDatabase(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === 'undefined') return Promise.resolve(null);
   databasePromise = new Promise<IDBDatabase | null>((resolve) => {
     let settled = false;
+    let timeout: ReturnType<typeof setTimeout> | null = null;
     const finish = (database: IDBDatabase | null): void => {
       if (settled) return;
       settled = true;
+      if (timeout !== null) clearTimeout(timeout);
       resolve(database);
     };
     try {
@@ -151,7 +196,7 @@ function openDatabase(): Promise<IDBDatabase | null> {
       request.onsuccess = () => finish(request.result);
       request.onerror = () => finish(null);
       request.onblocked = () => finish(null);
-      setTimeout(() => finish(null), 2_000);
+      timeout = setTimeout(() => finish(null), 2_000);
     } catch {
       finish(null);
     }
@@ -159,14 +204,67 @@ function openDatabase(): Promise<IDBDatabase | null> {
   return databasePromise;
 }
 
+interface StoredSnapshotEntry {
+  key: string;
+  value: unknown;
+}
+
+async function readIndexedDbEntries(database: IDBDatabase): Promise<StoredSnapshotEntry[]> {
+  return new Promise((resolve) => {
+    const entries: StoredSnapshotEntry[] = [];
+    try {
+      const transaction = database.transaction(DB_STORE, 'readonly');
+      const request = transaction.objectStore(DB_STORE).openCursor();
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor) {
+          resolve(entries);
+          return;
+        }
+        entries.push({ key: String(cursor.key), value: cursor.value as unknown });
+        cursor.continue();
+      };
+      request.onerror = () => resolve(entries);
+    } catch {
+      resolve(entries);
+    }
+  });
+}
+
+async function deleteIndexedDbKeys(database: IDBDatabase, keys: ReadonlySet<string>): Promise<void> {
+  if (keys.size === 0) return;
+  await new Promise<void>((resolve) => {
+    try {
+      const transaction = database.transaction(DB_STORE, 'readwrite');
+      const store = transaction.objectStore(DB_STORE);
+      for (const key of keys) store.delete(key);
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => resolve();
+      transaction.onabort = () => resolve();
+    } catch {
+      resolve();
+    }
+  });
+}
+
 async function readIndexedDb(key: string): Promise<CacheEnvelope<unknown> | null> {
   const database = await openDatabase();
   if (!database) return null;
+  pruneMemoryCache();
   return new Promise((resolve) => {
     try {
       const transaction = database.transaction(DB_STORE, 'readonly');
       const request = transaction.objectStore(DB_STORE).get(key);
-      request.onsuccess = () => resolve(isEnvelope(request.result) ? request.result : null);
+      request.onsuccess = () => {
+        const value: unknown = request.result;
+        if (!isEnvelope(value) || isExpired(value)) {
+          void deleteIndexedDbKeys(database, new Set([key]));
+          resolve(null);
+          return;
+        }
+        touchMemorySnapshot(key, value);
+        resolve(value);
+      };
       request.onerror = () => resolve(null);
     } catch {
       resolve(null);
@@ -177,27 +275,39 @@ async function readIndexedDb(key: string): Promise<CacheEnvelope<unknown> | null
 async function writeIndexedDb(key: string, envelope: CacheEnvelope<unknown>): Promise<void> {
   const database = await openDatabase();
   if (!database) return;
-  await new Promise<void>((resolve) => {
+  // Do not swallow quota errors: writeSnapshot needs them to purge and retry.
+  await new Promise<void>((resolve, reject) => {
     try {
       const transaction = database.transaction(DB_STORE, 'readwrite');
       transaction.objectStore(DB_STORE).put(envelope, key);
       transaction.oncomplete = () => resolve();
-      transaction.onerror = () => resolve();
-      transaction.onabort = () => resolve();
-    } catch {
-      resolve();
+      transaction.onerror = () => reject(transaction.error ?? new Error('IndexedDB write failed'));
+      transaction.onabort = () => reject(transaction.error ?? new Error('IndexedDB write aborted'));
+    } catch (error) {
+      reject(error);
     }
   });
 }
 
+function cacheRequestKey(key: string): string {
+  // text: keys are internal cache namespaces, not valid Request URLs.
+  return key.startsWith('text:') ? key.slice(5) : key;
+}
+
 async function readCacheApi(key: string): Promise<CacheEnvelope<unknown> | null> {
   if (typeof caches === 'undefined' || typeof Request === 'undefined') return null;
+  const requestKey = cacheRequestKey(key);
   try {
     const cache = await caches.open(CACHE_NAME);
-    const response = await cache.match(key);
+    const response = await cache.match(requestKey);
     if (!response) return null;
     const value: unknown = await response.json();
-    return isEnvelope(value) ? value : null;
+    if (!isEnvelope(value) || isExpired(value)) {
+      await cache.delete(requestKey);
+      return null;
+    }
+    touchMemorySnapshot(key, value);
+    return value;
   } catch {
     return null;
   }
@@ -205,39 +315,111 @@ async function readCacheApi(key: string): Promise<CacheEnvelope<unknown> | null>
 
 async function writeCacheApi(key: string, envelope: CacheEnvelope<unknown>): Promise<void> {
   if (typeof caches === 'undefined' || typeof Request === 'undefined' || typeof Response === 'undefined') return;
+  const cache = await caches.open(CACHE_NAME);
+  await cache.put(
+    new Request(cacheRequestKey(key)),
+    new Response(JSON.stringify(envelope), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' }
+    })
+  );
+}
+
+/** Delete expired snapshots, and optionally make room by evicting the oldest fresh ones. */
+async function purgeStoredSnapshots(enforceLimit = false): Promise<void> {
+  const now = Date.now();
+  const database = await openDatabase();
+  if (database) {
+    const entries = await readIndexedDbEntries(database);
+    const keysToDelete = new Set<string>();
+    const candidates: Array<{ key: string; fetchedAt: number }> = [];
+    for (const entry of entries) {
+      if (!isEnvelope(entry.value) || isExpired(entry.value, now)) {
+        keysToDelete.add(entry.key);
+      } else {
+        candidates.push({ key: entry.key, fetchedAt: entry.value.fetchedAt });
+      }
+    }
+    if (enforceLimit && candidates.length > MAX_PERSISTED_SNAPSHOTS) {
+      candidates.sort((a, b) => a.fetchedAt - b.fetchedAt);
+      const removeCount = candidates.length - MAX_PERSISTED_SNAPSHOTS;
+      for (let index = 0; index < removeCount; index += 1) {
+        const oldest = candidates[index];
+        if (oldest) keysToDelete.add(oldest.key);
+      }
+    }
+    await deleteIndexedDbKeys(database, keysToDelete);
+  }
+
+  if (typeof caches === 'undefined') return;
   try {
     const cache = await caches.open(CACHE_NAME);
-    await cache.put(
-      new Request(key),
-      new Response(JSON.stringify(envelope), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' }
-      })
-    );
+    const requests = await cache.keys();
+    const entries: Array<{ request: Request; value: unknown }> = [];
+    for (const request of requests) {
+      try {
+        const response = await cache.match(request);
+        entries.push({ request, value: response ? await response.json() : null });
+      } catch {
+        entries.push({ request, value: null });
+      }
+    }
+    const requestsToDelete: Request[] = [];
+    const candidates: Array<{ request: Request; fetchedAt: number }> = [];
+    for (const entry of entries) {
+      if (!isEnvelope(entry.value) || isExpired(entry.value, now)) {
+        requestsToDelete.push(entry.request);
+      } else {
+        candidates.push({ request: entry.request, fetchedAt: entry.value.fetchedAt });
+      }
+    }
+    if (enforceLimit && candidates.length > MAX_PERSISTED_SNAPSHOTS) {
+      candidates.sort((a, b) => a.fetchedAt - b.fetchedAt);
+      const removeCount = candidates.length - MAX_PERSISTED_SNAPSHOTS;
+      for (let index = 0; index < removeCount; index += 1) {
+        const oldest = candidates[index];
+        if (oldest) requestsToDelete.push(oldest.request);
+      }
+    }
+    for (const request of requestsToDelete) await cache.delete(request);
   } catch {
-    // IndexedDB or memory still provides a local fallback.
+    // Cache API unavailable: memory and IndexedDB remain usable.
   }
+}
+
+/** Startup cleanup of expired catalog/EPG snapshots. */
+export async function purgeExpiredSnapshots(): Promise<void> {
+  pruneMemoryCache();
+  await purgeStoredSnapshots();
 }
 
 async function readSnapshot(key: string): Promise<CacheEnvelope<unknown> | null> {
-  const memory = memoryCache.get(key);
+  const memory = getMemorySnapshot(key);
   if (memory) return memory;
   const indexed = await readIndexedDb(key);
-  if (indexed) {
-    memoryCache.set(key, indexed);
-    return indexed;
-  }
-  const cacheApi = await readCacheApi(key);
-  if (cacheApi) memoryCache.set(key, cacheApi);
-  return cacheApi;
+  if (indexed) return indexed;
+  return readCacheApi(key);
 }
 
 async function writeSnapshot(key: string, envelope: CacheEnvelope<unknown>): Promise<void> {
-  memoryCache.set(key, envelope);
-  if (key.startsWith('text:')) {
-    await writeCacheApi(key, envelope);
-  } else {
-    await writeIndexedDb(key, envelope);
+  touchMemorySnapshot(key, envelope);
+  const write = async (): Promise<void> => {
+    if (key.startsWith('text:')) {
+      await writeCacheApi(key, envelope);
+    } else {
+      await writeIndexedDb(key, envelope);
+    }
+  };
+  try {
+    await write();
+  } catch (error) {
+    if (!isQuotaError(error)) return;
+    await purgeStoredSnapshots(true);
+    try {
+      await write();
+    } catch {
+      // The bounded in-memory snapshot remains available if persistence is full.
+    }
   }
 }
 

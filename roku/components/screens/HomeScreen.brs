@@ -32,10 +32,15 @@ sub init()
     m.homeItems = []
     m.shortcuts = []
     m.focusedIndex = 0
+    m.dockWindowStart = 0
+    m.dockWindowSize = 24
+    m.dockWindowStep = 12
+    m.dockWindowChanging = false
     m.homeFocusZone = "dock"
     m.fetchTask = invalid
     m.epgTask = invalid
     m.epgChannelId = ""
+    m.timersPaused = false
 
     ' If prefs were already set before init (rare), apply now.
     if m.top.prefs <> invalid then
@@ -70,6 +75,31 @@ sub init()
     setHomeFocusZone("dock")
 end sub
 
+' D3: suspend home timers while PlayerScene is active; resync once on return.
+sub setTimersPaused(paused as Boolean)
+    m.timersPaused = paused
+    if paused then
+        m.clockTimer.control = "stop"
+        m.securitySyncTimer.control = "stop"
+        m.wallpaperTimer.control = "stop"
+        if m.syncFetchTask <> invalid then
+            m.syncFetchTask.control = "stop"
+            m.syncFetchTask = invalid
+        end if
+        if m.epgTask <> invalid then
+            m.epgTask.control = "stop"
+            m.epgTask = invalid
+        end if
+    else
+        m.clockTimer.control = "start"
+        m.securitySyncTimer.control = "start"
+        applyWallpaper()
+        ' Only resync once after returning from the player.
+        onSecuritySyncTick()
+        updateFocusedTitle()
+    end if
+end sub
+
 ' Called by MainScene once prefs are available.
 sub onPrefsReady()
     m.prefs = m.top.prefs
@@ -93,6 +123,8 @@ sub applyWallpaper()
         idx = 0
     end if
     m.prefs.wallpaperIdx = idx
+    ' Release the previous wallpaper texture before loading the next one.
+    m.wallpaper.uri = ""
     m.wallpaper.uri = m.wallpapers[idx].url
     m.wallpaperCaption.text = m.wallpapers[idx].caption
 
@@ -109,11 +141,13 @@ sub applyWallpaper()
 end sub
 
 sub onWallpaperRotateTick()
+    if m.timersPaused then return
     if m.prefs = invalid or m.wallpapers = invalid or m.wallpapers.Count() = 0 then
         return
     end if
     m.prefs.wallpaperIdx = (m.prefs.wallpaperIdx + 1) mod m.wallpapers.Count()
     savePrefs(m.prefs)
+    m.wallpaper.uri = ""
     m.wallpaper.uri = m.wallpapers[m.prefs.wallpaperIdx].url
     m.wallpaperCaption.text = m.wallpapers[m.prefs.wallpaperIdx].caption
 end sub
@@ -196,6 +230,7 @@ sub setHomeFocusZone(zone as string)
 end sub
 
 sub onSecuritySyncTick()
+    if m.timersPaused then return
     if m.prefs = invalid then
         return
     end if
@@ -235,6 +270,7 @@ sub onSyncStatusLoaded()
         m.allChannels = []
         m.top.allChannels = []
         m.homeItems = []
+        m.dockWindowStart = 0
         m.dock.content = invalid
         m.statePanel.visible = true
         msg = m.syncFetchTask.errorMessage
@@ -324,6 +360,7 @@ sub onChannelsLoaded()
         end if
         m.allChannels = []
         m.homeItems = []
+        m.dockWindowStart = 0
         m.dock.content = invalid
         m.focusedTitle.text = "free-your-tv"
         m.statePanel.visible = true
@@ -376,12 +413,42 @@ sub rebuildDock()
         m.homeItems.Push({ kind: "web", data: sc })
     end for
 
-    ' Build the RowList 2D content tree: root -> row -> items.
-    ' RowList requires a row ContentNode for each row; putting items
-    ' directly under root renders empty rows with no visible tiles.
+    m.dockWindowStart = 0
+    m.focusedIndex = 0
+    buildDockWindow(0)
+
+    if m.homeItems.Count() > 0 then
+        updateFocusedTitle()
+    end if
+end sub
+
+sub buildDockWindow(start as integer)
+    count = m.homeItems.Count()
+    if count = 0 then
+        m.dockWindowStart = 0
+        m.dock.content = invalid
+        return
+    end if
+
+    ' Keep the complete model in m.homeItems, but only create ContentNodes for
+    ' a bounded window. RowList creates item components on demand for visible
+    ' items; this window additionally bounds the content tree on low-end TVs.
+    windowSize = m.dockWindowSize
+    if windowSize > count then windowSize = count end if
+    maxStart = count - windowSize
+    if maxStart < 0 then maxStart = 0 end if
+    if start < 0 then start = 0 end if
+    if start > maxStart then start = maxStart end if
+    m.dockWindowStart = start
+    endIndex = start + windowSize
+    if endIndex > count then endIndex = count end if
+
+    ' RowList requires a row ContentNode for each row; putting items directly
+    ' under root renders empty rows with no visible tiles.
     root = CreateObject("roSGNode", "ContentNode")
     row = root.CreateChild("ContentNode")
-    for each item in m.homeItems
+    for i = start to endIndex - 1
+        item = m.homeItems[i]
         node = row.CreateChild("ContentNode")
         if item.kind = "channel" then
             node.title = item.data.title
@@ -404,10 +471,33 @@ sub rebuildDock()
         end if
     end for
     m.dock.content = root
+end sub
 
-    if m.homeItems.Count() > 0 then
-        m.focusedIndex = 0
-        updateFocusedTitle()
+sub updateDockWindowForFocus(globalIndex as integer)
+    count = m.homeItems.Count()
+    if count = 0 then return
+    start = m.dockWindowStart
+    windowSize = m.dockWindowSize
+    if windowSize > count then windowSize = count end if
+    maxStart = count - windowSize
+    if maxStart < 0 then maxStart = 0 end if
+    newStart = start
+    edge = 2
+
+    ' Shift by half a window only near an edge. jumpToRowItem restores the
+    ' same logical channel after replacing the content tree.
+    if globalIndex < start + edge and start > 0 then
+        newStart = start - m.dockWindowStep
+        if newStart < 0 then newStart = 0 end if
+    else if globalIndex >= start + windowSize - edge and start + windowSize < count then
+        newStart = start + m.dockWindowStep
+        if newStart > maxStart then newStart = maxStart end if
+    end if
+    if newStart <> start then
+        m.dockWindowChanging = true
+        buildDockWindow(newStart)
+        m.dock.jumpToRowItem = [0, globalIndex - newStart]
+        m.dockWindowChanging = false
     end if
 end sub
 
@@ -426,20 +516,23 @@ sub updateFocusedTitle()
 end sub
 
 sub onDockFocused()
+    if m.dockWindowChanging then return
     sel = m.dock.rowItemFocused
     if sel = invalid or sel.Count() < 2 then
         return
     end if
     c = sel[1]
-    if c < 0 or c >= m.homeItems.Count() then
+    globalIndex = m.dockWindowStart + c
+    if c < 0 or globalIndex < 0 or globalIndex >= m.homeItems.Count() then
         return
     end if
-    m.focusedIndex = c
+    m.focusedIndex = globalIndex
+    updateDockWindowForFocus(globalIndex)
     updateFocusedTitle()
 end sub
 
 sub onDockSelected()
-    if m.homeFocusZone <> "dock" then
+    if m.homeFocusZone <> "dock" or m.dockWindowChanging then
         return
     end if
     sel = m.dock.rowItemSelected
@@ -447,10 +540,11 @@ sub onDockSelected()
         return
     end if
     c = sel[1]
-    if c < 0 or c >= m.homeItems.Count() then
+    globalIndex = m.dockWindowStart + c
+    if c < 0 or globalIndex < 0 or globalIndex >= m.homeItems.Count() then
         return
     end if
-    item = m.homeItems[c]
+    item = m.homeItems[globalIndex]
     if item.kind = "channel" then
         ' Request playback via an observed field (reset first so re-selecting same channel always fires).
         m.top.playChannel = invalid
@@ -495,7 +589,19 @@ sub requestEpg(item as object)
     m.epgTask.observeField("nowTitle", "onEpgNow")
     m.epgTask.observeField("nextTitle", "onEpgNext")
     m.epgTask.observeField("nextTime", "onEpgNextTime")
+    m.epgTask.observeField("status", "onEpgStatus")
     m.epgTask.control = "RUN"
+end sub
+
+sub onEpgStatus()
+    if m.epgTask = invalid then return
+    if m.epgTask.status = "error" then
+        ' Keep the channel's fallback title, but never display a partial next
+        ' programme from an oversized or invalid XMLTV response.
+        m.guideStrip.nextTitle = ""
+        m.guideStrip.nextTime = ""
+        m.guideStrip.callFunc("applyData")
+    end if
 end sub
 
 sub onEpgNow()

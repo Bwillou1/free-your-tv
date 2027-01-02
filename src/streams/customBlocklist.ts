@@ -36,7 +36,7 @@ export function mergeBlocklistEntries(
     merged.set(key, {
       channel,
       reason: entry.reason || 'custom',
-      ref: entry.ref.slice(0, 2_048)
+      ref: entry.ref.slice(0, 400)
     });
   }
   return [...merged.values()];

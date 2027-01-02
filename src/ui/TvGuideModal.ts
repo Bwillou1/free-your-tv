@@ -2,6 +2,7 @@ import { getAllLiveChannels, type LiveChannel } from '../core/iptvApi';
 import { formatProgrammeTime, getProgrammeSchedule, type Programme } from '../core/epg';
 import { isFeatureEnabled } from '../core/remoteGate';
 import { playHlsStream, type PlayerController } from '../player/hlsPlayer';
+import { wasRecentlyChecked } from '../streams/streamGuard';
 import { getLocale, t } from '../i18n';
 import { escapeHtml, setSafeHtml } from './html';
 import { focusElement } from './focus';
@@ -224,7 +225,9 @@ export function openTvGuideModal(props: TvGuideModalProps): TvGuideModalHandle {
           channel.streamUrl,
           {
             onReady: () => videoEl.classList.add('is-live'),
-            onError: () => videoEl.classList.remove('is-live')
+            onError: () => videoEl.classList.remove('is-live'),
+            preview: true,
+            skipPreflight: wasRecentlyChecked(channel.streamUrl)
           },
           channel
         );

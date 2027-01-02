@@ -28,7 +28,9 @@
       "connected": "Telefon verbunden",
       "error": "Koppeln nicht verfügbar. Prüfe die Relays und versuche es erneut.",
       "closed": "Koppeln beendet"
-    }
+    },
+    "unavailable": "Auf Roku nicht verfügbar",
+    "unavailableHint": "Telefonkopplung ist auf Roku noch nicht verfügbar: Diese Plattform kann keinen QR-Code lokal erzeugen und den vollständigen Nostr/NIP-44-Ablauf nicht ausführen. Öffne free-your-tv in einem Browser oder auf Android TV, um ein Telefon zu koppeln."
   },
   "settings": {
     "title": "Einstellungen",
@@ -121,7 +123,8 @@
     "mute": "Stumm",
     "unmute": "Ton an",
     "goLive": "Live",
-    "behindLive": "Zum Live-Bild"
+    "behindLive": "Zum Live-Bild",
+    "blockedDestination": "Dieses Streamziel ist zu Ihrer Sicherheit blockiert."
   },
   "library": {
     "title": "Katalog",

@@ -127,6 +127,22 @@
   gap: 10px;
 }
 
+.settings-pairing-consent {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid rgba(167, 243, 208, 0.45);
+  border-radius: 16px;
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.settings-pairing-consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .settings-pairing-copy .glass-modal-text {
   margin: 0;
 }
@@ -491,8 +507,7 @@
 }
 
 /* A rejected stream replaces the viewing area, rather than showing a toast. */
-body.stream-lock-active .player-overlay,
-body.stream-lock-active .live-backdrop-video {
+body.stream-lock-active .player-overlay {
   visibility: hidden !important;
 }
 
@@ -776,8 +791,10 @@ html[data-text-scale='xlarge'] .remote-shell {
 
 /* Samsung Tizen & Android TV 10-foot sizing and overscan safe margins */
 html.platform-tizen .tv-shell,
+html.platform-webos .tv-shell,
 html.platform-androidtv .tv-shell {
-  padding: 40px 64px 42px;
+  padding: max(40px, 3vh + env(safe-area-inset-top)) max(64px, 3vw + env(safe-area-inset-right))
+    max(42px, 3vh + env(safe-area-inset-bottom)) max(64px, 3vw + env(safe-area-inset-left));
 }
 
 html.platform-tizen .home-epg-slot,
@@ -915,12 +932,6 @@ html.platform-tizen .tvguide-row {
 html.platform-tizen .settings-panel,
 html.platform-tizen .glass-modal {
   font-size: 1.2rem;
-}
-
-html.platform-tizen .live-backdrop-video,
-html.platform-webos .live-backdrop-video,
-html.platform-androidtv .live-backdrop-video {
-  display: none !important;
 }
 
 html.platform-tizen .ag-dock-track,
@@ -1255,6 +1266,27 @@ html.platform-tizen .wallpaper-thumb:focus {
   scroll-snap-type: x proximity;
 }
 
+.catalog-more-btn {
+  flex: 0 0 120px;
+  min-height: 120px;
+  border-radius: 12px;
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f4f4f5;
+  font-size: 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.catalog-more-btn:focus-visible {
+  outline: 3px solid #fff;
+}
+
+.ag-tile-window-spacer {
+  height: 1px;
+  pointer-events: none;
+}
+
 .ag-tile {
   scroll-snap-align: center;
 }
@@ -1465,6 +1497,15 @@ html[data-text-scale='large'] .home-epg-programme strong {
   .player-hud {
     scroll-behavior: auto;
     transition: none;
+  }
+
+  /* Cover overlay roots as well as their descendants. */
+  html * {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -1715,4 +1756,14 @@ html.platform-androidtv .update-modal {
   background: rgba(255, 255, 255, 0.08);
   color: #f4f4f5;
   border: 1px solid rgba(244, 244, 245, 0.14);
+}
+
+
+/* D8: constrained TV GPUs get neither GPU blurs nor expensive motion. */
+html[data-modest-tv='true'] * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
 }

@@ -5,6 +5,12 @@ Build a self-contained Android TV / Google TV / Fire TV APK for FreeYourTV.
 Copies the compiled Vite app (dist/) into packaging/android-tv/app/src/main/assets/www/,
 verifies zero hardcoded video stream URLs, runs Gradle with OpenJDK 17, and outputs
 dist-android/FreeYourTV.apk.
+
+Release signing: set RELEASE_STORE_FILE, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS and
+RELEASE_KEY_PASSWORD (or pass the matching -Prelease* Gradle properties) to build the
+signed release APK. Without them this script falls back to a clearly labelled local
+debug build only; CI release tags always require the signing secrets and build
+assembleRelease.
 """
 
 from __future__ import annotations
@@ -77,6 +83,7 @@ def check_no_hardcoded_streams(folder: Path) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build self-contained FreeYourTV Android TV APK")
     parser.add_argument("--build-web", action="store_true", help="Run npm run build before bundling")
+    parser.add_argument("--release", action="store_true", help="Require release signing env vars and build assembleRelease")
     args = parser.parse_args()
 
     if args.build_web or not (DIST_SRC / "index.html").is_file():
@@ -116,10 +123,20 @@ def main() -> int:
     env["ANDROID_SDK_ROOT"] = android_sdk
     env["PATH"] = f"{java_home}/bin:{android_sdk}/platform-tools:{env.get('PATH', '')}"
 
-    print(f"Building APK with JAVA_HOME={java_home} ANDROID_HOME={android_sdk}...")
-    subprocess.run([gradle_bin, "assembleDebug", "--no-daemon"], cwd=ANDROID_DIR, env=env, check=True)
-
-    built_apk = ANDROID_DIR / "app" / "build" / "outputs" / "apk" / "debug" / "app-debug.apk"
+    signing_keys = ["RELEASE_STORE_FILE", "RELEASE_STORE_PASSWORD", "RELEASE_KEY_ALIAS", "RELEASE_KEY_PASSWORD"]
+    has_signing = all(env.get(name) for name in signing_keys)
+    if args.release and not has_signing:
+        print("ERROR: --release requires RELEASE_STORE_FILE, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS and RELEASE_KEY_PASSWORD.", file=sys.stderr)
+        return 1
+    if has_signing:
+        gradle_task = "assembleRelease"
+        built_apk = ANDROID_DIR / "app" / "build" / "outputs" / "apk" / "release" / "app-release.apk"
+        print(f"Building signed release APK with JAVA_HOME={java_home} ANDROID_HOME={android_sdk}...")
+    else:
+        gradle_task = "assembleDebug"
+        built_apk = ANDROID_DIR / "app" / "build" / "outputs" / "apk" / "debug" / "app-debug.apk"
+        print(f"Building local debug APK (fallback only; release CI builds signed assembleRelease) with JAVA_HOME={java_home} ANDROID_HOME={android_sdk}...")
+    subprocess.run([gradle_bin, gradle_task, "--no-daemon"], cwd=ANDROID_DIR, env=env, check=True)
     if not built_apk.is_file():
         print(f"ERROR: Expected APK not found at {built_apk}", file=sys.stderr)
         return 1

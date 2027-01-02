@@ -35,11 +35,14 @@ sub run()
     url = ""
     epgUrls = cfg.epgBrowserUrls
     if Type(epgUrls) = "roAssociativeArray" and epgUrls.DoesExist(country) then
-        url = toStr(epgUrls[country])
-    else if cfg.epgTemplate <> invalid then
+        candidateUrl = toStr(epgUrls[country])
+        if isPinnedEpgUrl(candidateUrl) then
+            url = candidateUrl
+        end if
+    else if cfg.epgTemplate <> invalid and isPinnedEpgUrl(cfg.epgTemplate) then
         url = replaceAll(toStr(cfg.epgTemplate), "{COUNTRY}", country)
     end if
-    if url = "" then
+    if url = "" or not isPinnedEpgUrl(url) then
         m.top.status = "error"
         return
     end if
@@ -51,6 +54,17 @@ sub run()
     xfer.RetainBodyOnError(true)
     raw = xfer.GetToString()
     if raw = invalid or raw = "" then
+        m.top.status = "error"
+        return
+    end if
+
+    ' Reject oversized documents instead of parsing a truncated XML tree.
+    ' GetToString has already received the response; this bound protects the
+    ' single-threaded parser from pathological input without inventing partial
+    ' programme data. A streaming/range EPG source is required for larger feeds.
+    MAX_EPG_CHARS = 4000000
+    if Len(raw) > MAX_EPG_CHARS then
+        raw = invalid
         m.top.status = "error"
         return
     end if
@@ -83,6 +97,12 @@ function parseXmltvForChannel(raw as string, chId as string) as object
         return result
     end if
 
+    ' Only keep programmes in a +/-12h window around the current hour.
+    dt = CreateObject("roDateTime")
+    nowHour = (dt.GetYear() * 372 + dt.GetMonth() * 31 + dt.GetDay()) * 24 + dt.GetHours()
+    minHour = nowHour - 12
+    maxHour = nowHour + 12
+
     ' Walk <programme ...> ... </programme> blocks.
     cursor = 1
     done = false
@@ -113,12 +133,17 @@ function parseXmltvForChannel(raw as string, chId as string) as object
                         end if
                     end if
                     if match then
-                        title = extractXmltvTag(block, "title")
-                        if title <> "" then
-                            startTime = extractXmltvAttr(block, "start")
-                            result.Push({ title: title, start: startTime })
-                            if result.Count() >= 2 then
-                                done = true
+                        startTime = extractXmltvAttr(block, "start")
+                        if Len(startTime) >= 10 then
+                            progHour = (Val(Mid(startTime, 1, 4)) * 372 + Val(Mid(startTime, 5, 2)) * 31 + Val(Mid(startTime, 7, 2))) * 24 + Val(Mid(startTime, 9, 2))
+                            if progHour >= minHour and progHour <= maxHour then
+                                title = extractXmltvTag(block, "title")
+                                if title <> "" then
+                                    result.Push({ title: title, start: startTime })
+                                    if result.Count() >= 2 then
+                                        done = true
+                                    end if
+                                end if
                             end if
                         end if
                     end if

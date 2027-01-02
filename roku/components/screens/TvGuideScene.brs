@@ -38,6 +38,12 @@ sub init()
     m.scrollOffset = 0
     m.visibleRows = 6
     m.rowNodes = []
+    m.catalogueData = []
+    m.catalogueLabels = []
+    m.catalogueStarts = []
+    m.catalogueWindowSize = 24
+    m.catalogueWindowStep = 12
+    m.catalogueWindowChanging = false
 
     m.categoryList.observeField("itemFocused", "onCategoryFocused")
     m.categoryList.observeField("itemSelected", "onCategorySelected")
@@ -425,10 +431,10 @@ sub updateHeroFromSelection()
 end sub
 
 sub buildCatalogueContent()
-    root = CreateObject("roSGNode", "ContentNode")
     cats = getCategoryDefs()
     m.catalogueData = []
-
+    m.catalogueLabels = []
+    m.catalogueStarts = []
     for each cat in cats
         if cat.key <> "all" and cat.key <> "fav" then
             items = []
@@ -438,25 +444,80 @@ sub buildCatalogueContent()
                 end if
             end for
             if items.Count() > 0 then
-                row = root.CreateChild("ContentNode")
-                row.title = cat.label
-                for each ch in items
-                    node = row.CreateChild("ContentNode")
-                    node.title = ch.title
-                    node.url = ch.url
-                    node.hdPosterUrl = ch.logo
-                    node.shortDescriptionLine2 = ch.category
-                    if isFav(ch.id) then
-                        node.releaseDate = "fav"
-                    else
-                        node.releaseDate = ""
-                    end if
-                end for
+                ' Keep the complete row model for selection and navigation;
+                ' renderCatalogueContent exposes only a bounded window.
                 m.catalogueData.Push(items)
+                m.catalogueLabels.Push(cat.label)
+                m.catalogueStarts.Push(0)
             end if
         end if
     end for
+    renderCatalogueContent()
+end sub
+
+sub renderCatalogueContent()
+    root = CreateObject("roSGNode", "ContentNode")
+    if m.catalogueData.Count() > 0 then
+        for r = 0 to m.catalogueData.Count() - 1
+            items = m.catalogueData[r]
+            start = m.catalogueStarts[r]
+            windowSize = m.catalogueWindowSize
+            if windowSize > items.Count() then windowSize = items.Count() end if
+            maxStart = items.Count() - windowSize
+            if maxStart < 0 then maxStart = 0 end if
+            if start < 0 then start = 0 end if
+            if start > maxStart then start = maxStart end if
+            m.catalogueStarts[r] = start
+            endIndex = start + windowSize
+            if endIndex > items.Count() then endIndex = items.Count() end if
+
+            row = root.CreateChild("ContentNode")
+            row.title = m.catalogueLabels[r]
+            for i = start to endIndex - 1
+                ch = items[i]
+                node = row.CreateChild("ContentNode")
+                node.title = ch.title
+                node.url = ch.url
+                node.hdPosterUrl = ch.logo
+                node.shortDescriptionLine2 = ch.category
+                if isFav(ch.id) then
+                    node.releaseDate = "fav"
+                else
+                    node.releaseDate = ""
+                end if
+            end for
+        end for
+    end if
     m.catalogueRows.content = root
+end sub
+
+sub updateCatalogueWindow(r as integer, globalIndex as integer)
+    if r < 0 or r >= m.catalogueData.Count() then return
+    items = m.catalogueData[r]
+    start = m.catalogueStarts[r]
+    windowSize = m.catalogueWindowSize
+    if windowSize > items.Count() then windowSize = items.Count() end if
+    maxStart = items.Count() - windowSize
+    if maxStart < 0 then maxStart = 0 end if
+    newStart = start
+    edge = 2
+
+    ' Use hysteresis so ordinary D-pad movement does not rebuild every row.
+    if globalIndex < start + edge and start > 0 then
+        newStart = start - m.catalogueWindowStep
+        if newStart < 0 then newStart = 0 end if
+    else if globalIndex >= start + windowSize - edge and start + windowSize < items.Count() then
+        newStart = start + m.catalogueWindowStep
+        if newStart > maxStart then newStart = maxStart end if
+    end if
+    if newStart <> start then
+        m.catalogueWindowChanging = true
+        m.catalogueStarts[r] = newStart
+        renderCatalogueContent()
+        ' Restore both the row and the logical channel after the content swap.
+        m.catalogueRows.jumpToRowItem = [r, globalIndex - newStart]
+        m.catalogueWindowChanging = false
+    end if
 end sub
 
 sub updateModeView()
@@ -527,40 +588,44 @@ sub onCategorySelected()
 end sub
 
 sub onCatalogueFocused()
+    if m.catalogueWindowChanging then return
     sel = m.catalogueRows.rowItemFocused
     if sel = invalid or sel.Count() < 2 then
         return
     end if
     r = sel[0]
     c = sel[1]
-    if r >= 0 and r < m.catalogueData.Count() then
+    if r >= 0 and r < m.catalogueData.Count() and r < m.catalogueStarts.Count() then
         items = m.catalogueData[r]
-        if c >= 0 and c < items.Count() then
-            ch = items[c]
-            m.heroTitle.text = ch.title
-            m.heroMeta.text = toStr(ch.category) + "  ·  " + m.region
-            m.heroDesc.text = t("hero.live") + " : " + ch.title
-            if ch.logo <> invalid and ch.logo <> "" then
-                m.previewLogo.uri = ch.logo
-            else
-                m.previewLogo.uri = ""
-            end if
+        globalIndex = m.catalogueStarts[r] + c
+        if c < 0 or globalIndex < 0 or globalIndex >= items.Count() then return end if
+        updateCatalogueWindow(r, globalIndex)
+        ch = items[globalIndex]
+        m.heroTitle.text = ch.title
+        m.heroMeta.text = toStr(ch.category) + "  ·  " + m.region
+        m.heroDesc.text = t("hero.live") + " : " + ch.title
+        if ch.logo <> invalid and ch.logo <> "" then
+            m.previewLogo.uri = ch.logo
+        else
+            m.previewLogo.uri = ""
         end if
     end if
 end sub
 
 sub onCatalogueSelected()
+    if m.catalogueWindowChanging then return
     sel = m.catalogueRows.rowItemSelected
     if sel = invalid or sel.Count() < 2 then
         return
     end if
     r = sel[0]
     c = sel[1]
-    if r >= 0 and r < m.catalogueData.Count() then
+    if r >= 0 and r < m.catalogueData.Count() and r < m.catalogueStarts.Count() then
         items = m.catalogueData[r]
-        if c >= 0 and c < items.Count() then
+        globalIndex = m.catalogueStarts[r] + c
+        if c >= 0 and globalIndex >= 0 and globalIndex < items.Count() then
             m.top.playChannel = invalid
-            m.top.playChannel = items[c]
+            m.top.playChannel = items[globalIndex]
         end if
     end if
 end sub

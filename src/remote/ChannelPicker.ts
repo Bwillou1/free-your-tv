@@ -4,6 +4,7 @@ import {
   type LiveChannel,
   type RemoteFilterOptions
 } from '../core/iptvApi';
+import type { SyncChannel } from '../sync/protocol';
 import { t } from '../i18n';
 import { loadFavorites, saveFavorites } from '../core/storage';
 import { setSafeHtml } from '../ui/html';
@@ -16,8 +17,10 @@ export interface ChannelPickerProps {
 
 export interface ChannelPickerHandle {
   setEnabled: (enabled: boolean) => void;
-  setSelectedChannels: (channels: LiveChannel[]) => void;
+  setSelectedChannels: (channels: SyncChannel[]) => void;
 }
+
+const PICKER_PAGE_SIZE = 40;
 
 interface PickerFilters {
   country: string;
@@ -46,7 +49,11 @@ export function renderChannelPicker(
   let hasReceivedState = false;
   let allChannels: LiveChannel[] = [];
   let selected: LiveChannel[] = [];
+  let pendingSelected: SyncChannel[] = [];
   let filterOptions: RemoteFilterOptions = { countries: [], languages: [], categories: [] };
+  let visibleLimit = PICKER_PAGE_SIZE;
+  let searchDebounce: number | null = null;
+  let renderGeneration = 0;
   const filters: PickerFilters = { country: 'all', language: 'all', category: 'all', query: '' };
 
   setSafeHtml(container, `
@@ -105,6 +112,7 @@ export function renderChannelPicker(
   const renderList = (): void => {
     const list = container.querySelector<HTMLElement>('[data-role="picker-list"]');
     if (!list) return;
+    const generation = ++renderGeneration;
     if (loading) {
       setSafeHtml(list, `<div class="picker-empty"><span class="spinner"></span>${t('remote.loadingChannels')}</div>`);
       updateSendButton();
@@ -121,12 +129,13 @@ export function renderChannelPicker(
       updateSendButton();
       return;
     }
-    setSafeHtml(list, visible
+    const shown = visible.slice(0, visibleLimit);
+    setSafeHtml(list, shown
       .map((channel) => {
         const selectedIndex = selected.findIndex((item) => item.id === channel.id);
         const isSelected = selectedIndex >= 0;
         return `
-          <div class="picker-item ${isSelected ? 'selected' : ''}">
+          <div class="picker-item ${isSelected ? 'selected' : ''}" data-channel-id="${escapeHtml(channel.id)}">
             <label class="picker-check">
               <input type="checkbox" data-select="${escapeHtml(channel.id)}" ${isSelected ? 'checked' : ''} ${!enabled ? 'disabled' : ''} />
               <span>${escapeHtml(channel.name)}</span>
@@ -140,8 +149,10 @@ export function renderChannelPicker(
           </div>
         `;
       })
-      .join(''));
-    updateSendButton();
+      .join('') + (shown.length < visible.length
+        ? `<button type="button" class="remote-send-button" data-role="picker-more">${t('remote.showMore')} (${visible.length - shown.length})</button>`
+        : ''));
+    if (generation === renderGeneration) updateSendButton();
   };
 
   const fillSelect = (name: 'country' | 'language' | 'category', values: string[]): void => {
@@ -157,13 +168,19 @@ export function renderChannelPicker(
       const key = select.dataset.filter as keyof PickerFilters;
       filters[key] = select.value;
       sent = false;
+      visibleLimit = PICKER_PAGE_SIZE;
       renderList();
     });
   });
   container.querySelector<HTMLInputElement>('[data-role="picker-search"]')?.addEventListener('input', (event) => {
     filters.query = (event.currentTarget as HTMLInputElement).value;
     sent = false;
-    renderList();
+    if (searchDebounce !== null) window.clearTimeout(searchDebounce);
+    searchDebounce = window.setTimeout(() => {
+      searchDebounce = null;
+      visibleLimit = PICKER_PAGE_SIZE;
+      renderList();
+    }, 250);
   });
 
   const list = container.querySelector<HTMLElement>('[data-role="picker-list"]')!;
@@ -180,11 +197,27 @@ export function renderChannelPicker(
     if (input.checked && !selected.some((item) => item.id === id)) selected.push(channel);
     if (!input.checked) selected = selected.filter((item) => item.id !== id);
     sent = false;
+    pendingSelected = [];
     persist();
     deliver();
-    renderList();
+    // Update the row in place so keyboard/D-Pad focus is never lost.
+    const row = input.closest<HTMLElement>('.picker-item');
+    if (row) {
+      row.classList.toggle('selected', input.checked);
+      const selectedIndex = selected.findIndex((item) => item.id === id);
+      const isSelected = selectedIndex >= 0;
+      const up = row.querySelector<HTMLButtonElement>('[data-direction="-1"]');
+      const down = row.querySelector<HTMLButtonElement>('[data-direction="1"]');
+      if (up) up.disabled = !enabled || !isSelected || selectedIndex === 0;
+      if (down) down.disabled = !enabled || !isSelected || selectedIndex === selected.length - 1;
+    }
   });
   list.addEventListener('click', (event) => {
+    if ((event.target as HTMLElement | null)?.closest('[data-role="picker-more"]')) {
+      visibleLimit += PICKER_PAGE_SIZE;
+      renderList();
+      return;
+    }
     const playButton = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-play]');
     if (playButton) {
       if (!enabled) return;
@@ -202,23 +235,37 @@ export function renderChannelPicker(
     if (index < 0 || target < 0 || target >= selected.length) return;
     [selected[index], selected[target]] = [selected[target], selected[index]];
     sent = false;
+    pendingSelected = [];
     persist();
     deliver();
     renderList();
+    if (id) list.querySelector<HTMLButtonElement>(`[data-move="${CSS.escape(id)}"][data-direction="${direction}"]`)?.focus();
   });
   container.querySelector('[data-role="send-channels"]')?.addEventListener('click', () => {
     if (!enabled) return;
     deliver();
   });
 
-  const setSelectedChannels = (channels: LiveChannel[]): void => {
+  const setSelectedChannels = (incoming: SyncChannel[]): void => {
     hasReceivedState = true;
+    pendingSelected = incoming.slice(0, 100);
     const byId = new Map(allChannels.map((channel) => [channel.id, channel]));
-    for (const channel of channels.slice(0, 100)) byId.set(channel.id, channel);
+    // Keep any already-full legacy entries available while the catalog loads.
+    for (const channel of pendingSelected) {
+      if ('streamUrl' in channel) byId.set(channel.id, channel);
+    }
     allChannels = [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
-    selected = channels.slice(0, 100);
+    selected = pendingSelected
+      .map((channel) => {
+        if ('streamUrl' in channel) return channel;
+        return byId.get(channel.id);
+      })
+      .filter((channel): channel is LiveChannel => Boolean(channel));
     sent = true;
-    persist();
+    visibleLimit = PICKER_PAGE_SIZE;
+    // Persist ids immediately; minimal entries may not resolve until the next
+    // catalog promise completes.
+    saveFavorites(pendingSelected.map((channel) => channel.id));
     renderList();
   };
 
@@ -233,6 +280,16 @@ export function renderChannelPicker(
       const byId = new Map(channels.map((channel) => [channel.id, channel]));
       for (const channel of selected) byId.set(channel.id, channel);
       allChannels = [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
+      if (pendingSelected.length > 0) {
+        selected = pendingSelected
+          .map((channel) => {
+            if ('streamUrl' in channel) return channel;
+            return byId.get(channel.id);
+          })
+          .filter((channel): channel is LiveChannel => Boolean(channel));
+        pendingSelected = [];
+        persist();
+      }
       if (!hasReceivedState) {
         const savedIds = loadFavorites();
         const savedById = new Map(allChannels.map((channel) => [channel.id, channel]));

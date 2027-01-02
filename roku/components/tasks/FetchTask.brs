@@ -248,21 +248,29 @@ sub run()
     '    (config.security.blocklist.urls), then the top-level cfg.blocklistUrls,
     '    then built-in defaults. The remote schema places blocklistUrls at the
     '    top level, so this ordering covers both schemas.
+    ' Pinned origins (CRIT-03): config values are accepted only when they
+    ' normalize to the exact allowlisted origins; anything else is ignored.
     apiBase = "https://iptv-org.github.io/api"
-    blocklistUrls = []
-    if cfg.apiBase <> invalid and cfg.apiBase <> "" then
-        apiBase = cfg.apiBase
+    rawBlocklistUrls = []
+    if cfg.apiBase <> invalid and isPinnedApiBaseUrl(cfg.apiBase) then
+        apiBase = "https://iptv-org.github.io/api"
     end if
     if cfg.security <> invalid and Type(cfg.security) = "roAssociativeArray" then
         if cfg.security.blocklist <> invalid and Type(cfg.security.blocklist) = "roAssociativeArray" then
             if cfg.security.blocklist.urls <> invalid and Type(cfg.security.blocklist.urls) = "roArray" then
-                blocklistUrls = cfg.security.blocklist.urls
+                rawBlocklistUrls = cfg.security.blocklist.urls
             end if
         end if
     end if
-    if blocklistUrls.Count() = 0 and cfg.blocklistUrls <> invalid and Type(cfg.blocklistUrls) = "roArray" then
-        blocklistUrls = cfg.blocklistUrls
+    if rawBlocklistUrls.Count() = 0 and cfg.blocklistUrls <> invalid and Type(cfg.blocklistUrls) = "roArray" then
+        rawBlocklistUrls = cfg.blocklistUrls
     end if
+    blocklistUrls = []
+    for each candidateUrl in rawBlocklistUrls
+        if isPinnedBlocklistUrl(candidateUrl) then
+            blocklistUrls.Push(toStr(candidateUrl))
+        end if
+    end for
     if blocklistUrls.Count() = 0 then
         blocklistUrls = [
             "https://iptv-org.github.io/api/blocklist.json",
@@ -272,11 +280,9 @@ sub run()
 
     country = m.top.country
     if country = "" and cfg.defaultCountry <> invalid then
-        country = cfg.defaultCountry
+        country = toStr(cfg.defaultCountry)
     end if
-    if country = "" then
-        country = "CA"
-    end if
+    country = sanitizeCountryCode(country)
 
     ' 3. Weather (non-blocking for the catalog).
     m.top.weatherText = fetchWeather(country)
@@ -576,9 +582,26 @@ function cleanM3uTitle(raw as string) as string
     return trimStr(s)
 end function
 
+' Country codes are interpolated into a pinned GitHub URL, so only a
+' strict two-letter A-Z code is ever accepted.
+function sanitizeCountryCode(value as string) as string
+    code = UCase(trimStr(toStr(value)))
+    if Len(code) <> 2 then
+        return "CA"
+    end if
+    for i = 1 to 2
+        ch = Mid(code, i, 1)
+        if ch < "A" or ch > "Z" then
+            return "CA"
+        end if
+    end for
+    return code
+end function
+
 function fetchPublicM3uCandidates(country as string, blockedChannels as object, blockedDomains as object) as object
     out = []
-    if country = "" or isCountryBlocked(UCase(country)) then
+    country = sanitizeCountryCode(country)
+    if isCountryBlocked(country) then
         return out
     end if
     streamFile = LCase(country)

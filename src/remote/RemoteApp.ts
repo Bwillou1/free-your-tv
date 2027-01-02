@@ -18,6 +18,7 @@ import {
   parsePairingPayload,
   savePhonePairing,
   type RemoteCommand,
+  type SyncChannel,
   type SyncMessage
 } from '../sync/protocol';
 import { RemotePairingController } from '../sync/RemotePairingController';
@@ -30,11 +31,29 @@ export function startRemoteApp(root: HTMLElement): void {
   setLocale(initialLocale);
   registerServiceWorker();
 
-  const fromUrl = parsePairingPayload(new URLSearchParams(window.location.search));
+  // Pairing secrets arrive in the URL fragment (#tv=…&token=…) so they are
+  // never sent to the server; the legacy ?tv=&token= form is still accepted.
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const searchParams = new URLSearchParams(window.location.search);
+  const fromUrl = parsePairingPayload(hashParams) ?? parsePairingPayload(searchParams);
+  const hasLegacyTruncatedPairCode = hashParams.has('pair') || searchParams.has('pair');
   if (fromUrl) {
     savePhonePairing(fromUrl);
+    // Scrub the secret from the address bar and history immediately (F1).
+    try {
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.hash = '';
+      cleanUrl.searchParams.delete('tv');
+      cleanUrl.searchParams.delete('token');
+      cleanUrl.searchParams.delete('exp');
+      cleanUrl.searchParams.delete('pair');
+      window.history.replaceState(null, '', cleanUrl.toString());
+    } catch {
+      // If history cleanup is unavailable, the in-memory payload still works.
+    }
   }
-  const payload = fromUrl ?? loadPhonePairing();
+  // Truncated legacy (?pair=XXXX) links never authenticate a session.
+  const payload = fromUrl ?? (hasLegacyTruncatedPairCode ? null : loadPhonePairing());
   if (!payload) {
     root.innerHTML = `
       <main class="remote-shell remote-missing">
@@ -57,7 +76,7 @@ export function startRemoteApp(root: HTMLElement): void {
   let activeTab: 'remote' | 'channels' | 'settings' = 'remote';
   let profileDirty = false;
   let savedPseudonym = '';
-  let savedChannels: LiveChannel[] = [];
+  let savedChannels: SyncChannel[] = [];
   let remotePreferences: TvPreferences = { ...loadPreferences(), locale: initialLocale };
 
   function renderRemoteSettings(): void {

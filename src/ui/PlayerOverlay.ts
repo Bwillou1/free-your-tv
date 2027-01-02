@@ -1,6 +1,7 @@
 import type { LiveChannel } from '../core/iptvApi';
 import { formatProgrammeTime, type Programme } from '../core/epg';
 import { playHlsStream, type PlayerController } from '../player/hlsPlayer';
+import { wasRecentlyChecked } from '../streams/streamGuard';
 import { getLocale, t } from '../i18n';
 import type { StreamRejection } from '../streams/streamGuard';
 import { escapeHtml, setSafeHtml } from './html';
@@ -13,6 +14,8 @@ export const HARDWARE_ENHANCEMENT_MIN_CORES = 6;
 export interface PlayerOverlayHandle {
   destroy: () => void;
   isLocked: () => boolean;
+  isPaused: () => boolean;
+  zap: (delta: number) => void;
 }
 
 type FullscreenCapable = HTMLElement & {
@@ -455,6 +458,7 @@ export function openPlayerOverlay(
       video,
       channel.streamUrl,
       {
+        skipPreflight: wasRecentlyChecked(channel.streamUrl),
         onReady: () => {
           if (destroyed || request !== playbackRequest || lockPending || lockHandle) return;
           statusEl.style.display = 'none';
@@ -476,9 +480,24 @@ export function openPlayerOverlay(
     if (miniGuideOpen) renderMiniGuide();
   };
 
+  const zap = (delta: number): void => {
+    if (channelList.length === 0) return;
+    tuneTo(currentIndex + delta);
+  };
+
   const onKeyDown = (event: KeyboardEvent): void => {
     if (isBusy()) return;
     revealHud();
+    if (
+      event.key === 'ChannelUp' ||
+      event.key === 'ChannelDown' ||
+      event.keyCode === 427 ||
+      event.keyCode === 428
+    ) {
+      event.preventDefault();
+      zap(event.key === 'ChannelUp' || event.keyCode === 427 ? 1 : -1);
+      return;
+    }
     if (event.key >= '0' && event.key <= '9') {
       event.preventDefault();
       zapBuffer += event.key;
@@ -490,7 +509,7 @@ export function openPlayerOverlay(
         zapBuffer = '';
         zapOsdEl.style.display = 'none';
         if (!Number.isNaN(target) && target >= 0 && target < channelList.length) tuneTo(target);
-      }, 900);
+      }, 950);
       return;
     }
 
@@ -660,6 +679,7 @@ export function openPlayerOverlay(
   tuneTo(currentIndex);
 
   return {
+    zap,
     destroy: () => {
       if (destroyed) return;
       destroyed = true;
@@ -676,6 +696,7 @@ export function openPlayerOverlay(
       void exitPlayerFullscreen();
       overlay.remove();
     },
-    isLocked: () => !destroyed && (lockPending || lockHandle !== null)
+    isLocked: () => !destroyed && (lockPending || lockHandle !== null),
+    isPaused: () => !destroyed && video.paused
   };
 }

@@ -1,4 +1,5 @@
 import { getStreamRejection } from '../streams/streamGuard';
+import { isAllowedStreamDestinationUrl } from '../streams/streamDestination';
 import type { LiveChannel } from './iptvApi';
 
 interface PlaylistCacheEntry {
@@ -124,7 +125,7 @@ function parsePublicM3u(
     pendingInfo = null;
     pendingSkip = false;
 
-    if (!streamUrl.startsWith('https://')) continue;
+    if (!isAllowedStreamDestinationUrl(streamUrl)) continue;
     const tvgId = extractAttr(info, 'tvg-id');
     // For iptv-org streams/*.m3u, only supplement unmapped entries (tvg-id="");
     // mapped channels already come enriched from iptv-org/api.
@@ -136,7 +137,7 @@ function parsePublicM3u(
     if (!name) continue;
 
     const logoRaw = extractAttr(info, 'tvg-logo');
-    const logo = logoRaw.startsWith('https://') ? logoRaw : null;
+    const logo = logoRaw.startsWith('https://') && isAllowedStreamDestinationUrl(logoRaw) ? logoRaw : null;
     const group = extractAttr(info, 'group-title');
     if (groupFilter && group.toLowerCase() !== groupFilter) continue;
     const category = mapGroupToCategory(group, name);

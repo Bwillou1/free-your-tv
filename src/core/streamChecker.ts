@@ -5,6 +5,7 @@ import {
   streamGuard,
   type StreamChannelIdentity
 } from '../streams/streamGuard';
+import { isAllowedStreamDestinationUrl } from '../streams/streamDestination';
 
 /**
  * Verifies in real time from the browser that a stream URL returns a valid #EXTM3U manifest.
@@ -28,6 +29,9 @@ export async function checkManifest(
       mode: 'cors'
     });
     if (!response.ok) return false;
+    // getStreamRejection already applied the destination policy to the
+    // initial URL; re-validate the final URL after redirects as well.
+    if (response.url && !isAllowedStreamDestinationUrl(response.url)) return false;
     const text = await response.text();
     if (!text.trimStart().startsWith('#EXTM3U')) return false;
     return !inspectHlsManifest(text, channel) && !getStreamRejection(url, channel);

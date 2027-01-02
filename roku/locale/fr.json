@@ -28,7 +28,9 @@
       "connected": "Téléphone connecté",
       "error": "Jumelage indisponible. Vérifiez les relais et réessayez.",
       "closed": "Jumelage arrêté"
-    }
+    },
+    "unavailable": "Indisponible sur Roku",
+    "unavailableHint": "Le jumelage téléphone n’est pas encore disponible sur Roku : cette plateforme ne peut pas générer de QR code localement ni exécuter le flux Nostr/NIP-44 complet. Ouvrez free-your-tv dans un navigateur ou sur Android TV pour jumeler un téléphone."
   },
   "settings": {
     "title": "Réglages",
@@ -121,7 +123,8 @@
     "mute": "Couper le son",
     "unmute": "Rétablir le son",
     "goLive": "Direct",
-    "behindLive": "Revenir au direct"
+    "behindLive": "Revenir au direct",
+    "blockedDestination": "Cette destination de flux est bloquée pour votre sécurité."
   },
   "library": {
     "title": "Catalogue",

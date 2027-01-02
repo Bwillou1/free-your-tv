@@ -14,6 +14,8 @@ export interface LibraryModalHandle {
   select: () => void;
 }
 
+const ROW_PAGE_SIZE = 40;
+
 const FILTER_PILLS: readonly ('all' | CatalogCategoryId)[] = [
   'all',
   'apps',
@@ -33,7 +35,7 @@ function getTileVisual(item: CatalogItem): { style: string; html: string; hasBan
     if (item.kind === 'app' && app.banner) {
       return {
         style: `background: #0d111a;`,
-        html: `<img class="tile-banner-img" src="${escapeHtml(app.banner)}" alt="${escapeHtml(app.name)}" loading="lazy" />`,
+        html: `<img class="tile-banner-img" src="${escapeHtml(app.banner)}" alt="${escapeHtml(app.name)}" loading="lazy" decoding="async" width="320" height="120" />`,
         hasBanner: true
       };
     }
@@ -47,7 +49,7 @@ function getTileVisual(item: CatalogItem): { style: string; html: string; hasBan
     if (item.kind === 'app' && app.icon) {
       return {
         style: `background: ${app.accentColor}; color: ${app.textColor ?? '#FFFFFF'};`,
-        html: `<img class="tile-logo-img" src="${escapeHtml(app.icon)}" alt="${escapeHtml(app.name)}" loading="lazy" />`,
+        html: `<img class="tile-logo-img" src="${escapeHtml(app.icon)}" alt="${escapeHtml(app.name)}" loading="lazy" decoding="async" width="320" height="120" />`,
         hasBanner: false
       };
     }
@@ -64,7 +66,7 @@ function getTileVisual(item: CatalogItem): { style: string; html: string; hasBan
   if (ch.logo) {
     return {
       style: `background: ${bg}; color: ${textColor};`,
-      html: `<img class="tile-logo-img" src="${escapeHtml(ch.logo)}" alt="${escapeHtml(ch.name)}" loading="lazy" /><span class="tile-sub-label">${escapeHtml(ch.name)}</span>`,
+      html: `<img class="tile-logo-img" src="${escapeHtml(ch.logo)}" alt="${escapeHtml(ch.name)}" loading="lazy" decoding="async" width="320" height="120" /><span class="tile-sub-label">${escapeHtml(ch.name)}</span>`,
       hasBanner: false
     };
   }
@@ -88,6 +90,9 @@ export function openLibraryModal(
   let query = initialQuery;
   let destroyed = false;
   let previewRequest = 0;
+  let searchDebounce: number | null = null;
+  let renderGeneration = 0;
+  const rowLimits = new Map<string, number>();
 
   const overlay = document.createElement('div');
   overlay.className = 'library-overlay';
@@ -144,6 +149,9 @@ export function openLibraryModal(
       btn.addEventListener('click', () => {
         activeFilter = btn.dataset.filter as 'all' | CatalogCategoryId;
         query = '';
+        if (searchDebounce !== null) window.clearTimeout(searchDebounce);
+        searchDebounce = null;
+        rowLimits.clear();
         const input = overlay.querySelector<HTMLInputElement>('[data-role="search"]');
         if (input) input.value = '';
         renderTabs();
@@ -152,9 +160,64 @@ export function openLibraryModal(
     });
   };
 
+  const bindCatalogDelegates = (body: HTMLElement): void => {
+    if (body.dataset.delegated === '1') return;
+    body.dataset.delegated = '1';
+    body.addEventListener('click', (event) => {
+      const moreBtn = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-more-row]');
+      if (moreBtn) {
+        const rowId = moreBtn.dataset.moreRow as CatalogCategoryId;
+        rowLimits.set(rowId, (rowLimits.get(rowId) ?? ROW_PAGE_SIZE) + ROW_PAGE_SIZE);
+        renderRows();
+        return;
+      }
+      const card = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>('.catalog-card');
+      if (!card) return;
+      const rowId = card.dataset.row as CatalogCategoryId | undefined;
+      const idx = Number(card.dataset.idx);
+      const item = rowId ? currentRowMap.get(rowId)?.items[idx] : undefined;
+      if (item) {
+        onClose();
+        onSelect(item);
+      }
+    });
+    const previewFrom = (target: EventTarget | null): void => {
+      const card = (target as HTMLElement | null)?.closest<HTMLButtonElement>('.catalog-card');
+      if (!card) return;
+      const rowId = card.dataset.row as CatalogCategoryId | undefined;
+      const idx = Number(card.dataset.idx);
+      updatePreview(rowId ? currentRowMap.get(rowId)?.items[idx] : undefined);
+    };
+    body.addEventListener('focusin', (event) => previewFrom(event.target));
+    body.addEventListener('mouseover', (event) => previewFrom(event.target));
+    body.addEventListener('error', (event) => {
+      const img = event.target;
+      if (!(img instanceof HTMLImageElement) || !img.classList.contains('tile-logo-img') && !img.classList.contains('tile-banner-img')) return;
+      const card = img.closest<HTMLButtonElement>('.catalog-card');
+      const rowId = card?.dataset.row as CatalogCategoryId | undefined;
+      const item = rowId ? currentRowMap.get(rowId)?.items[Number(card?.dataset.idx)] : undefined;
+      if (!item || !card) return;
+      card.querySelector('.tile-sub-label')?.remove();
+      const fallback = document.createElement('span');
+      fallback.className = 'ag-tile-wordmark';
+      fallback.textContent = item.data.name;
+      img.replaceWith(fallback);
+    }, true);
+  };
+
+  let currentRowMap = new Map<CatalogCategoryId, CatalogRow>();
+
   const renderRows = () => {
     const body = overlay.querySelector<HTMLElement>('[data-role="catalog-body"]');
     if (!body) return;
+    const generation = ++renderGeneration;
+    const focused = document.activeElement as HTMLElement | null;
+    const preserveFocus =
+      focused?.classList.contains('catalog-card')
+        ? { row: focused.dataset.row, idx: focused.dataset.idx, itemId: focused.dataset.itemId }
+        : null;
+    const searchFocused = focused === searchInput && typeof searchInput?.selectionStart === 'number';
+    const selectionStart = searchFocused ? searchInput?.selectionStart ?? 0 : 0;
 
     const q = query.trim().toLowerCase();
     const isGridView = Boolean(q) || activeFilter !== 'all';
@@ -174,17 +237,22 @@ export function openLibraryModal(
       .filter((row) => row.items.length > 0);
 
     if (visibleRows.length === 0) {
+      currentRowMap = new Map();
       setSafeHtml(body, `<div class="ag-state-panel"><span>${q ? t('library.noResults') : t('channels.empty')}</span></div>`);
       return;
     }
 
+    currentRowMap = new Map(visibleRows.map((r) => [r.id, r]));
     setSafeHtml(body, visibleRows
       .map(
-        (row) => `
+        (row) => {
+          const limit = rowLimits.get(row.id) ?? ROW_PAGE_SIZE;
+          const shown = row.items.slice(0, limit);
+          return `
           <section class="catalog-row">
             <h3 class="catalog-row-title">${t(row.titleKey)}</h3>
             <div class="catalog-row-track ${isGridView ? 'is-grid' : ''}">
-              ${row.items
+              ${shown
                 .map((item, idx) => {
                   const v = getTileVisual(item);
                   return `
@@ -194,6 +262,7 @@ export function openLibraryModal(
                       style="${escapeHtml(v.style)}"
                       data-row="${escapeHtml(row.id)}"
                       data-idx="${idx}"
+                      data-item-id="${escapeHtml(item.data.id)}"
                       data-source="${item.kind === 'channel' ? 'iptv' : item.data.source}"
                       aria-label="${escapeHtml(item.data.name)}"
                       title="${escapeHtml(item.data.name)}"
@@ -203,43 +272,28 @@ export function openLibraryModal(
                   `;
                 })
                 .join('')}
+              ${shown.length < row.items.length ? `<button type="button" class="catalog-more-btn" data-more-row="${escapeHtml(row.id)}">+${row.items.length - shown.length}</button>` : ''}
             </div>
           </section>
-        `
+        `;
+        }
       )
       .join(''));
 
-    const rowMap = new Map(visibleRows.map((r) => [r.id, r]));
+    bindCatalogDelegates(body);
 
-    body.querySelectorAll<HTMLImageElement>('.catalog-card img').forEach((img) => {
-      img.addEventListener('error', () => {
-        const card = img.closest<HTMLButtonElement>('.catalog-card');
-        const rId = card?.dataset.row as CatalogCategoryId | undefined;
-        const idx = Number(card?.dataset.idx ?? -1);
-        const item = rId ? rowMap.get(rId)?.items[idx] : undefined;
-        if (item) {
-          card?.querySelector('.tile-sub-label')?.remove();
-          const fallback = document.createElement('span');
-          fallback.className = 'ag-tile-wordmark';
-          fallback.textContent = item.data.name;
-          img.replaceWith(fallback);
-        }
-      });
-    });
-
-    body.querySelectorAll<HTMLButtonElement>('.catalog-card').forEach((card) => {
-      const rId = card.dataset.row as CatalogCategoryId;
-      const idx = Number(card.dataset.idx);
-      const item = rowMap.get(rId)?.items[idx];
-      card.addEventListener('mouseenter', () => updatePreview(item));
-      card.addEventListener('focus', () => updatePreview(item));
-      card.addEventListener('click', () => {
-        if (item) {
-          onClose();
-          onSelect(item);
-        }
-      });
-    });
+    if (generation !== renderGeneration) return;
+    if (searchFocused) {
+      searchInput?.focus();
+      try { searchInput?.setSelectionRange(selectionStart, selectionStart); } catch { /* input type may not support selection */ }
+    } else if (preserveFocus?.row !== undefined && preserveFocus.idx !== undefined) {
+      const next = (preserveFocus.itemId
+        ? body.querySelector<HTMLButtonElement>(`[data-item-id="${CSS.escape(preserveFocus.itemId)}"]`)
+        : null) ?? body.querySelector<HTMLButtonElement>(
+        `.catalog-card[data-row="${CSS.escape(preserveFocus.row)}"][data-idx="${preserveFocus.idx}"]`
+      );
+      if (next) focusCard(next);
+    }
   };
 
   setSafeHtml(overlay, `
@@ -268,7 +322,12 @@ export function openLibraryModal(
   searchInput?.addEventListener('input', () => {
     query = searchInput.value;
     renderTabs();
-    renderRows();
+    if (searchDebounce !== null) window.clearTimeout(searchDebounce);
+    searchDebounce = window.setTimeout(() => {
+      searchDebounce = null;
+      rowLimits.clear();
+      if (!destroyed) renderRows();
+    }, 250);
   });
 
   renderTabs();
@@ -359,6 +418,8 @@ export function openLibraryModal(
   return {
     destroy: () => {
       destroyed = true;
+      if (searchDebounce !== null) window.clearTimeout(searchDebounce);
+      renderGeneration++;
       overlay.remove();
     },
     navigate,

@@ -1,5 +1,6 @@
 import { getSecurityPolicy, isFeatureEnabled } from './remoteGate';
 import { getStreamRejection } from '../streams/streamGuard';
+import { getStreamDestinationError } from '../streams/streamDestination';
 
 const CUSTOM_STREAMS_KEY = 'fytv_custom_streams_v1';
 const MAX_CUSTOM_STREAMS = 100;
@@ -12,31 +13,8 @@ export interface CustomStreamEntry {
   acceptedDisclaimer: true;
 }
 
-function isPrivateOrLocalHost(hostname: string): boolean {
-  const host = hostname.toLowerCase().replace(/^\[|\]$/g, '');
-  if (!host) return true;
-  if (
-    host === 'localhost' ||
-    host.endsWith('.localhost') ||
-    host.endsWith('.local') ||
-    host === '::1' ||
-    host === '0.0.0.0' ||
-    host.startsWith('fe80:') ||
-    host.startsWith('fc') ||
-    host.startsWith('fd')
-  ) {
-    return true;
-  }
-  const ipv4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-  if (ipv4) {
-    const [a, b] = [Number(ipv4[1]), Number(ipv4[2])];
-    if (a === 127 || a === 10 || a === 0) return true;
-    if (a === 192 && b === 168) return true;
-    if (a === 169 && b === 254) return true;
-    if (a === 172 && b >= 16 && b <= 31) return true;
-  }
-  return false;
-}
+// Private/local destination detection now lives in the single shared policy
+// (src/streams/streamDestination.ts); the old lexical check here was removed.
 
 const VOD_EXTENSION_RE = /\.(?:mp4|mkv|avi|mov|wmv|flv|webm|m4v)(?:$|[?#])/i;
 const WEB_PAGE_EXTENSION_RE = /\.(?:html?|xhtml)(?:$|[?#])/i;
@@ -74,8 +52,8 @@ function isCredentialOrXtreamUrl(parsed: URL): boolean {
 export function validateCustomStreamUrl(rawUrl: string): string | null {
   try {
     const parsed = new URL(rawUrl);
-    if (parsed.protocol !== 'https:') return 'Only HTTPS stream URLs are allowed.';
-    if (isPrivateOrLocalHost(parsed.hostname)) return 'Private or local network URLs are not allowed.';
+    const destinationError = getStreamDestinationError(rawUrl);
+    if (destinationError) return destinationError;
     if (isCredentialOrXtreamUrl(parsed)) {
       return 'Authenticated, Xtream Codes, and HTML page URLs are not allowed.';
     }

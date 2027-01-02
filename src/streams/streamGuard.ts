@@ -9,6 +9,10 @@ import {
   syncRemoteGate
 } from '../core/remoteGate';
 import { mergeBlocklistEntries, normalizeBlocklistChannel } from './customBlocklist';
+import {
+  isAllowedStreamDestinationUrl,
+  validateStreamDestinationUrl
+} from './streamDestination';
 
 export const BLOCKLIST_URL = `https://iptv-org.github.io/api/${IPTV_ENDPOINTS.blocklist}`;
 export const BLOCKLIST_CSV_URL =
@@ -16,10 +20,11 @@ export const BLOCKLIST_CSV_URL =
 export const BLOCKLIST_SYNC_INTERVAL_MS = 2 * 60 * 1000;
 
 const BLOCKLIST_CACHE_KEY = 'fytv_blocklist_cache_v1';
-const MAX_BLOCKLIST_ENTRIES = 10_000;
+const MAX_BLOCKLIST_ENTRIES = 2_000;
+const MAX_BLOCKLIST_TEXT_LENGTH = 400;
 const MANIFEST_TIMEOUT_MS = 7_000;
 
-export type StreamRejectionReason = 'blocklist' | 'drm' | 'encrypted' | 'http';
+export type StreamRejectionReason = 'blocklist' | 'drm' | 'encrypted' | 'http' | 'destination';
 export type BlocklistSyncStatus = 'syncing' | 'ready' | 'error';
 
 export interface BlocklistEntry {
@@ -123,11 +128,11 @@ export function parseBlocklistCsv(text: string): BlocklistEntry[] {
   const entries = new Map<string, BlocklistEntry>();
 
   for (const row of dataRows) {
-    const channel = row[channelIndex]?.trim() ?? '';
-    if (!isNonEmptyString(channel, 200)) continue;
+    const channel = row[channelIndex]?.trim().slice(0, MAX_BLOCKLIST_TEXT_LENGTH) ?? '';
+    if (!isNonEmptyString(channel, MAX_BLOCKLIST_TEXT_LENGTH)) continue;
     const reason = (row[reasonIndex]?.trim().toLocaleLowerCase() || 'unspecified').slice(0, 64);
-    const ref = row[refIndex]?.trim() ?? '';
-    const entry = { channel, reason, ref: ref.slice(0, 2_048) };
+    const ref = row[refIndex]?.trim().slice(0, MAX_BLOCKLIST_TEXT_LENGTH) ?? '';
+    const entry = { channel, reason, ref };
     const key = normalizeChannelName(channel);
     if (key && !entries.has(key)) entries.set(key, entry);
     if (entries.size >= MAX_BLOCKLIST_ENTRIES) break;
@@ -147,14 +152,14 @@ export function parseBlocklist(value: unknown): BlocklistEntry[] {
   const entries: BlocklistEntry[] = [];
   for (const candidate of value) {
     if (!isRecord(candidate)) continue;
-    const channel = typeof candidate.channel === 'string' ? candidate.channel.trim() : '';
+    const channel = typeof candidate.channel === 'string' ? candidate.channel.trim().slice(0, MAX_BLOCKLIST_TEXT_LENGTH) : '';
     const reason = typeof candidate.reason === 'string' ? candidate.reason.trim().toLowerCase() : 'unspecified';
-    const ref = typeof candidate.ref === 'string' ? candidate.ref.trim() : '';
-    if (!isNonEmptyString(channel, 200)) continue;
+    const ref = typeof candidate.ref === 'string' ? candidate.ref.trim().slice(0, MAX_BLOCKLIST_TEXT_LENGTH) : '';
+    if (!isNonEmptyString(channel, MAX_BLOCKLIST_TEXT_LENGTH)) continue;
     entries.push({
       channel,
       reason: isNonEmptyString(reason, 64) ? reason : 'unspecified',
-      ref: ref.slice(0, 2_048)
+      ref
     });
   }
   return entries;
@@ -348,10 +353,10 @@ function readCache(): BlocklistCache | null {
     const entries = parsed.entries.filter(
       (entry): entry is BlocklistEntry =>
         isRecord(entry) &&
-        isNonEmptyString(entry.channel, 200) &&
+        isNonEmptyString(entry.channel, MAX_BLOCKLIST_TEXT_LENGTH) &&
         isNonEmptyString(entry.reason, 64) &&
         typeof entry.ref === 'string' &&
-        entry.ref.length <= 2_048
+        entry.ref.length <= MAX_BLOCKLIST_TEXT_LENGTH
     );
     return { version: 1, syncedAt: parsed.syncedAt, entries: entries.slice(0, MAX_BLOCKLIST_ENTRIES) };
   } catch {
@@ -543,6 +548,16 @@ export class StreamGuard {
     if (isUrlBlockedByGate(url)) {
       return { reason: 'blocklist', channel: channel?.name };
     }
+    // Single destination policy (F2): HTTPS only, no embedded credentials,
+    // no non-standard ports, no private/loopback/link-local destinations.
+    const destination = validateStreamDestinationUrl(url);
+    if (!destination.ok) {
+      return {
+        reason: 'destination',
+        channel: channel?.name,
+        method: destination.issue ? `DESTINATION_${destination.issue.toUpperCase()}` : 'DESTINATION'
+      };
+    }
     const policy = getSecurityPolicy();
     if (policy.requireHttpsStreams && !url.toLowerCase().startsWith('https://')) {
       return { reason: 'http', channel: channel?.name };
@@ -588,10 +603,16 @@ export class StreamGuard {
       if (getSecurityPolicy().hardBlockStatuses.includes(response.status)) {
         return { reason: 'http', status: response.status, channel: channel?.name };
       }
+      // Re-validate the final URL after any redirects the fetch followed.
+      if (response.url && !isAllowedStreamDestinationUrl(response.url)) {
+        return { reason: 'destination', channel: channel?.name, method: 'DESTINATION_REDIRECT' };
+      }
       if (!response.ok) return null;
       const manifest = await response.text();
       if (!manifest.trimStart().startsWith('#EXTM3U')) return null;
-      return inspectHlsManifest(manifest, channel);
+      const rejection = inspectHlsManifest(manifest, channel);
+      if (!rejection) markRecentlyChecked(url);
+      return rejection;
     } catch {
       return null;
     } finally {
@@ -639,6 +660,27 @@ export function subscribeToStreamGuard(
   listener: (status: StreamGuardStatus) => void
 ): () => void {
   return streamGuard.subscribe(listener);
+}
+
+// Short-lived cache of preflight-verified URLs to avoid redundant network
+// probes when switching between the guide preview and full playback.
+const recentChecks = new Map<string, number>();
+const RECENT_CHECK_TTL_MS = 60_000;
+
+export function wasRecentlyChecked(url: string, maxAgeMs = RECENT_CHECK_TTL_MS): boolean {
+  const at = recentChecks.get(url);
+  return at !== undefined && Date.now() - at <= maxAgeMs;
+}
+
+function markRecentlyChecked(url: string): void {
+  if (recentChecks.size > 200) {
+    const cutoff = Date.now() - RECENT_CHECK_TTL_MS;
+    for (const [key, at] of recentChecks) {
+      if (at < cutoff) recentChecks.delete(key);
+    }
+    if (recentChecks.size > 200) recentChecks.clear();
+  }
+  recentChecks.set(url, Date.now());
 }
 
 export function getStreamRejection(

@@ -28,7 +28,9 @@
       "connected": "Phone connected",
       "error": "Pairing unavailable. Check the relays and try again.",
       "closed": "Pairing stopped"
-    }
+    },
+    "unavailable": "Unavailable on Roku",
+    "unavailableHint": "Phone pairing is not available on Roku yet: this platform cannot generate a QR code locally or run the full Nostr/NIP-44 pairing flow. Open free-your-tv in a browser or on Android TV to pair a phone."
   },
   "settings": {
     "title": "Settings",
@@ -121,7 +123,8 @@
     "mute": "Mute",
     "unmute": "Unmute",
     "goLive": "Go live",
-    "behindLive": "Return to live"
+    "behindLive": "Return to live",
+    "blockedDestination": "This stream destination is blocked for your safety."
   },
   "library": {
     "title": "Catalog",

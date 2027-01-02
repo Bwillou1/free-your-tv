@@ -23,7 +23,12 @@
       "connected": "Teléfono conectado",
       "error": "Vinculación no disponible. Revisa los relés e inténtalo de nuevo.",
       "closed": "Vinculación detenida"
-    }
+    },
+    "consentTitle": "Teléfono nuevo solicita acceso",
+    "consentBody": "Un teléfono con un código de vinculación válido quiere controlar esta TV ({code}). ¿Permitirlo?",
+    "accept": "Aceptar teléfono",
+    "reject": "Rechazar",
+    "expiresIn": "Este código caduca en {minutes} min"
   },
   "settings": {
     "title": "Ajustes",
@@ -43,6 +48,8 @@
     "advancedHint": "Abre los ajustes del dispositivo mediante el puente nativo si está disponible o usa los paneles de la aplicación.",
     "stopPairing": "Detener la vinculación",
     "nativeOpen": "Abrir ajustes nativos",
+    "videoQuality": "Calidad de vídeo",
+    "videoQualityOption": {"auto": "Auto (adaptativa)", "720p": "Hasta 720p", "1080p": "Hasta 1080p"},
     "textSize": "Tamaño del texto",
     "textScale": {
       "normal": "Normal",
@@ -128,7 +135,8 @@
     "mute": "Silenciar",
     "unmute": "Activar sonido",
     "goLive": "En vivo",
-    "behindLive": "Volver en vivo"
+    "behindLive": "Volver en vivo",
+    "blockedDestination": "El destino de esta transmisión no está permitido (dirección privada/local, credenciales integradas o puerto no estándar). No se puede reproducir."
   },
   "library": {
     "title": "Catálogo",
@@ -235,7 +243,8 @@
     "category": "Categoría",
     "all": "Todos",
     "selected": "seleccionado(s)",
-    "send": "Enviar a la TV",
+    "showMore": "Mostrar más",
+      "send": "Enviar a la TV",
     "sent": "Enviado a la TV",
     "noChannels": "Ningún canal coincide con estos filtros.",
     "loadingChannels": "Cargando canales públicos...",

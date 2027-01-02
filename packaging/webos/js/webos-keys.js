@@ -98,10 +98,10 @@
       dispatchSyntheticKey('ArrowRight', 'ArrowRight', 39);
     } else if (code === KEY_CODES.CHANNEL_UP) {
       event.preventDefault();
-      dispatchSyntheticKey('ArrowUp', 'ArrowUp', 38);
+      dispatchSyntheticKey('ChannelUp', 'ChannelUp', 427);
     } else if (code === KEY_CODES.CHANNEL_DOWN) {
       event.preventDefault();
-      dispatchSyntheticKey('ArrowDown', 'ArrowDown', 40);
+      dispatchSyntheticKey('ChannelDown', 'ChannelDown', 428);
     }
   }
 
@@ -112,6 +112,8 @@
     document.addEventListener('keydown', onKeyDown, false);
     document.addEventListener('webOSRelaunch', function () {
       if (global.focus) global.focus();
+      // Let the app revalidate EPG/catalogue when their TTL has expired.
+      document.dispatchEvent(new CustomEvent('fytv:relaunch', { bubbles: true }));
     }, false);
   }
 

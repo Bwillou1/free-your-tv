@@ -23,7 +23,12 @@
       "connected": "Telefon verbunden",
       "error": "Koppeln nicht verfügbar. Prüfe die Relays und versuche es erneut.",
       "closed": "Koppeln beendet"
-    }
+    },
+    "consentTitle": "Neues Telefon bittet um Zugriff",
+    "consentBody": "Ein Telefon mit gültigem Kopplungscode möchte diesen TV steuern ({code}). Erlauben?",
+    "accept": "Telefon akzeptieren",
+    "reject": "Ablehnen",
+    "expiresIn": "Dieser Code läuft in {minutes} Min. ab"
   },
   "settings": {
     "title": "Einstellungen",
@@ -43,6 +48,8 @@
     "advancedHint": "Öffne die Geräteeinstellungen über die native Brücke, falls verfügbar, oder nutze die Panels unten.",
     "stopPairing": "Koppeln beenden",
     "nativeOpen": "Native Einstellungen öffnen",
+    "videoQuality": "Videoqualität",
+    "videoQualityOption": {"auto": "Automatisch (adaptiv)", "720p": "Bis 720p", "1080p": "Bis 1080p"},
     "textSize": "Textgröße",
     "textScale": {
       "normal": "Normal",
@@ -128,7 +135,8 @@
     "mute": "Stumm",
     "unmute": "Ton an",
     "goLive": "Live",
-    "behindLive": "Zum Live-Bild"
+    "behindLive": "Zum Live-Bild",
+    "blockedDestination": "Dieses Streamziel ist nicht zulässig (private/lokale Adresse, eingebettete Zugangsdaten oder Nicht-Standard-Port). Es kann nicht abgespielt werden."
   },
   "library": {
     "title": "Katalog",
@@ -235,7 +243,8 @@
     "category": "Kategorie",
     "all": "Alle",
     "selected": "ausgewählt",
-    "send": "An TV senden",
+    "showMore": "Mehr anzeigen",
+      "send": "An TV senden",
     "sent": "An TV gesendet",
     "noChannels": "Keine Sender entsprechen diesen Filtern.",
     "loadingChannels": "Öffentliche Sender werden geladen...",

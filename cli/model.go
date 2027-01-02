@@ -128,13 +128,18 @@ func runInstallCmd(adb, serial string, s Strings) tea.Cmd {
 			apkPath = tmp.Name()
 			tmp.Close()
 			cleanup = true
-			if err := downloadFile(url, apkPath); err != nil {
+			hash, err := downloadVerifiedFile(url, apkPath)
+			if err != nil {
 				os.Remove(apkPath)
 				return doneMsg{title: s.ErrTitle, err: err}
 			}
 			lines = append(lines, "APK: "+url)
+			lines = append(lines, "SHA-256: "+hash)
 		} else {
 			lines = append(lines, "APK: "+apkPath)
+			if hash, err := sha256File(apkPath); err == nil {
+				lines = append(lines, "SHA-256: "+hash)
+			}
 		}
 		if cleanup {
 			defer os.Remove(apkPath)

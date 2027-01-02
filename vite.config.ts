@@ -19,12 +19,18 @@ export default defineConfig({
     __OFFICIAL_BUILD__: JSON.stringify(isOfficialBuild)
   },
   server: {
-    host: '0.0.0.0',
+    host: '127.0.0.1',
     port: 5173,
-    allowedHosts: true
+    allowedHosts: false
+  },
+  preview: {
+    host: '127.0.0.1',
+    port: 4173,
+    allowedHosts: false
   },
   build: {
-    target: 'es2022',
+    // Tizen 5+ / webOS 5+ WebKit compatibility (no ES2020+ syntax in output).
+    target: 'es2018',
     outDir: 'dist',
     emptyOutDir: true,
     rollupOptions: {

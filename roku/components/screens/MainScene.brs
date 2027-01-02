@@ -148,6 +148,7 @@ sub tryHandlePendingDeepLink()
         m.wallpaperPicker.visible = false
         m.pairing.visible = false
         m.tvGuide.visible = false
+        m.home.callFunc("setTimersPaused", true)
         m.player.visible = true
         m.player.callFunc("play", ch, channels, 0, m.prefs.locale)
         return
@@ -171,6 +172,7 @@ sub tryHandlePendingDeepLink()
         m.wallpaperPicker.visible = false
         m.pairing.visible = false
         m.tvGuide.visible = false
+        m.home.callFunc("setTimersPaused", true)
         m.player.visible = true
         m.player.callFunc("play", ch, channels, targetIdx, m.prefs.locale)
     end if
@@ -201,6 +203,7 @@ sub onPlayChannelRequested()
         list.Unshift(ch)
         idx = 0
     end if
+    m.home.callFunc("setTimersPaused", true)
     m.player.visible = true
     m.player.callFunc("play", ch, list, idx, m.prefs.locale)
 end sub
@@ -208,6 +211,7 @@ end sub
 sub onPlayerCloseRequested()
     m.player.requestClose = false
     m.player.visible = false
+    m.home.callFunc("setTimersPaused", false)
     m.home.playChannel = invalid
     m.tvGuide.playChannel = invalid
     if m.tvGuide.visible then
@@ -290,14 +294,16 @@ end sub
 
 ' ---- Settings -> Pairing ----
 sub onOpenPairingRequested()
-    token = generatePairToken()
+    ' Phone pairing is disabled on Roku (F4): no token is generated here.
+    ' The pairing scene only explains that a browser/Android TV must be
+    ' used until a local QR generator + full Nostr/NIP-44 flow exist.
     remoteUrl = "https://bwillou1.github.io/free-your-tv/app/remote/"
     if m.pairing.visible then
         return
     end if
     m.settings.visible = false
     m.pairing.visible = true
-    m.pairing.callFunc("open", token, remoteUrl, m.prefs.locale)
+    m.pairing.callFunc("open", "", remoteUrl, m.prefs.locale)
 end sub
 
 sub onOpenGithubQrRequested()
@@ -373,22 +379,10 @@ sub onTvGuidePlayRequested()
         list.Unshift(ch)
         idx = 0
     end if
+    m.home.callFunc("setTimersPaused", true)
     m.player.visible = true
     m.player.callFunc("play", ch, list, idx, m.prefs.locale)
 end sub
-
-' Generate a short pairing token (mirrors the web pairToken concept).
-function generatePairToken() as string
-    dt = CreateObject("roDateTime")
-    seed = dt.GetSeconds() + dt.GetMinutes() * 60 + dt.GetHours() * 3600
-    chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-    out = ""
-    for i = 0 to 5
-        out = out + Mid(chars, (seed mod 32) + 1, 1)
-        seed = seed * 7 + 13
-    end for
-    return out
-end function
 
 ' ---- Exit confirmation dialog (certification req 4.6) ----
 ' Back on the home screen (no overlay open) asks for confirmation

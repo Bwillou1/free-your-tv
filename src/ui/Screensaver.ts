@@ -4,6 +4,25 @@ export interface ScreensaverHandle {
   destroy: () => void;
 }
 
+const clockFormatters = new Map<string, Intl.DateTimeFormat>();
+const dateFormatters = new Map<string, Intl.DateTimeFormat>();
+
+function formatter(
+  cache: Map<string, Intl.DateTimeFormat>,
+  locale: string,
+  init: Intl.DateTimeFormatOptions
+): Intl.DateTimeFormat {
+  // Include every option (notably seconds) so differently formatted clocks
+  // can never share an entry accidentally.
+  const key = `${locale}|${JSON.stringify(init)}`;
+  let value = cache.get(key);
+  if (!value) {
+    value = new Intl.DateTimeFormat(locale, init);
+    cache.set(key, value);
+  }
+  return value;
+}
+
 export function openScreensaver(onClose: () => void): ScreensaverHandle {
   const overlay = document.createElement('div');
   overlay.className = 'screensaver-overlay';
@@ -14,24 +33,29 @@ export function openScreensaver(onClose: () => void): ScreensaverHandle {
   `;
   document.body.appendChild(overlay);
 
+  let lastClockText = '';
+  let lastDateText = '';
   const update = (): void => {
     const now = new Date();
+    const locale = getLocale();
+    const clockText = formatter(clockFormatters, locale, {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: locale === 'en'
+    }).format(now);
+    const dateText = formatter(dateFormatters, locale, {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long'
+    }).format(now);
+    if (clockText === lastClockText && dateText === lastDateText) return;
     const clock = overlay.querySelector<HTMLElement>('[data-role="clock"]');
     const date = overlay.querySelector<HTMLElement>('[data-role="date"]');
-    if (clock) {
-      clock.textContent = now.toLocaleTimeString(getLocale(), {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: getLocale() === 'en'
-      });
-    }
-    if (date) {
-      date.textContent = now.toLocaleDateString(getLocale(), {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long'
-      });
-    }
+    if (clock && clockText !== lastClockText) clock.textContent = clockText;
+    if (date && dateText !== lastDateText) date.textContent = dateText;
+    lastClockText = clockText;
+    lastDateText = dateText;
   };
   const onKeyDown = (event: KeyboardEvent): void => {
     if (event.key === 'Escape' || event.key === 'Backspace') onClose();

@@ -37,6 +37,7 @@ export class RemotePairingController {
   private stateRequestTimer: number | null = null;
   private stateRequestInFlight = false;
   private stateRevision = 0;
+  private hasAcceptedState = false;
   private connected = false;
   private started = false;
   private closed = false;
@@ -83,6 +84,7 @@ export class RemotePairingController {
     try {
       await this.signaling.start({
         kinds: [NOSTR_MESSAGE_KIND, NOSTR_STATE_KIND],
+        authors: [this.payload.tvPublicKey],
         '#p': [this.identity.publicKey]
       });
       await this.requestState();
@@ -102,7 +104,21 @@ export class RemotePairingController {
 
     let outgoing = message;
     if (message.type === 'favorites' || message.type === 'profile' || message.type === 'settings') {
-      const updatedAt = Math.max(message.updatedAt, this.stateRevision + 1);
+      const now = Date.now();
+      const revisionCeiling = now + 5 * 60_000;
+      if (!Number.isSafeInteger(this.stateRevision) || this.stateRevision >= revisionCeiling) {
+        return Promise.reject(new Error('The TV sync revision is out of range; reconnect to resync'));
+      }
+      let updatedAt = Math.max(message.updatedAt, this.stateRevision + 1);
+      if (!Number.isSafeInteger(updatedAt) || updatedAt > revisionCeiling) {
+        updatedAt = Math.min(revisionCeiling, Math.max(now, this.stateRevision + 1));
+      }
+      if (updatedAt <= this.stateRevision) {
+        return Promise.reject(new Error('The TV sync revision is out of range; reconnect to resync'));
+      }
+      // Reserve the revision locally so rapid successive sends stay strictly
+      // monotonic even before the TV echoes the updated state back.
+      this.stateRevision = updatedAt;
       outgoing = { ...message, updatedAt };
     }
     const isStateUpdate =
@@ -193,8 +209,14 @@ export class RemotePairingController {
 
     const message = payload.message;
     if (message.type === 'state' && event.kind === NOSTR_STATE_KIND) {
-      if (message.updatedAt < this.stateRevision) return;
+      if (
+        message.updatedAt < this.stateRevision ||
+        (message.updatedAt === this.stateRevision && this.hasAcceptedState)
+      ) {
+        return;
+      }
       this.stateRevision = message.updatedAt;
+      this.hasAcceptedState = true;
       this.connected = true;
       this.clearStateRequestRetry();
       this.options.onStatus?.('connected');

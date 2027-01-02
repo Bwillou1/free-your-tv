@@ -36,10 +36,7 @@ function escapeHtml(value: string): string {
 }
 
 function currentVideo(): HTMLVideoElement | null {
-  return (
-    document.querySelector<HTMLVideoElement>('.player-video') ??
-    document.getElementById('live-backdrop-video') as HTMLVideoElement | null
-  );
+  return document.querySelector<HTMLVideoElement>('.player-video');
 }
 
 function loadResolution(): string {

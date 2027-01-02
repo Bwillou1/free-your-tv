@@ -4,37 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#09090b" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self' blob:; img-src 'self' data: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; base-uri 'none'; object-src 'none'; form-action 'none'" />
     <link rel="manifest" href="./manifest.json" />
     <link rel="icon" href="./icons/icon-192.png" />
     <title>free-your-tv</title>
-    <style id="antiClickjack">body{display:none !important;}</style>
-    <script>
-      // OWASP Clickjacking Defense fallback for static hosts without custom HTTP headers.
-      if (self === top) {
-        const acj = document.getElementById('antiClickjack');
-        if (acj) acj.remove();
-      } else {
-        try {
-          top.location = self.location;
-        } catch {
-          document.documentElement.replaceChildren();
-        }
-      }
-    </script>
+    <link id="antiClickjackStyle" rel="stylesheet" href="./anti-clickjack.css" />
+    <script src="./anti-clickjack.js"></script>
   </head>
-  <body>
+  <body data-view="home">
     <div id="app"></div>
-    <script>
-      const pairingParams = new URLSearchParams(window.location.search);
-      if (pairingParams.has('tv') || pairingParams.has('pair')) {
-        const basePath = window.location.pathname.endsWith('/')
-          ? window.location.pathname
-          : `${window.location.pathname}/`;
-        const remoteUrl = new URL(`${basePath}remote/`, window.location.origin);
-        remoteUrl.search = window.location.search;
-        window.location.replace(remoteUrl);
-      }
-    </script>
+    <script src="./pairing-redirect.js"></script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

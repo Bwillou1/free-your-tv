@@ -23,7 +23,12 @@
       "connected": "Téléphone connecté",
       "error": "Jumelage indisponible. Vérifiez les relais et réessayez.",
       "closed": "Jumelage arrêté"
-    }
+    },
+    "consentTitle": "Nouveau téléphone — demande d’accès",
+    "consentBody": "Un téléphone muni d’un code de jumelage valide demande le contrôle de cette TV ({code}). L’autoriser ?",
+    "accept": "Autoriser ce téléphone",
+    "reject": "Refuser",
+    "expiresIn": "Ce code expire dans {minutes} min"
   },
   "settings": {
     "title": "Réglages",
@@ -43,6 +48,8 @@
     "advancedHint": "Ouvrez les réglages de l’appareil via le pont natif si disponible, ou utilisez les panneaux ci-dessous.",
     "stopPairing": "Arrêter le jumelage",
     "nativeOpen": "Ouvrir les réglages natifs",
+    "videoQuality": "Qualité vidéo",
+    "videoQualityOption": {"auto": "Auto (adaptative)", "720p": "Jusqu’à 720p", "1080p": "Jusqu’à 1080p"},
     "textSize": "Taille du texte",
     "textScale": {
       "normal": "Normal",
@@ -128,7 +135,8 @@
     "mute": "Couper le son",
     "unmute": "Rétablir le son",
     "goLive": "Direct",
-    "behindLive": "Revenir au direct"
+    "behindLive": "Revenir au direct",
+    "blockedDestination": "La destination de ce flux n’est pas autorisée (adresse privée/locale, identifiants intégrés ou port non standard). Il ne peut pas être lu."
   },
   "library": {
     "title": "Catalogue",
@@ -235,7 +243,8 @@
     "category": "Catégorie",
     "all": "Tout",
     "selected": "sélectionnée(s)",
-    "send": "Envoyer à la TV",
+    "showMore": "Afficher plus",
+      "send": "Envoyer à la TV",
     "sent": "Envoyé à la TV",
     "noChannels": "Aucune chaîne ne correspond à ces filtres.",
     "loadingChannels": "Chargement des chaînes publiques...",

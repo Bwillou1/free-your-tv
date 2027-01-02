@@ -23,7 +23,12 @@
       "connected": "Phone connected",
       "error": "Pairing unavailable. Check the relays and try again.",
       "closed": "Pairing stopped"
-    }
+    },
+    "consentTitle": "New phone requesting access",
+    "consentBody": "A phone with a valid pairing code wants to control this TV ({code}). Allow it?",
+    "accept": "Accept phone",
+    "reject": "Reject",
+    "expiresIn": "This code expires in {minutes} min"
   },
   "settings": {
     "title": "Settings",
@@ -43,6 +48,8 @@
     "advancedHint": "Open device settings through the native bridge when available, or use the in-app panels below.",
     "stopPairing": "Stop pairing",
     "nativeOpen": "Open native settings",
+    "videoQuality": "Video quality",
+    "videoQualityOption": {"auto": "Auto (adaptive)", "720p": "Up to 720p", "1080p": "Up to 1080p"},
     "textSize": "Text size",
     "textScale": {
       "normal": "Normal",
@@ -128,7 +135,8 @@
     "mute": "Mute",
     "unmute": "Unmute",
     "goLive": "Go live",
-    "behindLive": "Return to live"
+    "behindLive": "Return to live",
+    "blockedDestination": "This stream destination is not allowed (private/local address, credentials, or non-standard port). It cannot be played."
   },
   "library": {
     "title": "Catalog",
@@ -235,7 +243,8 @@
     "category": "Category",
     "all": "All",
     "selected": "selected",
-    "send": "Send to TV",
+    "showMore": "Show more",
+      "send": "Send to TV",
     "sent": "Sent to TV",
     "noChannels": "No channels match these filters.",
     "loadingChannels": "Loading public channels...",

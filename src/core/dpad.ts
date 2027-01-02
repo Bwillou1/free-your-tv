@@ -3,6 +3,8 @@ export interface DpadHandlers {
   onRight?: () => void;
   onUp?: () => void;
   onDown?: () => void;
+  onChannelUp?: () => void;
+  onChannelDown?: () => void;
   onSelect?: () => void;
   onBack?: () => void;
 }
@@ -21,6 +23,8 @@ export function attachDpad(handlers: DpadHandlers): () => void {
       event.key === 'ArrowRight' ||
       event.key === 'ArrowUp' ||
       event.key === 'ArrowDown' ||
+      event.key === 'ChannelUp' ||
+      event.key === 'ChannelDown' ||
       event.key === 'Enter' ||
       event.key === 'Escape' ||
       event.key === 'Backspace'
@@ -36,6 +40,10 @@ export function attachDpad(handlers: DpadHandlers): () => void {
         return 'ArrowRight';
       case 40:
         return 'ArrowDown';
+      case 427:
+        return 'ChannelUp';
+      case 428:
+        return 'ChannelDown';
       case 13:
         return 'Enter';
       case 27:
@@ -88,6 +96,14 @@ export function attachDpad(handlers: DpadHandlers): () => void {
         break;
       case 'ArrowDown':
         handlers.onDown?.();
+        break;
+      case 'ChannelUp':
+        event.preventDefault();
+        handlers.onChannelUp?.();
+        break;
+      case 'ChannelDown':
+        event.preventDefault();
+        handlers.onChannelDown?.();
         break;
       case 'Enter':
         if (tag !== 'BUTTON') {

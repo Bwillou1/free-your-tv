@@ -28,7 +28,9 @@
       "connected": "Teléfono conectado",
       "error": "Vinculación no disponible. Revisa los relés e inténtalo de nuevo.",
       "closed": "Vinculación detenida"
-    }
+    },
+    "unavailable": "No disponible en Roku",
+    "unavailableHint": "La vinculación con el teléfono aún no está disponible en Roku: esta plataforma no puede generar un código QR localmente ni ejecutar el flujo completo Nostr/NIP-44. Abre free-your-tv en un navegador o en Android TV para vincular un teléfono."
   },
   "settings": {
     "title": "Ajustes",
@@ -121,7 +123,8 @@
     "mute": "Silenciar",
     "unmute": "Activar sonido",
     "goLive": "En vivo",
-    "behindLive": "Volver en vivo"
+    "behindLive": "Volver en vivo",
+    "blockedDestination": "Este destino de transmisión está bloqueado por su seguridad."
   },
   "library": {
     "title": "Catálogo",

@@ -1,6 +1,17 @@
+import { ed25519 } from '@noble/curves/ed25519.js';
 import { normalizeBlocklistChannel } from '../streams/customBlocklist';
+import { isPublicDestinationHost } from '../streams/streamDestination';
 
 export const REMOTE_CONFIG_URL = 'https://bwillou1.github.io/free-your-tv/config.json';
+export const REMOTE_CONFIG_SIGNATURE_URL = 'https://bwillou1.github.io/free-your-tv/config.json.sig';
+/**
+ * Ed25519 public key anchoring the remote configuration (F3). The matching
+ * private key never lives in this repository; sign config.json with
+ * scripts/sign-remote-config.mjs before publishing.
+ */
+export const REMOTE_CONFIG_PUBLIC_KEY_HEX = '2362f9c7cd917aff39168088e8475d89723fbe0596e366771bcb66284932d259';
+const REMOTE_CONFIG_MIN_VERSION = '1.0.4';
+const LAST_ACCEPTED_CONFIG_VERSION_KEY = 'fytv_remote_config_version_v1';
 export const REMOTE_BLOCKLIST_URL = 'https://bwillou1.github.io/free-your-tv/blocklist.json';
 const DEFAULT_SYNC_INTERVAL_MS = 2 * 60 * 1000;
 const MIN_SYNC_INTERVAL_MS = 60 * 1000;
@@ -174,7 +185,7 @@ export const DEFAULT_PLAYER_POLICY: Readonly<RemotePlayerPolicy> = {
 export const DEFAULT_TIMING_POLICY: Readonly<RemoteTimingPolicy> = {
   wallpaperIntervalMinutes: 0,
   screensaverIdleMinutes: 10,
-  pairingTokenTtlMinutes: 60,
+  pairingTokenTtlMinutes: 5,
   maxCommandAgeSeconds: 300,
   epgRefreshHours: 6
 };
@@ -251,6 +262,173 @@ function safeHttpsString(value: unknown, fallback: string): string {
   return typeof value === 'string' && isSecureHttpsUrl(value) ? value : fallback;
 }
 
+interface PinnedHttpsOrigin {
+  hosts?: readonly string[];
+  hostSuffixes?: readonly string[];
+  pathPrefix?: string;
+}
+
+/** Parse an HTTPS URL only when its origin is on the trusted allowlist (F3). */
+function parsePinnedHttpsUrl(value: unknown, allowed: PinnedHttpsOrigin): string | null {
+  if (typeof value !== 'string') return null;
+  let parsed: URL;
+  try {
+    parsed = new URL(value.trim());
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== 'https:' || parsed.username || parsed.password) return null;
+  if (parsed.port !== '' && parsed.port !== '443') return null;
+  const host = parsed.hostname.toLowerCase();
+  if (!isPublicDestinationHost(host)) return null;
+  const hostAllowed =
+    (allowed.hosts ?? []).some((allowedHost) => host === allowedHost) ||
+    (allowed.hostSuffixes ?? []).some((suffix) => host === suffix || host.endsWith(`.${suffix}`));
+  if (!hostAllowed) return null;
+  if (allowed.pathPrefix && !parsed.pathname.startsWith(allowed.pathPrefix)) return null;
+  return parsed.toString();
+}
+
+function pinnedHttpsString(value: unknown, allowed: PinnedHttpsOrigin, fallback: string): string {
+  return parsePinnedHttpsUrl(value, allowed) ?? fallback;
+}
+
+const PINNED_API_BASE_ORIGIN: PinnedHttpsOrigin = { hosts: ['iptv-org.github.io'], pathPrefix: '/api' };
+const PINNED_RADIO_API_ORIGIN: PinnedHttpsOrigin = { hostSuffixes: ['api.radio-browser.info'] };
+const PINNED_GEO_API_ORIGIN: PinnedHttpsOrigin = { hosts: ['ipwho.is'] };
+const PINNED_EPG_ORIGIN: PinnedHttpsOrigin = { hosts: ['epg.pw'], pathPrefix: '/xmltv/' };
+const PINNED_WALLPAPER_ORIGIN: PinnedHttpsOrigin = { hosts: ['bwillou1.github.io'], pathPrefix: '/free-your-tv/' };
+
+function isPinnedWallpaperUrl(value: string): boolean {
+  return parsePinnedHttpsUrl(value, PINNED_WALLPAPER_ORIGIN) !== null;
+}
+
+function isPinnedBlocklistUrl(value: string): boolean {
+  return (
+    parsePinnedHttpsUrl(value, { hosts: ['iptv-org.github.io'], pathPrefix: '/api/' }) !== null ||
+    parsePinnedHttpsUrl(value, { hosts: ['bwillou1.github.io'], pathPrefix: '/free-your-tv/' }) !== null
+  );
+}
+
+function hexToBytesExact(value: string, expectedBytes: number): Uint8Array | null {
+  const cleaned = value.trim().toLowerCase();
+  if (cleaned.length !== expectedBytes * 2 || !/^[0-9a-f]+$/.test(cleaned)) return null;
+  const bytes = new Uint8Array(expectedBytes);
+  for (let index = 0; index < expectedBytes; index += 1) {
+    bytes[index] = Number.parseInt(cleaned.slice(index * 2, index * 2 + 2), 16);
+  }
+  return bytes;
+}
+
+function compareConfigVersions(a: string, b: string): number {
+  const parse = (raw: string): number[] =>
+    raw
+      .trim()
+      .replace(/^v/i, '')
+      .split('-')[0]
+      .split('.')
+      .map((part) => {
+        const n = Number.parseInt(part, 10);
+        return Number.isFinite(n) && n >= 0 ? n : 0;
+      });
+  const pa = parse(a);
+  const pb = parse(b);
+  const len = Math.max(pa.length, pb.length);
+  for (let index = 0; index < len; index += 1) {
+    const av = pa[index] ?? 0;
+    const bv = pb[index] ?? 0;
+    if (av !== bv) return av > bv ? 1 : -1;
+  }
+  return 0;
+}
+
+function lastAcceptedConfigVersion(): string | null {
+  try {
+    return typeof sessionStorage !== 'undefined'
+      ? sessionStorage.getItem(LAST_ACCEPTED_CONFIG_VERSION_KEY)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberAcceptedConfigVersion(version: string): void {
+  try {
+    if (typeof sessionStorage === 'undefined') return;
+    const last = lastAcceptedConfigVersion();
+    if (!last || compareConfigVersions(version, last) > 0) {
+      sessionStorage.setItem(LAST_ACCEPTED_CONFIG_VERSION_KEY, version);
+    }
+  } catch {
+    // Rollback memory is best-effort in restricted WebViews.
+  }
+}
+
+/** Verify an Ed25519 signature (hex, optional `ed25519:` prefix) over raw config bytes. */
+export function verifyRemoteConfigSignature(configText: string, signatureText: string): boolean {
+  try {
+    const publicKey = hexToBytesExact(REMOTE_CONFIG_PUBLIC_KEY_HEX, 32);
+    if (!publicKey) return false;
+    const signatureTextClean = signatureText.trim().replace(/^ed25519:/i, '').replace(/\s+/g, '');
+    const signature = hexToBytesExact(signatureTextClean, 64);
+    if (!signature) return false;
+    return ed25519.verify(signature, new TextEncoder().encode(configText), publicKey);
+  } catch {
+    return false;
+  }
+}
+
+export interface VerifiedRemoteConfigResult {
+  ok: boolean;
+  status?: number;
+  signatureInvalid?: boolean;
+  rollback?: boolean;
+  config?: Record<string, unknown>;
+}
+
+/**
+ * Fetch config.json only as a signed payload (F3): the detached Ed25519
+ * signature in config.json.sig must verify over the exact served bytes, the
+ * version must not roll back below the embedded floor or the last accepted
+ * version. Unsigned, tampered, or rolled-back configs are rejected whole.
+ */
+export async function fetchVerifiedRemoteConfig(): Promise<VerifiedRemoteConfigResult> {
+  const configRes = await fetchNoStore(REMOTE_CONFIG_URL);
+  if (!configRes.ok) return { ok: false, status: configRes.status };
+  const configText = await configRes.text();
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(configText) as unknown;
+  } catch {
+    return { ok: false, signatureInvalid: true };
+  }
+  if (!parsed || typeof parsed !== 'object') return { ok: false, signatureInvalid: true };
+  const version =
+    typeof (parsed as Record<string, unknown>).version === 'string'
+      ? ((parsed as Record<string, unknown>).version as string)
+      : '0.0.0';
+  if (compareConfigVersions(version, REMOTE_CONFIG_MIN_VERSION) < 0) {
+    return { ok: false, rollback: true };
+  }
+  const lastAccepted = lastAcceptedConfigVersion();
+  if (lastAccepted && compareConfigVersions(version, lastAccepted) < 0) {
+    return { ok: false, rollback: true };
+  }
+  let signatureRes: Response;
+  try {
+    signatureRes = await fetchNoStore(REMOTE_CONFIG_SIGNATURE_URL);
+  } catch {
+    return { ok: false, signatureInvalid: true };
+  }
+  if (!signatureRes.ok) return { ok: false, signatureInvalid: true };
+  const signatureText = await signatureRes.text();
+  if (!verifyRemoteConfigSignature(configText, signatureText)) {
+    return { ok: false, signatureInvalid: true };
+  }
+  rememberAcceptedConfigVersion(version);
+  return { ok: true, config: parsed as Record<string, unknown> };
+}
+
 function parseBool(value: unknown, fallback: boolean): boolean {
   return typeof value === 'boolean' ? value : fallback;
 }
@@ -320,7 +498,14 @@ function parseWssRelays(value: unknown): string[] {
   return value.filter((v): v is string => {
     if (typeof v !== 'string') return false;
     try {
-      return new URL(v).protocol === 'wss:';
+      const parsed = new URL(v);
+      return (
+        parsed.protocol === 'wss:' &&
+        !parsed.username &&
+        !parsed.password &&
+        (parsed.port === '' || parsed.port === '443') &&
+        isPublicDestinationHost(parsed.hostname)
+      );
     } catch {
       return false;
     }
@@ -348,12 +533,10 @@ function parseRemoteFeatures(value: unknown): RemoteFeatures {
 function parseSecurityPolicy(value: unknown): RemoteSecurityPolicy {
   const rec = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
   return {
-    blockDrm: parseBool(rec.blockDrm, DEFAULT_SECURITY_POLICY.blockDrm),
-    blockTokenAuth: parseBool(rec.blockTokenAuth, DEFAULT_SECURITY_POLICY.blockTokenAuth),
-    blockLicenseDirectives: parseBool(
-      rec.blockLicenseDirectives,
-      DEFAULT_SECURITY_POLICY.blockLicenseDirectives
-    ),
+    // Hard floor (F3): DRM and token-auth blocking are unconditional.
+    blockDrm: true,
+    blockTokenAuth: true,
+    blockLicenseDirectives: true,
     blockVodFiles: parseBool(rec.blockVodFiles, DEFAULT_SECURITY_POLICY.blockVodFiles),
     blockGeoBlocked: parseBool(rec.blockGeoBlocked, DEFAULT_SECURITY_POLICY.blockGeoBlocked),
     blockNot24x7: parseBool(rec.blockNot24x7, DEFAULT_SECURITY_POLICY.blockNot24x7),
@@ -432,8 +615,9 @@ function parsePlayerPolicy(value: unknown): RemotePlayerPolicy {
       10
     ),
     maxRetries: parsePositiveNumber(rec.maxRetries, DEFAULT_PLAYER_POLICY.maxRetries, 0, 10),
-    disableEme: parseBool(rec.disableEme, DEFAULT_PLAYER_POLICY.disableEme),
-    disableSoftwareAes: parseBool(rec.disableSoftwareAes, DEFAULT_PLAYER_POLICY.disableSoftwareAes)
+    // Hard floor (F3): also hardcoded in src/player/hlsPlayer.ts.
+    disableEme: true,
+    disableSoftwareAes: true
   };
 }
 
@@ -456,7 +640,7 @@ function parseTimingPolicy(value: unknown): RemoteTimingPolicy {
       rec.pairingTokenTtlMinutes,
       DEFAULT_TIMING_POLICY.pairingTokenTtlMinutes,
       1,
-      1440
+      5
     ),
     maxCommandAgeSeconds: parsePositiveNumber(
       rec.maxCommandAgeSeconds,
@@ -491,7 +675,7 @@ function parseRemoteWallpapers(value: unknown): RemoteWallpaperEntry[] {
   for (const item of value) {
     if (!item || typeof item !== 'object') continue;
     const rec = item as Record<string, unknown>;
-    if (typeof rec.url !== 'string' || !isSecureHttpsUrl(rec.url)) continue;
+    if (typeof rec.url !== 'string' || !isPinnedWallpaperUrl(rec.url)) continue;
     entries.push({
       url: rec.url,
       caption: typeof rec.caption === 'string' ? rec.caption.slice(0, 120) : '',
@@ -699,14 +883,19 @@ export function syncRemoteGate(): Promise<void> {
     let blocklistUrl = REMOTE_BLOCKLIST_URL;
 
     try {
-      const configRes = await fetchNoStore(REMOTE_CONFIG_URL);
-      if (configRes.status === 404 || configRes.status === 410) {
+      const verifiedConfig = await fetchVerifiedRemoteConfig();
+      if (verifiedConfig.status === 404 || verifiedConfig.status === 410) {
         // Fail closed if the central config file was deleted.
         nextEnabled = false;
         nextKill = true;
         nextMessage = 'Remote configuration removed.';
-      } else if (configRes.ok) {
-        const parsed = (await configRes.json()) as Partial<RemoteConfig>;
+      } else if (verifiedConfig.signatureInvalid || verifiedConfig.rollback) {
+        // Unsigned, tampered, or rolled-back config: ignore it entirely and
+        // keep the embedded defaults / last verified config (F3).
+        checked = true;
+        return;
+      } else if (verifiedConfig.ok) {
+        const parsed = verifiedConfig.config as Partial<RemoteConfig>;
         if (!parsed || typeof parsed !== 'object' || parsed.enabled === false) {
           nextEnabled = false;
           nextKill = true;
@@ -724,15 +913,19 @@ export function syncRemoteGate(): Promise<void> {
                 ? parsed.syncIntervalMinutes
                 : 2,
             message: typeof parsed.message === 'string' ? parsed.message : '',
-            apiBase: safeHttpsString(parsed.apiBase, 'https://iptv-org.github.io/api'),
-            radioApiBase: safeHttpsString(parsed.radioApiBase, 'https://de1.api.radio-browser.info'),
-            geoApiUrl: safeHttpsString(parsed.geoApiUrl, 'https://ipwho.is/'),
-            epgTemplate: safeHttpsString(parsed.epgTemplate, ''),
+            apiBase: pinnedHttpsString(parsed.apiBase, PINNED_API_BASE_ORIGIN, 'https://iptv-org.github.io/api'),
+            radioApiBase: pinnedHttpsString(
+              parsed.radioApiBase,
+              PINNED_RADIO_API_ORIGIN,
+              'https://de1.api.radio-browser.info'
+            ),
+            geoApiUrl: pinnedHttpsString(parsed.geoApiUrl, PINNED_GEO_API_ORIGIN, 'https://ipwho.is/'),
+            epgTemplate: pinnedHttpsString(parsed.epgTemplate, PINNED_EPG_ORIGIN, ''),
             platforms: parseRemotePlatforms(parsed.platforms),
             announcement: parseAnnouncement(parsed.announcement),
             links: parseLinks(parsed.links),
             relays: parseWssRelays(parsed.relays),
-            wallpaperBaseUrl: safeHttpsString(parsed.wallpaperBaseUrl, ''),
+            wallpaperBaseUrl: pinnedHttpsString(parsed.wallpaperBaseUrl, PINNED_WALLPAPER_ORIGIN, ''),
             wallpapers: parseRemoteWallpapers(parsed.wallpapers),
             features: parseRemoteFeatures(parsed.features),
             security: parseSecurityPolicy(parsed.security),
@@ -741,7 +934,7 @@ export function syncRemoteGate(): Promise<void> {
             timing: parseTimingPolicy(parsed.timing),
             theme: parseThemePolicy(parsed.theme),
             blocklistUrls: Array.isArray(parsed.blocklistUrls)
-              ? parsed.blocklistUrls.filter((u): u is string => typeof u === 'string' && isSecureHttpsUrl(u))
+              ? parsed.blocklistUrls.filter((u): u is string => typeof u === 'string' && isPinnedBlocklistUrl(u))
               : [REMOTE_BLOCKLIST_URL],
             defaultCountry: typeof parsed.defaultCountry === 'string' ? parsed.defaultCountry : 'US'
           };

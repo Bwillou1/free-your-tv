@@ -31,6 +31,8 @@ sub init()
     m.zapOsd = m.top.findNode("zapOsd")
 
     m.channel = invalid
+    m.pendingChannel = invalid
+    m.manifestCheckTask = invalid
     m.channelList = []
     m.currentIndex = 0
     m.zapBuffer = ""
@@ -47,6 +49,12 @@ sub init()
     m.flashTimer.duration = 0.5
     m.flashTimer.repeat = false
     m.flashTimer.observeField("fire", "resetBtnHighlight")
+
+    ' D6: single reusable zap timer instead of a new node per digit.
+    m.zapTimer = CreateObject("roSGNode", "Timer")
+    m.zapTimer.duration = 0.95
+    m.zapTimer.repeat = false
+    m.zapTimer.observeField("fire", "commitZap")
 
     m.video.observeField("state", "onVideoStateChanged")
     m.video.observeField("errorMsg", "onVideoError")
@@ -137,6 +145,13 @@ sub play(channel as object, channelList as object, index as integer, localeCode 
     updateLocaleTexts()
     highlightBtn("play")
 
+    ' Pre-play destination validation (HIGH-05): never hand the Video node
+    ' a URL that fails the shared HTTPS/public-destination policy.
+    if channel = invalid or channel.url = invalid or not isAllowedStreamDestinationUrl(toStr(channel.url)) then
+        blockPlayback("destination")
+        return
+    end if
+
     m.channel = channel
     m.channelList = channelList
     m.currentIndex = index
@@ -145,22 +160,96 @@ sub play(channel as object, channelList as object, index as integer, localeCode 
     m.playbackStateLbl.text = ""
     m.statusOverlay.visible = true
     m.statusText.text = t("player.loading")
-    m.video.visible = true
+    m.video.visible = false
     showBars(true)
 
-    content = CreateObject("roSGNode", "ContentNode")
-    content.url = channel.url
-    content.title = channel.title
-    content.streamFormat = "hls"
-    content.live = true
-    m.video.content = content
-    m.video.control = "play"
+    ' Defer playback until ManifestCheckTask has fetched the playlist,
+    ' re-validated the final URL after any redirect, and inspected the
+    ' manifest for encryption/DRM directives.
+    cancelManifestCheck()
+    m.pendingChannel = channel
+    checkTask = CreateObject("roSGNode", "ManifestCheckTask")
+    m.manifestCheckTask = checkTask
+    checkTask.observeField("ok", "onManifestCheckFinished")
+    checkTask.observeField("reason", "onManifestCheckFinished")
+    checkTask.url = toStr(channel.url)
+    checkTask.channelName = toStr(channel.title)
+    checkTask.control = "RUN"
     ' Keep focus on PlayerScene so D-Pad OK / Left / Right / Up / Down
     ' always drive our custom controls cleanly.
     m.top.setFocus(true)
 end sub
 
+sub onManifestCheckFinished()
+    if m.pendingChannel = invalid then
+        return
+    end if
+    checkTask = m.manifestCheckTask
+    if checkTask = invalid then
+        return
+    end if
+    if checkTask.ok = true then
+        channel = m.pendingChannel
+        cancelManifestCheck()
+        beginPlayback(channel)
+    else if checkTask.reason <> invalid and checkTask.reason <> "" then
+        blockPlayback(toStr(checkTask.reason))
+    end if
+end sub
+
+sub cancelManifestCheck()
+    if m.manifestCheckTask <> invalid then
+        m.manifestCheckTask.control = "stop"
+        m.manifestCheckTask = invalid
+    end if
+    m.pendingChannel = invalid
+end sub
+
+sub beginPlayback(channel as object)
+    if channel = invalid then
+        return
+    end if
+    m.video.visible = true
+    content = CreateObject("roSGNode", "ContentNode")
+    content.url = toStr(channel.url)
+    content.title = channel.title
+    content.streamFormat = "hls"
+    content.live = true
+    m.video.content = content
+    m.video.control = "play"
+    m.top.setFocus(true)
+end sub
+
+sub blockPlayback(reason as string)
+    cancelManifestCheck()
+    m.hideBarTimer.control = "stop"
+    m.flashTimer.control = "stop"
+    m.zapTimer.control = "stop"
+    m.zapBuffer = ""
+    m.zapOsd.visible = false
+    m.video.control = "stop"
+    m.video.content = invalid
+    m.video.visible = false
+    m.top.visible = false
+    m.topBar.visible = false
+    m.bottomBar.visible = false
+    m.statusOverlay.visible = true
+    if reason = "destination" then
+        m.statusText.text = t("player.blockedDestination")
+    else if reason = "drm" then
+        m.statusText.text = t("player.blockedDrm")
+    else if reason = "encrypted" then
+        m.statusText.text = t("player.blockedEncrypted")
+    else
+        m.statusText.text = t("player.error")
+    end if
+    m.top.requestClose = true
+end sub
+
 sub togglePause()
+    if m.pendingChannel <> invalid then
+        return
+    end if
     if m.isPaused then
         m.isPaused = false
         m.video.control = "resume"
@@ -188,6 +277,9 @@ sub togglePause()
 end sub
 
 sub seekBy(deltaSec as float)
+    if m.pendingChannel <> invalid then
+        return
+    end if
     curPos = m.video.position
     if curPos = invalid then
         curPos = 0
@@ -243,7 +335,12 @@ sub onVideoError()
         errMsg = LCase(toStr(m.video.errorMsg))
     end if
     m.hideBarTimer.control = "stop"
+    m.flashTimer.control = "stop"
+    m.zapTimer.control = "stop"
+    m.zapBuffer = ""
+    m.zapOsd.visible = false
     m.video.control = "stop"
+    m.video.content = invalid
     m.video.visible = false
     m.topBar.visible = false
     m.bottomBar.visible = false
@@ -271,13 +368,7 @@ sub onZapDigit(d as string)
     m.zapBuffer = m.zapBuffer + d
     m.zapOsd.text = m.zapBuffer
     m.zapOsd.visible = true
-    if m.zapTimer <> invalid then
-        m.zapTimer.control = "stop"
-    end if
-    m.zapTimer = CreateObject("roSGNode", "Timer")
-    m.zapTimer.duration = 0.95
-    m.zapTimer.repeat = false
-    m.zapTimer.observeField("fire", "commitZap")
+    m.zapTimer.control = "stop"
     m.zapTimer.control = "start"
 end sub
 
@@ -306,14 +397,21 @@ function onKeyEvent(key as string, press as boolean) as boolean
     end if
 
     if key = "back" then
+        cancelManifestCheck()
         m.hideBarTimer.control = "stop"
         m.flashTimer.control = "stop"
+        m.zapTimer.control = "stop"
+        m.zapBuffer = ""
+        m.zapOsd.visible = false
         m.isPaused = false
+        ' D6: guarantee full audio/video teardown when closing the player.
         m.video.control = "stop"
+        m.video.content = invalid
         m.video.visible = false
         m.topBar.visible = false
         m.bottomBar.visible = false
         m.statusOverlay.visible = false
+        m.top.visible = false
         m.top.requestClose = true
         return true
     end if

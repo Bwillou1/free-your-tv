@@ -147,9 +147,9 @@
     } else if (code === KEY_CODES.FAST_FORWARD) {
       dispatchSyntheticKey('ArrowRight', 'ArrowRight', 39);
     } else if (code === KEY_CODES.CHANNEL_UP) {
-      dispatchSyntheticKey('ArrowUp', 'ArrowUp', 38);
+      dispatchSyntheticKey('ChannelUp', 'ChannelUp', 427);
     } else if (code === KEY_CODES.CHANNEL_DOWN) {
-      dispatchSyntheticKey('ArrowDown', 'ArrowDown', 40);
+      dispatchSyntheticKey('ChannelDown', 'ChannelDown', 428);
     }
   }
 

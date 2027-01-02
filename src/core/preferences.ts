@@ -5,6 +5,8 @@ import type { Locale } from '../i18n';
 export const PREFERENCES_STORAGE_KEY = 'fytv_preferences_v1';
 export const WALLPAPER_INTERVAL_OPTIONS = [0, 1, 5, 15, 30, 60] as const;
 export const TEXT_SCALE_OPTIONS = ['normal', 'large', 'xlarge'] as const;
+export const VIDEO_QUALITY_OPTIONS = ['auto', '720p', '1080p'] as const;
+export type VideoQuality = (typeof VIDEO_QUALITY_OPTIONS)[number];
 
 export type TextScale = (typeof TEXT_SCALE_OPTIONS)[number];
 
@@ -15,6 +17,8 @@ export interface TvPreferences {
   textScale: TextScale;
   locale: Locale;
   region: string;
+  /** Maximum HLS playback resolution; 'auto' leaves ABR fully in control. */
+  videoQuality: VideoQuality;
 }
 
 export type TvPreferencesPatch = Partial<TvPreferences>;
@@ -37,7 +41,8 @@ export const DEFAULT_PREFERENCES: TvPreferences = {
   wallpaperIntervalMinutes: 5,
   textScale: 'normal',
   locale: 'en',
-  region: DEFAULT_REGION_CODE
+  region: DEFAULT_REGION_CODE,
+  videoQuality: 'auto'
 };
 
 const PREFERENCE_KEYS = new Set([
@@ -45,7 +50,8 @@ const PREFERENCE_KEYS = new Set([
   'wallpaperIntervalMinutes',
   'textScale',
   'locale',
-  'region'
+  'region',
+  'videoQuality'
 ]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -80,6 +86,10 @@ function isTextScale(value: unknown): value is TextScale {
   return (TEXT_SCALE_OPTIONS as readonly string[]).includes(value as string);
 }
 
+function isVideoQuality(value: unknown): value is VideoQuality {
+  return (VIDEO_QUALITY_OPTIONS as readonly string[]).includes(value as string);
+}
+
 /** Validate and whitelist a remote or local settings patch. */
 export function sanitizePreferencesPatch(value: unknown): TvPreferencesPatch | null {
   if (!isRecord(value)) return null;
@@ -112,19 +122,39 @@ export function sanitizePreferencesPatch(value: unknown): TvPreferencesPatch | n
     patch.region = value.region;
     recognized = true;
   }
+  if (value.videoQuality !== undefined) {
+    if (!isVideoQuality(value.videoQuality)) return null;
+    patch.videoQuality = value.videoQuality;
+    recognized = true;
+  }
   return recognized ? patch : null;
 }
 
 export function isTvPreferences(value: unknown): value is TvPreferences {
-  if (!isRecord(value)) return false;
-  if (Object.keys(value).some((key) => !PREFERENCE_KEYS.has(key))) return false;
-  return (
-    isWallpaperIndex(value.wallpaperIndex) &&
-    isWallpaperInterval(value.wallpaperIntervalMinutes) &&
-    isTextScale(value.textScale) &&
-    isLocale(value.locale) &&
-    isRegion(value.region)
-  );
+  return normalizeTvPreferences(value) !== null;
+}
+
+/** Validate stored/remote preferences, filling defaults for newly added keys. */
+export function normalizeTvPreferences(value: unknown): TvPreferences | null {
+  if (!isRecord(value)) return null;
+  if (Object.keys(value).some((key) => !PREFERENCE_KEYS.has(key))) return null;
+  if (
+    !isWallpaperIndex(value.wallpaperIndex) ||
+    !isWallpaperInterval(value.wallpaperIntervalMinutes) ||
+    !isTextScale(value.textScale) ||
+    !isLocale(value.locale) ||
+    !isRegion(value.region)
+  ) {
+    return null;
+  }
+  return {
+    wallpaperIndex: value.wallpaperIndex,
+    wallpaperIntervalMinutes: value.wallpaperIntervalMinutes,
+    textScale: value.textScale,
+    locale: value.locale,
+    region: value.region,
+    videoQuality: isVideoQuality(value.videoQuality) ? value.videoQuality : 'auto'
+  };
 }
 
 export function mergePreferences(
@@ -140,8 +170,9 @@ function readStoredPreferences(): TvPreferences {
     const raw = localStorage.getItem(PREFERENCES_STORAGE_KEY);
     if (!raw) return { ...DEFAULT_PREFERENCES };
     const parsed: unknown = JSON.parse(raw);
-    if (!isTvPreferences(parsed)) return { ...DEFAULT_PREFERENCES };
-    return { ...parsed };
+    const normalized = normalizeTvPreferences(parsed);
+    if (!normalized) return { ...DEFAULT_PREFERENCES };
+    return normalized;
   } catch {
     return { ...DEFAULT_PREFERENCES };
   }

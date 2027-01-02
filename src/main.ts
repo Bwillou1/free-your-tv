@@ -5,7 +5,9 @@ import './styles/guide.css';
 import { openSettingsPanel, type SettingsPanelHandle } from './components/settings/SettingsPanel';
 import { DEMO_CHANNELS, isDemoMode } from './core/demoMode';
 import { getLocale, setLocale } from './i18n';
+import { stopReminderWatcher } from './core/reminders';
 import {
+  getAllLiveChannels,
   getCandidateChannelsByRegion,
   type LiveChannel,
   type RegionHint
@@ -30,6 +32,7 @@ import {
 } from './core/preferences';
 import { clearAllLocalData, saveFavorites, saveLocale, saveRegion } from './core/storage';
 import { attachDpad } from './core/dpad';
+import { purgeExpiredSnapshots } from './core/iptvClient';
 import { attachNumericZap } from './core/numericZap';
 import { startReminderWatcher } from './core/reminders';
 import { fetchRegionWeather } from './core/weather';
@@ -44,14 +47,24 @@ import { openStreamLockScreen, type StreamLockHandle } from './ui/StreamLockScre
 import { openUpdateModal, type UpdateModalHandle } from './ui/UpdateModal';
 import { renderMobileGuardIfNeeded } from './ui/MobileNotice';
 import { checkForAppUpdate } from './core/updateChecker';
-import { type PlayerController } from './player/hlsPlayer';
+import { isModestTvProfile, type PlayerController } from './player/hlsPlayer';
 import { getActiveWallpapers } from './config/wallpapers';
-import { subscribeRemoteGate } from './core/remoteGate';
+import { getTimingPolicy, subscribeRemoteGate } from './core/remoteGate';
 import { registerServiceWorker } from './pwa/registerServiceWorker';
 import { handleTvSyncMessage } from './sync/TvCommandHandler';
-import { isLiveChannel, type RemoteCommand, type SyncMessage } from './sync/protocol';
+import {
+  isLiveChannel,
+  type RemoteCommand,
+  type SyncChannel,
+  type SyncMessage
+} from './sync/protocol';
 import { TvPairingController } from './sync/TvPairingController';
-import { loadTvSyncState, saveTvSyncState, type TvSyncState } from './sync/state';
+import {
+  loadTvSyncState,
+  saveTvSyncState,
+  type StoredChannelMeta,
+  type TvSyncState
+} from './sync/state';
 import { installEmeLockdown } from './streams/emeGuard';
 import {
   getStreamRejection,
@@ -117,12 +130,15 @@ if (
 ) {
   document.documentElement.classList.add('platform-androidtv');
 }
+// D8: let CSS drop backdrop blurs/heavy transitions on constrained TV GPUs.
+if (isModestTvProfile()) {
+  document.documentElement.setAttribute('data-modest-tv', 'true');
+}
 
 root.innerHTML = `
   <main class="tv-shell">
     <div class="ambient-backdrop" id="ambient-backdrop" aria-hidden="true"></div>
     <div class="tv-readability-shade" aria-hidden="true"></div>
-    <video class="live-backdrop-video" id="live-backdrop-video" muted playsinline aria-hidden="true"></video>
     <div id="header-slot"></div>
     <div id="epg-slot" class="home-epg-slot" aria-live="polite"></div>
     <div id="ribbon-slot"></div>
@@ -130,7 +146,6 @@ root.innerHTML = `
 `;
 
 const backdrop = document.getElementById('ambient-backdrop')!;
-const liveBackdropVideo = document.getElementById('live-backdrop-video') as HTMLVideoElement;
 const headerSlot = document.getElementById('header-slot')!;
 const epgSlot = document.getElementById('epg-slot')!;
 const ribbonSlot = document.getElementById('ribbon-slot')!;
@@ -176,7 +191,14 @@ let previewController: PlayerController | null = null;
 let previewTimer: number | null = null;
 let previewLockHandle: StreamLockHandle | null = null;
 let wallpaperTimer: number | null = null;
+let clockTimer: number | null = null;
+let idleTimer: number | null = null;
+let lastInteractionAt = Date.now();
+let appSleeping = false;
+let epgFetchedAt = 0;
+let catalogFetchedAt = 0;
 let tvPseudonym = initialTvState?.pseudonym ?? '';
+let tvSyncApplyGeneration = 0;
 let homeFocus: 'ribbon' | 'epg' | 'settings' = 'ribbon';
 let epgChannelId: string | null = null;
 let epgRequest = 0;
@@ -188,6 +210,75 @@ function hasPlaybackLock(): boolean {
   return Boolean(playerHandle?.isLocked() || previewLockHandle);
 }
 
+function setScreenKeepOn(enabled: boolean): void {
+  document.body.dataset.playing = enabled ? 'true' : 'false';
+  const bridge = (window as unknown as { AndroidUpdater?: { setScreenKeepOn?: (value: boolean) => void } }).AndroidUpdater;
+  try {
+    bridge?.setScreenKeepOn?.(enabled && document.visibilityState === 'visible');
+  } catch {
+    // Bridge unavailable outside the Android TV WebView.
+  }
+}
+
+function openIdleScreensaver(): void {
+  if (screensaverHandle || updateHandle || document.visibilityState !== 'visible') return;
+  // Never interrupt active playback; paused video and the home screen may sleep.
+  if (playerHandle && !playerHandle.isPaused()) return;
+  clearLiveBackdrop();
+  screensaverHandle = openScreensaver(() => {
+    screensaverHandle?.destroy();
+    screensaverHandle = null;
+    lastInteractionAt = Date.now();
+    render();
+  });
+}
+
+function startBackgroundTimers(): void {
+  if (!appSleeping) return;
+  appSleeping = false;
+  document.body.dataset.sleeping = 'false';
+  tvPairing?.wake();
+  if (clockTimer === null) clockTimer = window.setInterval(updateClock, 30 * 1000);
+  restartWallpaperTimer();
+  startReminderWatcher((reminder) => showReminderToast(reminder.channelId, reminder.channelName, reminder.title));
+  if (idleTimer === null) idleTimer = window.setInterval(checkIdleScreensaver, 30 * 1000);
+  // Revalidate EPG/catalog lazily only when their TTL has expired.
+  if (Date.now() - epgFetchedAt > 15 * 60 * 1000) {
+    epgLoaded = false;
+    void updateHomeEpg(getDockItems()[focusedIndex]);
+  }
+  if (Date.now() - catalogFetchedAt > 30 * 60 * 1000) {
+    void loadRegionContent(catalogRegion);
+  }
+}
+
+function stopBackgroundTimers(): void {
+  if (appSleeping) return;
+  appSleeping = true;
+  document.body.dataset.sleeping = 'true';
+  stopReminderWatcher();
+  if (clockTimer !== null) {
+    window.clearInterval(clockTimer);
+    clockTimer = null;
+  }
+  if (wallpaperTimer !== null) {
+    window.clearInterval(wallpaperTimer);
+    wallpaperTimer = null;
+  }
+  if (idleTimer !== null) {
+    window.clearInterval(idleTimer);
+    idleTimer = null;
+  }
+  tvPairing?.sleep();
+}
+
+function checkIdleScreensaver(): void {
+  const idleMinutes = getTimingPolicy().screensaverIdleMinutes || 10;
+  if (Date.now() - lastInteractionAt >= idleMinutes * 60 * 1000) {
+    openIdleScreensaver();
+  }
+}
+
 function clearLiveBackdrop(): void {
   if (previewTimer) {
     window.clearTimeout(previewTimer);
@@ -195,7 +286,7 @@ function clearLiveBackdrop(): void {
   }
   previewController?.destroy();
   previewController = null;
-  liveBackdropVideo.classList.remove('visible');
+  // Preview teardown only; the old backdrop video element is gone.
 }
 
 function showPreviewLock(rejection: StreamRejection): void {
@@ -207,12 +298,6 @@ function showPreviewLock(rejection: StreamRejection): void {
     focusedIndex = 0;
     render();
   });
-}
-
-function updateLiveBackdrop(_item: DockItem | undefined): void {
-  // Keep the home screen calm with the full-bleed landscape wallpaper.
-  // Video streams only load when the user actively opens a channel.
-  clearLiveBackdrop();
 }
 
 /**
@@ -270,8 +355,10 @@ function updateRibbonFocus(index: number): void {
   const items = getDockItems();
   if (index < 0 || index >= items.length) return;
   focusedIndex = index;
-  focusChannelRibbon(ribbonSlot, index);
-  updateLiveBackdrop(items[index]);
+  if (!focusChannelRibbon(ribbonSlot, index)) {
+    // Focus crossed the virtualized ribbon window: rebuild it around the new index.
+    render();
+  }
   void updateHomeEpg(items[index]);
 }
 
@@ -335,10 +422,12 @@ async function updateHomeEpg(item: DockItem | undefined): Promise<void> {
     if (request !== epgRequest) return;
     epgProgrammes = programmes;
     epgLoaded = true;
+    epgFetchedAt = Date.now();
   } catch {
     if (request !== epgRequest) return;
     epgProgrammes = [];
     epgLoaded = true;
+    epgFetchedAt = Date.now();
   } finally {
     if (request === epgRequest) {
       epgLoading = false;
@@ -359,6 +448,7 @@ function applyWallpaper(): void {
 function restartWallpaperTimer(): void {
   if (wallpaperTimer !== null) window.clearInterval(wallpaperTimer);
   wallpaperTimer = null;
+  if (appSleeping) return;
   const minutes = preferences.wallpaperIntervalMinutes;
   if (minutes > 0) {
     wallpaperTimer = window.setInterval(() => {
@@ -394,7 +484,7 @@ function changePreferences(patch: TvPreferencesPatch): void {
   } else {
     const current = loadTvSyncState();
     saveTvSyncState({
-      channels,
+      channels: toStoredChannels(channels),
       pseudonym: tvPseudonym,
       settings: next,
       updatedAt: Math.max(Date.now(), (current?.updatedAt ?? 0) + 1)
@@ -410,7 +500,7 @@ function changePreferences(patch: TvPreferencesPatch): void {
 applyWallpaper();
 restartWallpaperTimer();
 
-window.setInterval(() => {
+function updateClock(): void {
   const clockEl = document.querySelector<HTMLElement>('[data-role="clock"]');
   const dateEl = document.querySelector<HTMLElement>('[data-role="date"]');
   if (clockEl) {
@@ -425,7 +515,8 @@ window.setInterval(() => {
       .toLocaleDateString(getLocale(), { weekday: 'short', day: 'numeric', month: 'short' })
       .toUpperCase();
   }
-}, 30 * 1000);
+}
+clockTimer = window.setInterval(updateClock, 30 * 1000);
 
 let weatherText = '';
 
@@ -478,7 +569,46 @@ function showReminderToast(channelId: string, channelName: string, title: string
   window.setTimeout(() => el.remove(), 15_000);
 }
 
+function syncViewAttribute(): void {
+  const view = settingsHandle
+    ? 'settings'
+    : libraryHandle
+      ? 'library'
+      : guideHandle
+        ? 'guide'
+        : playerHandle
+          ? 'player'
+          : 'home';
+  document.body.setAttribute('data-view', view);
+}
+
+function zapChannel(delta: number): void {
+  if (updateHandle) return;
+  if (playerHandle) {
+    playerHandle.zap(delta);
+    return;
+  }
+  if (hasPlaybackLock() || settingsHandle || screensaverHandle) return;
+  if (guideHandle) {
+    guideHandle.navigate(delta > 0 ? 'right' : 'left');
+    return;
+  }
+  if (libraryHandle) {
+    libraryHandle.navigate(delta > 0 ? 'right' : 'left');
+    return;
+  }
+  const items = getDockItems();
+  if (items.length === 0) return;
+  let idx = focusedIndex;
+  for (let step = 0; step < items.length; step += 1) {
+    idx = (idx + delta + items.length) % items.length;
+    if (items[idx]?.kind === 'channel') break;
+  }
+  if (idx !== focusedIndex) updateRibbonFocus(idx);
+}
+
 function render(): void {
+  syncViewAttribute();
   const items = getDockItems();
   if (items.length === 0) focusedIndex = 0;
   if (focusedIndex >= items.length) focusedIndex = Math.max(0, items.length - 1);
@@ -504,7 +634,6 @@ function render(): void {
     onRetry: () => void loadRegionContent(catalogRegion)
   });
 
-  updateLiveBackdrop(items[focusedIndex]);
   void updateHomeEpg(items[focusedIndex]);
 }
 
@@ -526,6 +655,7 @@ function activateItem(item: DockItem, returnTo: 'home' | 'guide' | 'library' = '
   if (dockIdx >= 0) focusedIndex = dockIdx;
   const playbackList = dockIdx >= 0 ? channels : [item.data, ...channels];
   playerHandle = openPlayerOverlay(item.data, playbackList, closePlayer);
+  setScreenKeepOn(true);
 }
 
 function closePlayer(): void {
@@ -534,6 +664,7 @@ function closePlayer(): void {
   playerReturnTo = 'home';
   playerHandle.destroy();
   playerHandle = null;
+  setScreenKeepOn(false);
   render();
   if (target === 'guide') openTvGuide();
   else if (target === 'library') openLibrary();
@@ -627,7 +758,7 @@ function ensureTvPairing(): TvPairingController {
       initialState: storedState
         ? { ...storedState, settings: storedState.settings ?? preferences }
         : {
-            channels,
+            channels: toStoredChannels(channels),
             pseudonym: tvPseudonym,
             settings: preferences,
             updatedAt: 0
@@ -640,15 +771,45 @@ function ensureTvPairing(): TvPairingController {
   return tvPairing;
 }
 
+function toStoredChannels(list: LiveChannel[]): StoredChannelMeta[] {
+  return list.slice(0, 100).map((channel) => ({
+    id: channel.id,
+    name: channel.name,
+    category: channel.category
+  }));
+}
+
+async function resolveStoredChannels(list: SyncChannel[]): Promise<LiveChannel[]> {
+  const fullChannels = list.filter(isLiveChannel);
+  if (list.every(isLiveChannel)) return fullChannels;
+  try {
+    const catalog = await getAllLiveChannels();
+    const byId = new Map(catalog.map((channel) => [channel.id, channel] as const));
+    return list
+      .slice(0, 100)
+      .map((channel): LiveChannel | null => {
+        // Re-resolve known ids from the current catalog. Keep a valid legacy
+        // full object only as a fallback for supplemental/custom channels that
+        // are not present in the public catalog.
+        const resolved = byId.get(channel.id);
+        if (resolved) return resolved;
+        return isLiveChannel(channel) ? channel : null;
+      })
+      .filter((channel): channel is LiveChannel => Boolean(channel));
+  } catch {
+    return fullChannels;
+  }
+}
+
 function updateLocalCatalog(nextChannels: LiveChannel[], persist: boolean): void {
   if (tvPairing) {
-    tvPairing.setLocalState({ channels: nextChannels }, persist);
+    tvPairing.setLocalState({ channels: toStoredChannels(nextChannels) }, persist);
     return;
   }
   if (!persist) return;
   const current = loadTvSyncState();
   saveTvSyncState({
-    channels: nextChannels,
+    channels: toStoredChannels(nextChannels),
     pseudonym: tvPseudonym,
     settings: preferences,
     updatedAt: Math.max(Date.now(), (current?.updatedAt ?? 0) + 1)
@@ -680,13 +841,6 @@ function openSettings(): void {
         screensaverHandle = null;
         render();
       });
-    },
-    onStopPairing: () => {
-      tvPairing?.close();
-      tvPairing = null;
-      settingsHandle?.destroy();
-      settingsHandle = null;
-      render();
     },
     onRemoteCommand: (command: RemoteCommand, value?: string) => {
       const keepsSettingsOpen = ['back', 'home', 'search', 'volume_up', 'volume_down', 'mute'].includes(command);
@@ -900,7 +1054,8 @@ function goHome(): void {
   render();
 }
 
-function applyTvSyncState(state: TvSyncState): void {
+async function applyTvSyncState(state: TvSyncState): Promise<void> {
+  const generation = ++tvSyncApplyGeneration;
   const previousRegion = preferences.region;
   const previousLocale = preferences.locale;
   if (state.settings) {
@@ -920,13 +1075,14 @@ function applyTvSyncState(state: TvSyncState): void {
     restartWallpaperTimer();
   }
 
-  const nextChannels = state.channels
-    .filter(isLiveChannel)
+  const nextChannels = await resolveStoredChannels(state.channels.slice(0, 100));
+  if (generation !== tvSyncApplyGeneration) return;
+  const safeNextChannels = nextChannels
     .filter((channel) => !getStreamRejection(channel.streamUrl, channel))
     .slice(0, 100);
   const catalogChanged =
-    nextChannels.length !== channels.length ||
-    nextChannels.some((channel, index) => {
+    safeNextChannels.length !== channels.length ||
+    safeNextChannels.some((channel, index) => {
       const current = channels[index];
       return !current || current.id !== channel.id || current.streamUrl !== channel.streamUrl;
     });
@@ -939,7 +1095,7 @@ function applyTvSyncState(state: TvSyncState): void {
     return;
   }
   if (catalogChanged || regionChanged) activeAbort?.abort();
-  channels = nextChannels;
+  channels = safeNextChannels;
   saveFavorites(channels.map((channel) => channel.id));
   if (catalogChanged || regionChanged) focusedIndex = 0;
   status = channels.length > 0 || hasApplicationContent() ? 'ready' : 'empty';
@@ -949,14 +1105,56 @@ function applyTvSyncState(state: TvSyncState): void {
   else if (previousLocale !== preferences.locale) void loadRegionContent(catalogRegion);
 }
 
+const VOLUME_OSD_ID = 'fytv-volume-osd';
+let volumeOsdTimer: number | null = null;
+
+function showVolumeOsd(video: HTMLVideoElement): void {
+  let el = document.getElementById(VOLUME_OSD_ID);
+  if (!el) {
+    el = document.createElement('div');
+    el.id = VOLUME_OSD_ID;
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    el.style.cssText = [
+      'position:fixed',
+      'top:50%',
+      'left:50%',
+      'transform:translate(-50%,-50%)',
+      'z-index:1200',
+      'padding:18px 30px',
+      'border-radius:14px',
+      'border:1px solid rgba(255,255,255,0.2)',
+      'background:rgba(9,9,11,0.9)',
+      'color:#f4f4f5',
+      'font-size:34px',
+      'font-weight:600',
+      'font-variant-numeric:tabular-nums',
+      'pointer-events:none'
+    ].join(';');
+    document.body.appendChild(el);
+  }
+  const percent = Math.round(video.volume * 100);
+  el.textContent = `${video.muted ? '🔇' : '🔊'} ${percent}%`;
+  el.style.display = 'block';
+  if (volumeOsdTimer !== null) window.clearTimeout(volumeOsdTimer);
+  volumeOsdTimer = window.setTimeout(() => {
+    el?.remove();
+    volumeOsdTimer = null;
+  }, 1_200);
+}
+
 function adjustVolume(delta: number): void {
-  const video = document.querySelector<HTMLVideoElement>('.player-video') ?? liveBackdropVideo;
+  const video = document.querySelector<HTMLVideoElement>('.player-video');
+  if (!video) return;
   video.volume = Math.max(0, Math.min(1, video.volume + delta));
+  showVolumeOsd(video);
 }
 
 function toggleMute(): void {
-  const video = document.querySelector<HTMLVideoElement>('.player-video') ?? liveBackdropVideo;
+  const video = document.querySelector<HTMLVideoElement>('.player-video');
+  if (!video) return;
   video.muted = !video.muted;
+  showVolumeOsd(video);
 }
 
 async function applySmartRegion(): Promise<{ ok: boolean; region?: string; vpnDetected?: boolean }> {
@@ -1020,9 +1218,9 @@ async function loadRegionContent(regionCode: string, restoreSavedState = false):
       restartWallpaperTimer();
       catalogRegion = preferences.region;
     }
-    channels = savedState.channels
-      .filter(isLiveChannel)
-      .filter((channel) => !getStreamRejection(channel.streamUrl, channel));
+    const restored = await resolveStoredChannels(savedState.channels);
+    if (abort.signal.aborted) return;
+    channels = restored.filter((channel) => !getStreamRejection(channel.streamUrl, channel));
     saveFavorites(channels.map((channel) => channel.id));
     tvPseudonym = savedState.pseudonym;
     focusedIndex = 0;
@@ -1079,13 +1277,14 @@ async function loadRegionContent(regionCode: string, restoreSavedState = false):
           if (restored >= 0) focusedIndex = restored;
         }
         const now = Date.now();
-        if (now - lastVerifyRenderAt >= 180) {
+        if (now - lastVerifyRenderAt >= 250) {
           lastVerifyRenderAt = now;
           render();
         }
       }
     });
     if (abort.signal.aborted) return;
+    catalogFetchedAt = Date.now();
     updateLocalCatalog(channels, !restoreSavedState);
     status = channels.length > 0 || hasApplicationContent() ? 'ready' : 'empty';
     render();
@@ -1101,6 +1300,8 @@ attachDpad({
   onRight: () => navigateFromRemote('right'),
   onUp: () => navigateFromRemote('up'),
   onDown: () => navigateFromRemote('down'),
+  onChannelUp: () => zapChannel(1),
+  onChannelDown: () => zapChannel(-1),
   onSelect: selectFocusedItem,
   onBack: closeTopOverlay
 });
@@ -1123,8 +1324,49 @@ const pruneBlockedChannels = (): void => {
 subscribeToStreamGuard(pruneBlockedChannels);
 subscribeRemoteGate(pruneBlockedChannels);
 startStreamGuard();
+// D3: suspend polling, timers and Nostr sockets when hidden; resume lazily.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    setScreenKeepOn(false);
+    stopBackgroundTimers();
+  } else if (document.visibilityState === 'visible') {
+    lastInteractionAt = Date.now();
+    startBackgroundTimers();
+    if (playerHandle) setScreenKeepOn(true);
+  }
+});
+window.addEventListener('fytv:relaunch', () => {
+  lastInteractionAt = Date.now();
+  if (Date.now() - epgFetchedAt > 15 * 60 * 1000) {
+    epgLoaded = false;
+    void updateHomeEpg(getDockItems()[focusedIndex]);
+  }
+  if (Date.now() - catalogFetchedAt > 30 * 60 * 1000) {
+    void loadRegionContent(catalogRegion);
+  }
+});
+window.addEventListener('pagehide', () => {
+  setScreenKeepOn(false);
+  stopBackgroundTimers();
+  tvPairing?.close();
+});
+
+// Idle detection for the 10-minute screensaver (burn-in protection).
+for (const eventName of ['pointerdown', 'keydown', 'wheel', 'focusin'] as const) {
+  document.addEventListener(eventName, () => {
+    lastInteractionAt = Date.now();
+    if (screensaverHandle && eventName !== 'focusin') {
+      screensaverHandle.destroy();
+      screensaverHandle = null;
+      render();
+    }
+  }, { passive: true });
+}
+idleTimer = window.setInterval(checkIdleScreensaver, 30 * 1000);
 window.addEventListener('beforeunload', () => tvPairing?.close(), { once: true });
 ensureTvPairing();
+// D7: purge expired catalog/EPG snapshots once at startup.
+void purgeExpiredSnapshots();
 void loadRegionContent(activeRegion, true);
 if (initialGuideCategory) {
   const cat = initialGuideCategory;

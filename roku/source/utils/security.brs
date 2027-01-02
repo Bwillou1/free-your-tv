@@ -822,3 +822,246 @@ function buildBlockedMap(entries as object) as object
     end for
     return map
 end function
+
+' ---- Stream destination policy (F2, mirrors src/streams/streamDestination.ts) ----
+function rokuEndsWith(value as string, suffix as string) as boolean
+    if Len(suffix) > Len(value) then
+        return false
+    end if
+    return Right(value, Len(suffix)) = suffix
+end function
+
+function rokuIsAllDigits(value as string) as boolean
+    if value = "" then
+        return false
+    end if
+    for i = 1 to Len(value)
+        ch = Mid(value, i, 1)
+        if ch < "0" or ch > "9" then
+            return false
+        end if
+    end for
+    return true
+end function
+
+function rokuIsPrivateIpv4(a as integer, b as integer, c as integer) as boolean
+    if a = 0 or a = 10 or a = 127 then
+        return true
+    end if
+    if a = 100 and b >= 64 and b <= 127 then
+        return true
+    end if
+    if a = 169 and b = 254 then
+        return true
+    end if
+    if a = 172 and b >= 16 and b <= 31 then
+        return true
+    end if
+    if a = 192 and b = 168 then
+        return true
+    end if
+    if a = 192 and b = 0 and (c = 0 or c = 2) then
+        return true
+    end if
+    if a = 198 and (b = 18 or b = 19 or (b = 51 and c = 100)) then
+        return true
+    end if
+    if a = 203 and b = 0 and c = 113 then
+        return true
+    end if
+    if a >= 224 then
+        return true
+    end if
+    return false
+end function
+
+' Validate an IPv6 literal body (without brackets). Only global unicast
+' forms outside the blocked translation/documentation ranges are allowed.
+function rokuIsAllowedIpv6Literal(bodyLower as string) as boolean
+    if bodyLower = "" or bodyLower = "::" or bodyLower = "::1" then
+        return false
+    end if
+    if Left(bodyLower, 7) = "::ffff:" then
+        return false
+    end if
+    if Left(bodyLower, 4) = "fe8" or Left(bodyLower, 3) = "fc" or Left(bodyLower, 3) = "fd" or Left(bodyLower, 3) = "ff" then
+        return false
+    end if
+    if Left(bodyLower, 8) = "2001:db8" or Left(bodyLower, 7) = "2001:0:" or Left(bodyLower, 5) = "2002:" then
+        return false
+    end if
+    first = Left(bodyLower, 1)
+    if first <> "2" and first <> "3" then
+        return false
+    end if
+    return true
+end function
+
+function isAllowedStreamDestinationUrl(url as string) as boolean
+    if url = invalid or url = "" or Len(url) > 2048 then
+        return false
+    end if
+    if Left(LCase(url), 8) <> "https://" then
+        return false
+    end if
+    rest = Mid(url, 9)
+    authorityEnd = Len(rest) + 1
+    for i = 1 to Len(rest)
+        ch = Mid(rest, i, 1)
+        if ch = "/" or ch = "?" or ch = "#" then
+            authorityEnd = i
+            exit for
+        end if
+    end for
+    authority = Left(rest, authorityEnd - 1)
+    if authority = "" or Instr(1, authority, "@") > 0 then
+        return false
+    end if
+
+    if Left(authority, 1) = "[" then
+        closePos = Instr(1, authority, "]")
+        if closePos < 2 then
+            return false
+        end if
+        body = LCase(Mid(authority, 2, closePos - 2))
+        remainder = Mid(authority, closePos + 1)
+        if remainder <> "" then
+            if Left(remainder, 1) <> ":" then
+                return false
+            end if
+            portStr = Mid(remainder, 2)
+            if not rokuIsAllDigits(portStr) or portStr <> "443" then
+                return false
+            end if
+        end if
+        return rokuIsAllowedIpv6Literal(body)
+    end if
+
+    host = authority
+    colonPos = Instr(1, authority, ":")
+    if colonPos > 0 then
+        host = Left(authority, colonPos - 1)
+        portStr = Mid(authority, colonPos + 1)
+        if portStr <> "" and (not rokuIsAllDigits(portStr) or portStr <> "443") then
+            return false
+        end if
+    end if
+
+    hostLower = LCase(host)
+    while Len(hostLower) > 0 and Right(hostLower, 1) = "."
+        hostLower = Left(hostLower, Len(hostLower) - 1)
+    end while
+    if hostLower = "" or hostLower = "localhost" then
+        return false
+    end if
+    suffixes = [".localhost", ".local", ".localdomain", ".internal", ".intranet", ".home", ".lan", ".corp", ".private"]
+    for each suffix in suffixes
+        if rokuEndsWith(hostLower, suffix) then
+            return false
+        end if
+    end for
+    if Instr(1, hostLower, ".") = 0 then
+        return false
+    end if
+
+    ' Numeric dotted hosts must be strict canonical IPv4 literals.
+    numericHost = true
+    for i = 1 to Len(hostLower)
+        ch = Mid(hostLower, i, 1)
+        if (ch < "0" or ch > "9") and ch <> "." then
+            numericHost = false
+            exit for
+        end if
+    end for
+    if numericHost then
+        parts = hostLower.Split(".")
+        if parts.Count() <> 4 then
+            return false
+        end if
+        octets = []
+        for each part in parts
+            if part = "" or Len(part) > 3 then
+                return false
+            end if
+            if Len(part) > 1 and Left(part, 1) = "0" then
+                return false
+            end if
+            value = Val(part)
+            if value < 0 or value > 255 then
+                return false
+            end if
+            octets.Push(value)
+        end for
+        return not rokuIsPrivateIpv4(octets[0], octets[1], octets[2])
+    end if
+
+    return true
+end function
+
+' ---- Pinned config-origin validation (CRIT-03) ----
+' Remote/bundled config may nominate origins, but Roku only fetches from the
+' exact pinned HTTPS origins below. Normalization lowercases scheme/host,
+' strips a default :443 port and trailing host dots, and rejects embedded
+' credentials, queries, fragments, and non-443 ports.
+function rokuNormalizedPinnedHttpsUrl(value as dynamic) as string
+    clean = trimStr(toStr(value))
+    if clean = "" or InStr(1, clean, "?") > 0 or InStr(1, clean, "#") > 0 then
+        return ""
+    end if
+    if Left(LCase(clean), 8) <> "https://" then
+        return ""
+    end if
+    rest = Mid(clean, 9)
+    authorityEnd = Len(rest) + 1
+    for i = 1 to Len(rest)
+        ch = Mid(rest, i, 1)
+        if ch = "/" then
+            authorityEnd = i
+            exit for
+        end if
+    end for
+    authority = Left(rest, authorityEnd - 1)
+    if authority = "" or InStr(1, authority, "@") > 0 or Left(authority, 1) = "[" then
+        return ""
+    end if
+    host = authority
+    colonPos = InStr(1, authority, ":")
+    if colonPos > 0 then
+        host = Left(authority, colonPos - 1)
+        portStr = Mid(authority, colonPos + 1)
+        if portStr <> "" and (not rokuIsAllDigits(portStr) or portStr <> "443") then
+            return ""
+        end if
+    end if
+    hostLower = LCase(host)
+    while Len(hostLower) > 0 and Right(hostLower, 1) = "."
+        hostLower = Left(hostLower, Len(hostLower) - 1)
+    end while
+    if hostLower = "" or InStr(1, hostLower, ".") = 0 then
+        return ""
+    end if
+    path = "/"
+    if authorityEnd <= Len(rest) then
+        path = Mid(rest, authorityEnd)
+    end if
+    return "https://" + hostLower + path
+end function
+
+function isPinnedApiBaseUrl(value as dynamic) as boolean
+    normalized = rokuNormalizedPinnedHttpsUrl(value)
+    return normalized = "https://iptv-org.github.io/api" or normalized = "https://iptv-org.github.io/api/"
+end function
+
+function isPinnedBlocklistUrl(value as dynamic) as boolean
+    normalized = rokuNormalizedPinnedHttpsUrl(value)
+    return normalized = "https://iptv-org.github.io/api/blocklist.json" or normalized = "https://bwillou1.github.io/free-your-tv/blocklist.json"
+end function
+
+function isPinnedEpgUrl(value as dynamic) as boolean
+    normalized = rokuNormalizedPinnedHttpsUrl(value)
+    lower = LCase(normalized)
+    if InStr(1, lower, "..") > 0 or InStr(1, lower, "%2e") > 0 or InStr(1, lower, "%2f") > 0 or InStr(1, lower, "%5c") > 0 then
+        return false
+    end if
+    return Left(normalized, 21) = "https://epg.pw/xmltv/"
+end function

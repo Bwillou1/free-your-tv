@@ -1,7 +1,13 @@
 '  ============================================================
-'  PairingScene.brs - QR code & pairing code modal.
-'  Displays a scannable QR code for phone-to-TV pairing plus
-'  the short pairing code and localized instructions.
+'  PairingScene.brs - Pairing / info modal.
+'
+'  SECURITY (F4): phone pairing is DISABLED on Roku until a local
+'  QR-code generator and the full web pairing protocol (complete
+'  token, NIP-44, strict TTL, on-TV consent) are available here.
+'  No pairing secret, session identifier, or any other URL is ever
+'  sent to a third-party QR service, and no secret is truncated
+'  into a short code. The modal only shows an explanation plus the
+'  public remote URL (which contains no credential).
 '  ============================================================
 
 sub init()
@@ -22,37 +28,19 @@ sub init()
 end sub
 
 sub open(pairToken as string, remoteUrl as string, localeCode = "fr" as string)
+    ' pairToken/remoteUrl are accepted for call-site compatibility but the
+    ' token is intentionally never displayed, truncated, encoded into a QR
+    ' code, or sent anywhere while Roku pairing is disabled.
     setLocale(localeCode)
     m.title.text = t("pairing.title")
-    m.subtitle.text = t("pairing.subtitle")
+    m.subtitle.text = t("pairing.unavailableHint")
     m.codeLabel.text = t("pairing.session")
-
-    ' Normalize short pairing code (uppercase, dashed).
-    clean = replaceAll(pairToken, "-", "")
-    clean = replaceAll(clean, "_", "")
-    clean = replaceAll(clean, " ", "")
-    clean = UCase(clean)
-    if Len(clean) > 6 then
-        clean = Left(clean, 6)
-    end if
-    if Len(clean) = 6 then
-        m.codeValue.text = Left(clean, 3) + "-" + Mid(clean, 4, 3)
-    else
-        m.codeValue.text = clean
-    end if
-
-    pairLink = remoteUrl + "?pair=" + clean
-    m.urlHint.text = pairLink
-    m.status.text = t("pairing.status.waiting")
-
-    ' Pure BrightScript URL encoding (roUrlTransfer cannot be created on the render thread).
-    encoded = replaceAll(pairLink, "%", "%25")
-    encoded = replaceAll(encoded, ":", "%3A")
-    encoded = replaceAll(encoded, "/", "%2F")
-    encoded = replaceAll(encoded, "?", "%3F")
-    encoded = replaceAll(encoded, "=", "%3D")
-    encoded = replaceAll(encoded, "&", "%26")
-    m.qrPoster.uri = "https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=0&data=" + encoded
+    m.codeValue.text = t("pairing.unavailable")
+    m.status.text = t("pairing.unavailable")
+    m.urlHint.text = remoteUrl
+    m.qrPoster.uri = ""
+    m.qrPoster.visible = false
+    m.qrFrame.visible = false
 
     root = CreateObject("roSGNode", "ContentNode")
     node = root.CreateChild("ContentNode")
@@ -63,8 +51,6 @@ sub open(pairToken as string, remoteUrl as string, localeCode = "fr" as string)
     m.panel.visible = true
     m.title.visible = true
     m.subtitle.visible = true
-    m.qrFrame.visible = true
-    m.qrPoster.visible = true
     m.codeBox.visible = true
     m.codeLabel.visible = true
     m.codeValue.visible = true
@@ -72,8 +58,6 @@ sub open(pairToken as string, remoteUrl as string, localeCode = "fr" as string)
     m.urlHint.visible = true
     m.closeList.visible = true
     m.closeList.setFocus(true)
-
-    m.remoteUrl = pairLink
 end sub
 
 sub openUrlQr(titleText as string, subtitleText as string, targetUrl as string, badgeLabel as string, badgeValue as string, localeCode = "fr" as string)
@@ -85,13 +69,10 @@ sub openUrlQr(titleText as string, subtitleText as string, targetUrl as string, 
     m.urlHint.text = targetUrl
     m.status.text = "MIT License  ·  Zero ads  ·  Zero trackers"
 
-    encoded = replaceAll(targetUrl, "%", "%25")
-    encoded = replaceAll(encoded, ":", "%3A")
-    encoded = replaceAll(encoded, "/", "%2F")
-    encoded = replaceAll(encoded, "?", "%3F")
-    encoded = replaceAll(encoded, "=", "%3D")
-    encoded = replaceAll(encoded, "&", "%26")
-    m.qrPoster.uri = "https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=0&data=" + encoded
+    ' No third-party QR generation (F4): show the public URL as text only.
+    m.qrPoster.uri = ""
+    m.qrPoster.visible = false
+    m.qrFrame.visible = false
 
     root = CreateObject("roSGNode", "ContentNode")
     node = root.CreateChild("ContentNode")
@@ -102,8 +83,6 @@ sub openUrlQr(titleText as string, subtitleText as string, targetUrl as string, 
     m.panel.visible = true
     m.title.visible = true
     m.subtitle.visible = true
-    m.qrFrame.visible = true
-    m.qrPoster.visible = true
     m.codeBox.visible = true
     m.codeLabel.visible = true
     m.codeValue.visible = true

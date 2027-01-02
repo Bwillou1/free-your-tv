@@ -14,6 +14,7 @@ Zero external dependencies (Python 3 standard library only).
 
 import argparse
 import getpass
+import hashlib
 import io
 import json
 import os
@@ -128,21 +129,61 @@ def build_zip_from_repo(roku_dir: Path) -> bytes:
 
 
 def download_latest_release_zip() -> bytes:
-    """Download the latest free-your-tv-roku-*.zip from GitHub Releases."""
+    """Download and SHA-256-verify the latest free-your-tv-roku-*.zip.
+
+    The digest is taken from the same release's SHA256SUMS.txt asset.
+    If that manifest or the matching entry is absent, or the digest does
+    not match, installation is refused.
+    """
     req = urllib.request.Request(
         GITHUB_RELEASE_API,
         headers={"Accept": "application/vnd.github+json", "User-Agent": "free-your-tv-installer"},
     )
     with urllib.request.urlopen(req, timeout=15) as resp:
         release = json.loads(resp.read().decode("utf-8"))
+    zip_name = ""
+    zip_url = ""
+    sums_url = ""
     for asset in release.get("assets", []):
         name = asset.get("name", "")
-        if name.startswith("free-your-tv-roku") and name.endswith(".zip"):
-            url = asset["browser_download_url"]
-            print(f"Downloading {name}...")
-            with urllib.request.urlopen(url, timeout=30) as aresp:
-                return aresp.read()
-    raise RuntimeError("No free-your-tv-roku*.zip asset found in the latest GitHub Release.")
+        if name == "SHA256SUMS.txt":
+            sums_url = asset.get("browser_download_url", "")
+        elif name.startswith("free-your-tv-roku") and name.endswith(".zip"):
+            zip_name = name
+            zip_url = asset.get("browser_download_url", "")
+    if not zip_url:
+        raise RuntimeError("No free-your-tv-roku*.zip asset found in the latest GitHub Release.")
+    if not sums_url:
+        raise RuntimeError("Refusing to install: SHA256SUMS.txt is absent from the latest GitHub Release.")
+    sums_req = urllib.request.Request(
+        sums_url,
+        headers={"Accept": "application/vnd.github+json", "User-Agent": "free-your-tv-installer"},
+    )
+    with urllib.request.urlopen(sums_req, timeout=15) as sresp:
+        sums_text = sresp.read(1_000_000).decode("utf-8", errors="ignore")
+    expected = ""
+    for line in sums_text.splitlines():
+        parts = line.strip().split()
+        if len(parts) >= 2 and parts[1].lstrip("*") == zip_name and len(parts[0]) == 64:
+            try:
+                int(parts[0], 16)
+            except ValueError:
+                continue
+            expected = parts[0].lower()
+            break
+    if not expected:
+        raise RuntimeError(f"Refusing to install: no SHA-256 entry for {zip_name} in SHA256SUMS.txt.")
+    print(f"Downloading {zip_name}...")
+    with urllib.request.urlopen(zip_url, timeout=30) as aresp:
+        payload = aresp.read()
+    actual = hashlib.sha256(payload).hexdigest()
+    if actual != expected:
+        raise RuntimeError(
+            f"Refusing to install: SHA-256 mismatch for {zip_name} "
+            f"(expected {expected}, got {actual})."
+        )
+    print(f"[OK] Verified SHA-256 for {zip_name}: {actual}")
+    return payload
 
 
 def build_multipart(zip_bytes: bytes, filename: str = "free-your-tv-roku.zip") -> tuple[bytes, str]:
@@ -282,6 +323,7 @@ def main() -> None:
     parser.add_argument("--password-env", default="ROKU_DEV_PASSWORD", help="Env var holding the rokudev password for non-interactive use")
     parser.add_argument("--zip", dest="zip_path", help="Optional path to a prebuilt Roku .zip package")
     parser.add_argument("--no-launch", action="store_true", help="Do not auto-launch after install")
+    parser.add_argument("--yes", action="store_true", help="Skip the interactive installation confirmation prompt")
     args = parser.parse_args()
 
     print("=== FreeYourTV Roku Local Installer ===\n")
@@ -300,6 +342,13 @@ def main() -> None:
     else:
         print("\nFetching latest FreeYourTV Roku release from GitHub...")
         zip_bytes = download_latest_release_zip()
+
+    package_sha256 = hashlib.sha256(zip_bytes).hexdigest()
+    print(f"\nPackage SHA-256: {package_sha256}")
+    if not args.yes:
+        answer = input(f"Install this package on Roku {ip}? [y/N]: ").strip().lower()
+        if answer not in ("y", "yes"):
+            sys.exit("Cancelled: installation was not confirmed.")
 
     password = os.environ.get(args.password_env, "").strip()
     if not password:
