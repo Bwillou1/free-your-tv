@@ -3,72 +3,695 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>profile.json Builder</title>
+  <title>FreeYourTV Studio: Visual profile.json Builder</title>
+  <meta name="description" content="Design your personal FreeYourTV profile.json with a live 16:9 TV preview, drag-and-drop channel order, and local M3U import. Everything runs locally in your browser.">
   <style>
-    body{margin:0;background:#09090b;color:#f4f4f5;font-family:system-ui,-apple-system,sans-serif;padding:28px 18px;max-width:780px;margin-inline:auto}
-    h1{font-size:26px;margin:0 0 8px}
-    p{color:#a1a1aa;font-size:14px;line-height:1.5;margin:0 0 18px}
-    .notice{background:#18181b;border:1px solid #3f3f46;border-radius:12px;padding:14px 16px;font-size:13px;color:#d4d4d8;margin-bottom:20px}
-    .drop{border:1px dashed #3f3f46;border-radius:12px;padding:16px;background:#111114;margin-bottom:18px;text-align:center}
-    .drop input{margin-top:8px;max-width:340px}
-    .status{font-size:13px;color:#a1a1aa;margin-top:8px}
-    label{display:block;font-size:13px;color:#a1a1aa;margin:14px 0 6px}
-    input,textarea{width:100%;box-sizing:border-box;background:#18181b;color:#f4f4f5;border:1px solid #27272a;border-radius:10px;padding:11px 12px;font-size:14px}
-    textarea{min-height:90px;font-family:monospace;font-size:13px}
-    .row{display:grid;grid-template-columns:1fr 2fr 1fr auto;gap:8px;margin-bottom:8px}
-    button{background:#f4f4f5;color:#09090b;border:0;border-radius:10px;padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer}
-    button.ghost{background:#27272a;color:#f4f4f5}
-    .actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
-    pre{background:#111114;border:1px solid #27272a;border-radius:10px;padding:14px;overflow:auto;font-size:12px;color:#d4d4d8;margin-top:16px}
+    :root {
+      --bg: #09090b;
+      --surface: #121216;
+      --surface-2: #18181b;
+      --border: #27272a;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --accent: #f4f4f5;
+      --live: #22c55e;
+      --warn: #eab308;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding: 20px 18px 64px;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+
+    /* Top header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: #18181b; border: 1px solid #3f3f46;
+      display: grid; place-items: center; font-size: 18px;
+    }
+    .brand h1 { font-size: 20px; margin: 0; letter-spacing: -0.02em; }
+    .brand p { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    select, input, textarea {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: #71717a;
+    }
+    button {
+      background: var(--accent);
+      color: #09090b;
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    button:hover { opacity: 0.92; }
+    button:active { transform: scale(0.98); }
+    button.ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+    button.small { padding: 6px 9px; font-size: 12px; border-radius: 8px; }
+
+    /* Notice banner */
+    .notice {
+      background: #141418;
+      border: 1px solid #3f3f46;
+      border-radius: 12px;
+      padding: 12px 15px;
+      font-size: 12.5px;
+      color: #d4d4d8;
+      margin-bottom: 18px;
+    }
+    .notice strong { color: #fff; }
+
+    /* Live 16:9 TV Preview */
+    .tv-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid #3f3f46;
+      background: #09090b;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+      margin-bottom: 22px;
+    }
+    .tv-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      transition: background-image 0.35s ease;
+    }
+    .tv-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(9, 11, 15, 0.62) 0%,
+        rgba(9, 11, 15, 0.22) 45%,
+        rgba(9, 11, 15, 0.88) 100%
+      );
+    }
+    .tv-ui {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 4.2% 4.8% 3.8%;
+    }
+    .tv-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .tv-greeting {
+      font-size: clamp(9px, 1.05vw, 13px);
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.82);
+      font-weight: 600;
+    }
+    .tv-clock-row { display: flex; align-items: baseline; gap: 14px; margin-top: 2px; }
+    .tv-clock { font-size: clamp(22px, 3.6vw, 48px); font-weight: 300; line-height: 1.05; color: #fff; }
+    .tv-date { font-size: clamp(10px, 1.25vw, 16px); letter-spacing: 0.08em; color: #d4d4d8; }
+    .tv-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .tv-wp-caption { font-size: clamp(9px, 1vw, 13px); color: rgba(255,255,255,0.8); max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tv-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(24, 24, 27, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      font-size: clamp(10px, 1.05vw, 14px);
+      color: #fff;
+      font-weight: 500;
+    }
+    .tv-spacer { flex: 1; }
+    .tv-info-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 14px;
+    }
+    .tv-hero { min-width: 0; flex: 1; }
+    .tv-hero-title {
+      font-size: clamp(18px, 2.7vw, 34px);
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.7);
+    }
+    .tv-hero-meta {
+      font-size: clamp(10px, 1.15vw, 15px);
+      color: #d4d4d8;
+      margin-top: 2px;
+    }
+    .tv-live-dot { color: var(--live); font-weight: 700; }
+    .tv-epg {
+      flex: 0 0 42%;
+      max-width: 42%;
+      background: rgba(18, 18, 22, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+    .tv-epg-tag { font-size: clamp(8px, 0.85vw, 11px); letter-spacing: 0.08em; color: #a1a1aa; }
+    .tv-epg-title { font-size: clamp(10px, 1.1vw, 14px); font-weight: 600; color: #fff; margin: 2px 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tv-epg-bar { height: 3px; background: rgba(255,255,255,0.2); border-radius: 99px; overflow: hidden; margin-bottom: 5px; }
+    .tv-epg-bar span { display: block; width: 42%; height: 100%; background: #fff; }
+    .tv-epg-next { font-size: clamp(9px, 0.95vw, 12px); color: #d4d4d8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .tv-dock {
+      display: flex;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(9, 9, 11, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tv-dock::-webkit-scrollbar { display: none; }
+    .tv-card {
+      flex: 0 0 clamp(108px, 15.5vw, 178px);
+      height: clamp(68px, 10vw, 114px);
+      border-radius: 12px;
+      background: rgba(24, 24, 27, 0.9);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .tv-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.45); }
+    .tv-card.is-active {
+      border: 2px solid #fff;
+      background: #27272a;
+      transform: scale(1.03);
+    }
+    .tv-card img {
+      max-width: 72%;
+      max-height: 46%;
+      object-fit: contain;
+    }
+    .tv-card-label {
+      font-size: clamp(9px, 1.05vw, 13px);
+      font-weight: 600;
+      color: #f4f4f5;
+      text-align: center;
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tv-empty-dock {
+      width: 100%;
+      text-align: center;
+      font-size: 13px;
+      color: #a1a1aa;
+      padding: 20px 8px;
+    }
+
+    /* Main editor grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 18px;
+    }
+    @media (max-width: 880px) {
+      .grid { grid-template-columns: 1fr; }
+      .tv-epg { display: none; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .panel h2 {
+      font-size: 15px;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .panel p.sub { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .field select, .field textarea { width: 100%; }
+
+    .drop {
+      border: 1.5px dashed #3f3f46;
+      border-radius: 12px;
+      padding: 14px;
+      background: #0d0d10;
+      text-align: center;
+      margin-bottom: 14px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .drop.is-drag { border-color: #f4f4f5; background: #18181b; }
+    .drop input[type="file"] { margin-top: 8px; max-width: 100%; background: transparent; border: 0; padding: 0; }
+    .status { font-size: 12px; color: #a1a1aa; margin-top: 6px; }
+
+    /* Draggable channel rows */
+    .ch-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .ch-row {
+      display: grid;
+      grid-template-columns: 24px 1fr 1.6fr 0.9fr auto;
+      gap: 6px;
+      align-items: center;
+      background: #141418;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px;
+    }
+    .ch-row.is-dragging { opacity: 0.45; }
+    @media (max-width: 640px) {
+      .ch-row { grid-template-columns: 1fr 1fr; }
+      .ch-handle { display: none; }
+    }
+    .ch-handle {
+      color: #71717a;
+      text-align: center;
+      cursor: grab;
+      user-select: none;
+      font-size: 15px;
+    }
+    .ch-row input { width: 100%; padding: 7px 9px; font-size: 12.5px; }
+    .ch-btns { display: flex; gap: 4px; }
+
+    textarea { width: 100%; min-height: 78px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+    pre {
+      margin: 0;
+      background: #0d0d10;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 11.5px;
+      color: #d4d4d8;
+      overflow: auto;
+      max-height: 290px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .steps { margin: 8px 0 0; padding-left: 18px; font-size: 12.5px; color: #d4d4d8; }
+    .steps li { margin-bottom: 6px; }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #27272a;
+      color: #d4d4d8;
+      font-weight: 500;
+    }
   </style>
 </head>
 <body>
-  <h1>Local profile.json Builder</h1>
-  <p>Build a personal <code>profile.json</code> in your browser without cloning or forking any repository. Everything runs locally on your device: nothing is uploaded to GitHub or any external server.</p>
-  <div class="notice">
-    <strong>Responsibility and security notice:</strong> You are solely responsible for verifying that every stream you add is legally authorized in your jurisdiction. Untrusted stream URLs or playlists carry security risks (malware, phishing, malicious redirects, tracking). Official apps enforce StreamGuard (HTTPS streams only, no embedded credentials, no Xtream paths, and no DRM bypass).
+  <div class="wrap">
+    <!-- Top bar -->
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">&#9654;</div>
+        <div>
+          <h1 id="uiTitle">FreeYourTV Studio</h1>
+          <p id="uiSubtitle">Visual profile.json builder. Zero server, zero fork required.</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <select id="langSelect" aria-label="Language">
+          <option value="en">English</option>
+          <option value="fr">Français</option>
+          <option value="es">Español</option>
+          <option value="de">Deutsch</option>
+        </select>
+        <button type="button" class="ghost" id="copyBtn">Copy JSON</button>
+        <button type="button" id="downloadBtn">Download profile.json</button>
+      </div>
+    </div>
+
+    <div class="notice" id="uiNotice">
+      <strong>Responsibility and security notice:</strong> Everything runs locally in your browser. Nothing is uploaded to GitHub or any server. You are solely responsible for verifying that every stream you add is legally authorized in your jurisdiction. Official apps enforce StreamGuard (HTTPS streams only, no embedded credentials, no Xtream paths, and no DRM bypass).
+    </div>
+
+    <!-- Live 16:9 TV Preview -->
+    <div class="tv-stage" aria-label="Live TV Preview">
+      <div class="tv-bg" id="tvBg"></div>
+      <div class="tv-scrim"></div>
+      <div class="tv-ui">
+        <div class="tv-header">
+          <div>
+            <div class="tv-greeting" id="tvGreeting">GOOD MORNING</div>
+            <div class="tv-clock-row">
+              <div class="tv-clock" id="tvClock">10:00</div>
+              <div class="tv-date" id="tvDate">SAT 2 JAN</div>
+            </div>
+          </div>
+          <div class="tv-pills">
+            <div class="tv-wp-caption" id="tvWpCaption">Tateyama Kurobe Alpine Route</div>
+            <div class="tv-pill" id="tvGuidePill">Guide</div>
+            <div class="tv-pill" id="tvSettingsPill">Settings</div>
+          </div>
+        </div>
+        <div class="tv-spacer"></div>
+        <div class="tv-info-row">
+          <div class="tv-hero">
+            <div class="tv-hero-title" id="tvHeroTitle">FreeYourTV</div>
+            <div class="tv-hero-meta" id="tvHeroMeta"><span class="tv-live-dot">LIVE</span> · CA · General</div>
+          </div>
+          <div class="tv-epg">
+            <div class="tv-epg-tag" id="tvEpgTag">NOW · 10:00 - 11:00</div>
+            <div class="tv-epg-title" id="tvEpgTitle">Preview Broadcast</div>
+            <div class="tv-epg-bar"><span></span></div>
+            <div class="tv-epg-next" id="tvEpgNext">NEXT 11:00 · Upcoming Program</div>
+          </div>
+        </div>
+        <div class="tv-dock" id="tvDock"></div>
+      </div>
+    </div>
+
+    <!-- Studio Editor Grid -->
+    <div class="grid">
+      <div>
+        <!-- Appearance & Defaults -->
+        <div class="panel">
+          <h2><span id="uiAppearance">Appearance & Defaults</span></h2>
+          <div class="controls-row">
+            <div class="field">
+              <label for="regionSelect" id="uiRegionLabel">Default region</label>
+              <select id="regionSelect">
+                <option value="CA">Canada (CA)</option>
+                <option value="US">United States (US)</option>
+                <option value="MX">Mexico (MX)</option>
+                <option value="FR">France (FR)</option>
+                <option value="BE">Belgium (BE)</option>
+                <option value="CH">Switzerland (CH)</option>
+                <option value="GB">United Kingdom (GB)</option>
+                <option value="DE">Germany (DE)</option>
+                <option value="AT">Austria (AT)</option>
+                <option value="ES">Spain (ES)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="wallpaperSelect" id="uiWallpaperLabel">Wallpaper preview</label>
+              <select id="wallpaperSelect"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Channels & Drag/Drop -->
+        <div class="panel">
+          <h2>
+            <span id="uiChannelsHeading">Custom HTTPS Channels</span>
+            <span class="badge" id="channelCount">0</span>
+          </h2>
+          <p class="sub" id="uiChannelsSub">Drag rows to reorder your TV dock. Click a tile in the preview above to inspect it.</p>
+
+          <div class="drop" id="dropZone">
+            <div id="uiDropText"><strong>Drop a local .m3u / .m3u8 file here</strong> (parsed locally in your browser)</div>
+            <input type="file" id="m3uInput" accept=".m3u,.m3u8,text/plain,audio/x-mpegurl">
+            <div class="status" id="m3uStatus"></div>
+          </div>
+
+          <div class="ch-list" id="channels"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="ghost" id="addBtn">+ Add channel</button>
+            <button type="button" class="ghost" id="resetBtn">Reset</button>
+          </div>
+        </div>
+
+        <!-- Blocklist & Hidden -->
+        <div class="panel">
+          <h2 id="uiFilterHeading">Filters & Blocklist</h2>
+          <div class="controls-row">
+            <div class="field">
+              <label for="blocklist" id="uiBlocklistLabel">Extra blocklist (domain or channel per line)</label>
+              <textarea id="blocklist" placeholder="example.com&#10;Unwanted Channel"></textarea>
+            </div>
+            <div class="field">
+              <label for="hidden" id="uiHiddenLabel">Hidden channels (one per line)</label>
+              <textarea id="hidden" placeholder="Channel Name To Hide"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right column: JSON output & Send to TV -->
+      <div>
+        <div class="panel">
+          <h2><span id="uiJsonHeading">Live profile.json</span></h2>
+          <p class="sub" id="uiJsonSub">This file stays on your device and survives official app updates.</p>
+          <pre id="preview"></pre>
+        </div>
+
+        <div class="panel">
+          <h2 id="uiSendHeading">Send to your TV</h2>
+          <ol class="steps" id="uiSteps"></ol>
+        </div>
+      </div>
+    </div>
   </div>
-
-  <div class="drop" id="dropZone">
-    <div><strong>Import a local .m3u / .m3u8 file</strong> (parsed locally in your browser)</div>
-    <input type="file" id="m3uInput" accept=".m3u,.m3u8,text/plain,audio/x-mpegurl">
-    <div class="status" id="m3uStatus"></div>
-  </div>
-
-  <label for="blocklist">Extra blocklist (one domain or channel name per line)</label>
-  <textarea id="blocklist" placeholder="example.com&#10;Unwanted Channel"></textarea>
-
-  <label for="hidden">Hidden channels (one channel name per line)</label>
-  <textarea id="hidden" placeholder="Channel Name To Hide"></textarea>
-
-  <label>Custom HTTPS channels</label>
-  <div id="channels"></div>
-  <button type="button" class="ghost" id="addBtn">+ Add channel</button>
-
-  <div class="actions">
-    <button type="button" id="downloadBtn">Download profile.json</button>
-    <button type="button" class="ghost" id="copyBtn">Copy JSON</button>
-  </div>
-
-  <pre id="preview"></pre>
 
   <script>
-    const channelsEl = document.getElementById('channels');
-    const previewEl = document.getElementById('preview');
-    const blocklistEl = document.getElementById('blocklist');
-    const hiddenEl = document.getElementById('hidden');
-    const m3uInput = document.getElementById('m3uInput');
-    const m3uStatus = document.getElementById('m3uStatus');
+    const WALLPAPERS = [
+      { caption: "Tateyama Kurobe Alpine Route", url: "https://bwillou1.github.io/free-your-tv/app/wallpapers/01-tateyama-kurobe-alpine-route.jpg" },
+      { caption: "Lake Pukaki and Aoraki / Mount Cook", url: "https://bwillou1.github.io/free-your-tv/app/wallpapers/02-lake-pukaki.jpg" },
+      { caption: "Lupins at Lake Tekapo", url: "https://bwillou1.github.io/free-your-tv/app/wallpapers/03-lake-tekapo-lupins.png" },
+      { caption: "Tongariro Alpine Crossing", url: "https://bwillou1.github.io/free-your-tv/app/wallpapers/04-tongariro-alpine-crossing.jpg" },
+      { caption: "Aurora Borealis over a Lake", url: "https://bwillou1.github.io/free-your-tv/app/wallpapers/05-aurora-borealis.jpg" },
+      { caption: "Lake Usoriyama at Osorezan", url: "https://bwillou1.github.io/free-your-tv/app/wallpapers/06-osorezan-lake-usoriyama.jpg" },
+      { caption: "Autumn Island on Lake Tahoe", url: "https://bwillou1.github.io/free-your-tv/app/wallpapers/07-lake-tahoe-autumn-island.jpg" },
+      { caption: "Ecola State Park at Sunset", url: "https://bwillou1.github.io/free-your-tv/app/wallpapers/08-ecola-shoreline-sunset.jpg" },
+      { caption: "California Desert Dunes", url: "https://bwillou1.github.io/free-your-tv/app/wallpapers/09-california-desert-dunes.jpg" },
+      { caption: "Deep Winter Fog", url: "https://bwillou1.github.io/free-your-tv/app/wallpapers/10-deep-winter-fog.jpg" },
+      { caption: "Cherry Spring Blossoms", url: "https://bwillou1.github.io/free-your-tv/app/wallpapers/11-cherry-spring-blossoms.jpg" },
+      { caption: "Korean New Year Fireworks", url: "https://bwillou1.github.io/free-your-tv/app/wallpapers/12-korean-new-year-fireworks.jpg" },
+      { caption: "Abstract Music Notes", url: "https://bwillou1.github.io/free-your-tv/app/wallpapers/13-abstract-music-notes.jpg" }
+    ];
 
-    const CREDENTIAL_PARAMS = new Set(['username', 'password', 'pass', 'pwd']);
+    const I18N = {
+      en: {
+        subtitle: "Visual profile.json builder. Zero server, zero fork required.",
+        notice: "<strong>Responsibility and security notice:</strong> Everything runs locally in your browser. Nothing is uploaded to GitHub or any server. You are solely responsible for verifying that every stream you add is legally authorized in your jurisdiction. Official apps enforce StreamGuard (HTTPS streams only, no embedded credentials, no Xtream paths, and no DRM bypass).",
+        appearance: "Appearance & Defaults",
+        region: "Default region",
+        wallpaper: "Wallpaper preview",
+        channelsHeading: "Custom HTTPS Channels",
+        channelsSub: "Drag rows to reorder your TV dock. Click a tile in the preview above to inspect it.",
+        dropText: "<strong>Drop a local .m3u / .m3u8 file here</strong> (parsed locally in your browser)",
+        addBtn: "+ Add channel",
+        resetBtn: "Reset",
+        filters: "Filters & Blocklist",
+        blocklist: "Extra blocklist (domain or channel per line)",
+        hidden: "Hidden channels (one per line)",
+        jsonHeading: "Live profile.json",
+        jsonSub: "This file stays on your device and survives official app updates.",
+        sendHeading: "Send to your TV",
+        copy: "Copy JSON",
+        copied: "Copied!",
+        download: "Download profile.json",
+        guide: "Guide",
+        settings: "Settings",
+        live: "LIVE",
+        now: "NOW",
+        next: "NEXT",
+        morning: "GOOD MORNING",
+        afternoon: "GOOD AFTERNOON",
+        evening: "GOOD EVENING",
+        emptyDock: "Add a custom HTTPS channel or import a local .m3u file to preview it here.",
+        sampleShow: "Preview Broadcast",
+        sampleNext: "Upcoming Program",
+        steps: [
+          "Click <strong>Download profile.json</strong> above.",
+          "<strong>Android TV / Fire TV (v1.0.6+):</strong> Open <em>Settings &gt; Local profile</em> to start the PIN-protected local Wi-Fi page, then upload <code>profile.json</code> from your phone.",
+          "<strong>Roku (v1.0.6+):</strong> Host your <code>profile.json</code> at your own HTTPS URL and enter it in <em>Settings &gt; Local profile</em>.",
+          "Keep getting all official app updates without losing your profile."
+        ]
+      },
+      fr: {
+        subtitle: "Studio visuel pour profile.json. Zéro serveur, aucun fork requis.",
+        notice: "<strong>Avis de responsabilité et de sécurité :</strong> Tout fonctionne localement dans votre navigateur. Rien n'est envoyé sur GitHub ni sur un serveur. Vous êtes seul responsable de vérifier que chaque flux ajouté est légalement autorisé dans votre pays. Les apps officielles gardent StreamGuard actif (flux HTTPS uniquement, sans identifiants, sans Xtream ni contournement DRM).",
+        appearance: "Apparence et préférences",
+        region: "Région par défaut",
+        wallpaper: "Fond d'écran (aperçu)",
+        channelsHeading: "Chaînes HTTPS personnalisées",
+        channelsSub: "Glissez les lignes pour réorganiser votre dock TV. Cliquez sur une tuile ci-dessus pour l'inspecter.",
+        dropText: "<strong>Déposez un fichier local .m3u / .m3u8 ici</strong> (analysé localement dans le navigateur)",
+        addBtn: "+ Ajouter une chaîne",
+        resetBtn: "Réinitialiser",
+        filters: "Filtres et blocklist",
+        blocklist: "Blocklist supplémentaire (domaine ou chaîne par ligne)",
+        hidden: "Chaînes masquées (une par ligne)",
+        jsonHeading: "Aperçu profile.json",
+        jsonSub: "Ce fichier reste sur votre appareil et survit aux mises à jour officielles.",
+        sendHeading: "Envoyer sur votre TV",
+        copy: "Copier le JSON",
+        copied: "Copié !",
+        download: "Télécharger profile.json",
+        guide: "Guide",
+        settings: "Réglages",
+        live: "EN DIRECT",
+        now: "EN COURS",
+        next: "ENSUITE",
+        morning: "BONJOUR",
+        afternoon: "BON APRÈS-MIDI",
+        evening: "BONSOIR",
+        emptyDock: "Ajoutez une chaîne HTTPS ou importez un fichier .m3u local pour voir l'aperçu ici.",
+        sampleShow: "Diffusion en aperçu",
+        sampleNext: "Émission suivante",
+        steps: [
+          "Cliquez sur <strong>Télécharger profile.json</strong> ci-dessus.",
+          "<strong>Android TV / Fire TV (v1.0.6+) :</strong> Ouvrez <em>Réglages &gt; Profil local</em> pour lancer la page Wi-Fi protégée par code PIN, puis envoyez <code>profile.json</code> depuis votre téléphone.",
+          "<strong>Roku (v1.0.6+) :</strong> Placez votre <code>profile.json</code> sur votre propre URL HTTPS et entrez-la dans <em>Réglages &gt; Profil local</em>.",
+          "Continuez de recevoir toutes les mises à jour officielles sans perdre votre profil."
+        ]
+      },
+      es: {
+        subtitle: "Constructor visual de profile.json. Sin servidor, sin fork.",
+        notice: "<strong>Aviso de responsabilidad y seguridad:</strong> Todo se ejecuta localmente en tu navegador. Nada se sube a GitHub ni a ningún servidor. Eres el único responsable de verificar que cada transmisión esté autorizada en tu país. Las apps oficiales mantienen activo StreamGuard (solo HTTPS, sin credenciales, sin Xtream ni DRM).",
+        appearance: "Apariencia y valores",
+        region: "Región predeterminada",
+        wallpaper: "Fondo de pantalla",
+        channelsHeading: "Canales HTTPS personalizados",
+        channelsSub: "Arrastra las filas para ordenar tu dock de TV.",
+        dropText: "<strong>Suelta un archivo local .m3u / .m3u8 aquí</strong> (procesado localmente)",
+        addBtn: "+ Añadir canal",
+        resetBtn: "Restablecer",
+        filters: "Filtros y bloqueo",
+        blocklist: "Lista de bloqueo extra (uno por línea)",
+        hidden: "Canales ocultos (uno por línea)",
+        jsonHeading: "Vista previa profile.json",
+        jsonSub: "Este archivo permanece en tu dispositivo y se conserva en las actualizaciones.",
+        sendHeading: "Enviar a tu TV",
+        copy: "Copiar JSON",
+        copied: "¡Copiado!",
+        download: "Descargar profile.json",
+        guide: "Guía",
+        settings: "Ajustes",
+        live: "EN VIVO",
+        now: "AHORA",
+        next: "SIGUIENTE",
+        morning: "BUENOS DÍAS",
+        afternoon: "BUENAS TARDES",
+        evening: "BUENAS NOCHES",
+        emptyDock: "Añade un canal HTTPS o importa un archivo .m3u local para verlo aquí.",
+        sampleShow: "Emisión de vista previa",
+        sampleNext: "Próximo programa",
+        steps: [
+          "Haz clic en <strong>Descargar profile.json</strong>.",
+          "<strong>Android TV / Fire TV (v1.0.6+):</strong> Abre <em>Ajustes &gt; Perfil local</em> y envía <code>profile.json</code> por Wi-Fi con PIN.",
+          "<strong>Roku (v1.0.6+):</strong> Usa tu propia URL HTTPS en <em>Ajustes &gt; Perfil local</em>.",
+          "Sigue recibiendo todas las actualizaciones oficiales."
+        ]
+      },
+      de: {
+        subtitle: "Visueller profile.json-Editor. Ohne Server, ohne Fork.",
+        notice: "<strong>Verantwortungs- und Sicherheitshinweis:</strong> Alles läuft lokal im Browser. Nichts wird auf GitHub oder einen Server hochgeladen. Du bist allein verantwortlich dafür, dass jeder Stream rechtmäßig ist. Offizielle Apps behalten StreamGuard aktiv (nur HTTPS, keine Zugangsdaten, kein Xtream, kein DRM-Bypass).",
+        appearance: "Design & Standards",
+        region: "Standardregion",
+        wallpaper: "Hintergrundvorschau",
+        channelsHeading: "Eigene HTTPS-Sender",
+        channelsSub: "Ziehe Zeilen, um dein TV-Dock neu zu sortieren.",
+        dropText: "<strong>Lokale .m3u / .m3u8 Datei hier ablegen</strong> (lokal im Browser)",
+        addBtn: "+ Sender hinzufügen",
+        resetBtn: "Zurücksetzen",
+        filters: "Filter & Sperrliste",
+        blocklist: "Zusätzliche Sperrliste (einer pro Zeile)",
+        hidden: "Versteckte Sender (einer pro Zeile)",
+        jsonHeading: "Live profile.json",
+        jsonSub: "Diese Datei bleibt auf deinem Gerät und überlebt offizielle Updates.",
+        sendHeading: "An TV senden",
+        copy: "JSON kopieren",
+        copied: "Kopiert!",
+        download: "profile.json herunterladen",
+        guide: "Programm",
+        settings: "Einstellungen",
+        live: "LIVE",
+        now: "JETZT",
+        next: "DANACH",
+        morning: "GUTEN MORGEN",
+        afternoon: "GUTEN TAG",
+        evening: "GUTEN ABEND",
+        emptyDock: "Füge einen HTTPS-Sender hinzu oder importiere eine lokale .m3u-Datei.",
+        sampleShow: "Vorschau-Sendung",
+        sampleNext: "Nächste Sendung",
+        steps: [
+          "Klicke auf <strong>profile.json herunterladen</strong>.",
+          "<strong>Android TV / Fire TV (v1.0.6+):</strong> Öffne <em>Einstellungen &gt; Lokales Profil</em> und sende <code>profile.json</code> per WLAN mit PIN.",
+          "<strong>Roku (v1.0.6+):</strong> Gib deine eigene HTTPS-URL unter <em>Einstellungen &gt; Lokales Profil</em> ein.",
+          "Erhalte weiterhin alle offiziellen App-Updates."
+        ]
+      }
+    };
+
+    const CREDENTIAL_PARAMS = new Set(["username", "password", "pass", "pwd"]);
+    const DRM_WORDS = ["drm", "license", "widevine", "playready", "fairplay", "clearkey", "streamingkeydelivery"];
     const XTREAM_RE = /(?:\/(get|player_api|panel_api)\.php$|^\/(live|movie|series)\/[^/]+\/[^/]+\/\d+)/i;
+
+    const state = {
+      locale: (navigator.language || "en").slice(0, 2),
+      region: "CA",
+      wallpaperIndex: 0,
+      channels: [
+        { name: "", url: "", category: "general", logo: "" }
+      ],
+      selectedDockIdx: 0,
+      dragIdx: -1
+    };
+    if (!I18N[state.locale]) state.locale = "en";
+
+    const $ = id => document.getElementById(id);
 
     function isSafeHttpsUrl(raw) {
       try {
-        const u = new URL(raw.trim());
-        if (u.protocol !== 'https:') return false;
+        const u = new URL(String(raw || "").trim());
+        if (u.protocol !== "https:") return false;
         if (u.username || u.password) return false;
         if (XTREAM_RE.test(u.pathname)) return false;
+        const lower = raw.toLowerCase();
+        if (DRM_WORDS.some(w => lower.includes(w))) return false;
         for (const k of u.searchParams.keys()) {
           if (CREDENTIAL_PARAMS.has(k.toLowerCase())) return false;
         }
@@ -78,118 +701,277 @@
       }
     }
 
-    function escapeAttr(val) {
-      return String(val || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    function escapeHtml(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    function addRow(name = '', url = '', category = 'general', logo = '') {
-      const row = document.createElement('div');
-      row.className = 'row';
-      row.dataset.logo = logo || '';
-      row.innerHTML = `<input placeholder="Name" value="${escapeAttr(name)}"><input placeholder="https://.../stream.m3u8" value="${escapeAttr(url)}"><input placeholder="Category" value="${escapeAttr(category)}"><button type="button" class="ghost">X</button>`;
-      row.querySelector('button').onclick = () => { row.remove(); update(); };
-      row.querySelectorAll('input').forEach(i => i.addEventListener('input', update));
-      channelsEl.appendChild(row);
-      update();
+    function populateWallpapers() {
+      const sel = $("wallpaperSelect");
+      sel.innerHTML = WALLPAPERS.map((w, i) => `<option value="${i}">${escapeHtml(w.caption)}</option>`).join("");
+      sel.value = String(state.wallpaperIndex);
     }
 
-    function parseM3u(text) {
-      const lines = text.split(/\r?\n/);
-      let pendingName = '';
-      let pendingCategory = 'general';
-      let pendingLogo = '';
-      let added = 0;
-      let skipped = 0;
-
-      for (const rawLine of lines) {
-        const line = rawLine.trim();
-        if (!line) continue;
-        if (line.startsWith('#EXTINF:')) {
-          const comma = line.lastIndexOf(',');
-          pendingName = comma >= 0 ? line.slice(comma + 1).trim() : '';
-          const gMatch = line.match(/group-title="([^"]*)"/i);
-          pendingCategory = gMatch && gMatch[1].trim() ? gMatch[1].trim().toLowerCase() : 'general';
-          const lMatch = line.match(/tvg-logo="([^"]*)"/i);
-          pendingLogo = lMatch && lMatch[1].trim().startsWith('https://') && !lMatch[1].trim().toLowerCase().endsWith('.svg')
-            ? lMatch[1].trim()
-            : '';
-          continue;
-        }
-        if (line.startsWith('#')) continue;
-        if (!isSafeHttpsUrl(line)) {
-          skipped++;
-        } else {
-          const name = pendingName || new URL(line).hostname;
-          addRow(name, line, pendingCategory, pendingLogo);
-          added++;
-        }
-        pendingName = '';
-        pendingCategory = 'general';
-        pendingLogo = '';
+    function updateClock() {
+      const loc = state.locale;
+      const tr = I18N[loc];
+      const now = new Date();
+      const h = now.getHours();
+      $("tvGreeting").textContent = h < 12 ? tr.morning : h < 18 ? tr.afternoon : tr.evening;
+      try {
+        $("tvClock").textContent = new Intl.DateTimeFormat(loc, { hour: "2-digit", minute: "2-digit" }).format(now);
+        $("tvDate").textContent = new Intl.DateTimeFormat(loc, { weekday: "short", day: "numeric", month: "short" }).format(now).toUpperCase();
+      } catch {
+        $("tvClock").textContent = now.toTimeString().slice(0, 5);
       }
-      return { added, skipped };
     }
 
-    m3uInput.addEventListener('change', () => {
-      const file = m3uInput.files && m3uInput.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const { added, skipped } = parseM3u(String(reader.result || ''));
-        m3uStatus.textContent = `Imported ${added} HTTPS stream(s). Skipped ${skipped} non-HTTPS or restricted entry/entries.`;
-      };
-      reader.readAsText(file);
-    });
+    function applyLanguage() {
+      const tr = I18N[state.locale];
+      document.documentElement.lang = state.locale;
+      $("langSelect").value = state.locale;
+      $("uiSubtitle").textContent = tr.subtitle;
+      $("uiNotice").innerHTML = tr.notice;
+      $("uiAppearance").textContent = tr.appearance;
+      $("uiRegionLabel").textContent = tr.region;
+      $("uiWallpaperLabel").textContent = tr.wallpaper;
+      $("uiChannelsHeading").textContent = tr.channelsHeading;
+      $("uiChannelsSub").textContent = tr.channelsSub;
+      $("uiDropText").innerHTML = tr.dropText;
+      $("addBtn").textContent = tr.addBtn;
+      $("resetBtn").textContent = tr.resetBtn;
+      $("uiFilterHeading").textContent = tr.filters;
+      $("uiBlocklistLabel").textContent = tr.blocklist;
+      $("uiHiddenLabel").textContent = tr.hidden;
+      $("uiJsonHeading").textContent = tr.jsonHeading;
+      $("uiJsonSub").textContent = tr.jsonSub;
+      $("uiSendHeading").textContent = tr.sendHeading;
+      $("copyBtn").textContent = tr.copy;
+      $("downloadBtn").textContent = tr.download;
+      $("tvGuidePill").textContent = tr.guide;
+      $("tvSettingsPill").textContent = tr.settings;
+      $("tvEpgTag").textContent = `${tr.now} · 10:00 - 11:00`;
+      $("tvEpgTitle").textContent = tr.sampleShow;
+      $("tvEpgNext").textContent = `${tr.next} 11:00 · ${tr.sampleNext}`;
+      $("uiSteps").innerHTML = tr.steps.map(s => `<li>${s}</li>`).join("");
+      updateClock();
+      renderPreview();
+    }
 
     function lines(val) {
       return val.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     }
 
     function buildObject() {
-      const customChannels = [];
-      channelsEl.querySelectorAll('.row').forEach(row => {
-        const inputs = row.querySelectorAll('input');
-        const name = inputs[0].value.trim();
-        const url = inputs[1].value.trim();
-        const category = inputs[2].value.trim() || 'general';
-        const logo = row.dataset.logo || '';
-        if (name && isSafeHttpsUrl(url)) {
-          const entry = { name, url, category };
-          if (logo) entry.logo = logo;
-          customChannels.push(entry);
-        }
-      });
+      const customChannels = state.channels
+        .filter(c => c.name.trim() && isSafeHttpsUrl(c.url))
+        .map(c => {
+          const entry = {
+            name: c.name.trim(),
+            url: c.url.trim(),
+            category: (c.category || "general").trim().toLowerCase()
+          };
+          if (c.logo && c.logo.startsWith("https://") && !c.logo.toLowerCase().endsWith(".svg")) {
+            entry.logo = c.logo.trim();
+          }
+          return entry;
+        });
+
       return {
-        extraBlocklist: lines(blocklistEl.value),
-        hiddenChannels: lines(hiddenEl.value),
+        defaults: {
+          locale: state.locale,
+          region: state.region,
+          wallpaperIndex: state.wallpaperIndex
+        },
+        extraBlocklist: lines($("blocklist").value),
+        hiddenChannels: lines($("hidden").value),
         customChannels
       };
     }
 
-    function update() {
-      previewEl.textContent = JSON.stringify(buildObject(), null, 2);
+    function renderChannels() {
+      const listEl = $("channels");
+      listEl.innerHTML = "";
+      state.channels.forEach((ch, idx) => {
+        const row = document.createElement("div");
+        row.className = "ch-row";
+        row.draggable = true;
+        row.innerHTML = `
+          <div class="ch-handle" title="Drag">⋮⋮</div>
+          <input placeholder="Name" value="${escapeHtml(ch.name)}" data-field="name">
+          <input placeholder="https://.../stream.m3u8" value="${escapeHtml(ch.url)}" data-field="url">
+          <input placeholder="general" value="${escapeHtml(ch.category)}" data-field="category">
+          <div class="ch-btns">
+            <button type="button" class="ghost small" data-act="up" title="Up">↑</button>
+            <button type="button" class="ghost small" data-act="down" title="Down">↓</button>
+            <button type="button" class="ghost small" data-act="del" title="Remove">×</button>
+          </div>
+        `;
+        row.querySelectorAll("input").forEach(inp => {
+          inp.addEventListener("input", () => {
+            state.channels[idx][inp.dataset.field] = inp.value;
+            renderPreview();
+          });
+        });
+        row.querySelector('[data-act="up"]').onclick = () => moveChannel(idx, idx - 1);
+        row.querySelector('[data-act="down"]').onclick = () => moveChannel(idx, idx + 1);
+        row.querySelector('[data-act="del"]').onclick = () => {
+          state.channels.splice(idx, 1);
+          if (state.selectedDockIdx >= state.channels.length) state.selectedDockIdx = Math.max(0, state.channels.length - 1);
+          renderChannels();
+          renderPreview();
+        };
+        row.addEventListener("dragstart", () => { state.dragIdx = idx; row.classList.add("is-dragging"); });
+        row.addEventListener("dragend", () => { state.dragIdx = -1; row.classList.remove("is-dragging"); });
+        row.addEventListener("dragover", e => e.preventDefault());
+        row.addEventListener("drop", e => {
+          e.preventDefault();
+          if (state.dragIdx >= 0 && state.dragIdx !== idx) {
+            moveChannel(state.dragIdx, idx);
+          }
+        });
+        listEl.appendChild(row);
+      });
     }
 
-    document.getElementById('addBtn').onclick = () => addRow();
-    blocklistEl.addEventListener('input', update);
-    hiddenEl.addEventListener('input', update);
+    function moveChannel(from, to) {
+      if (to < 0 || to >= state.channels.length) return;
+      const [item] = state.channels.splice(from, 1);
+      state.channels.splice(to, 0, item);
+      state.selectedDockIdx = to;
+      renderChannels();
+      renderPreview();
+    }
 
-    document.getElementById('downloadBtn').onclick = () => {
-      const blob = new Blob([JSON.stringify(buildObject(), null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
+    function renderPreview() {
+      const tr = I18N[state.locale];
+      const wp = WALLPAPERS[state.wallpaperIndex] || WALLPAPERS[0];
+      $("tvBg").style.backgroundImage = `url("${wp.url}")`;
+      $("tvWpCaption").textContent = wp.caption;
+
+      const obj = buildObject();
+      $("preview").textContent = JSON.stringify(obj, null, 2);
+      $("channelCount").textContent = String(obj.customChannels.length);
+
+      const dock = $("tvDock");
+      dock.innerHTML = "";
+      const previewItems = state.channels.filter(c => c.name.trim());
+      if (previewItems.length === 0) {
+        dock.innerHTML = `<div class="tv-empty-dock">${escapeHtml(tr.emptyDock)}</div>`;
+        $("tvHeroTitle").textContent = "FreeYourTV";
+        $("tvHeroMeta").innerHTML = `<span class="tv-live-dot">${escapeHtml(tr.live)}</span> · ${escapeHtml(state.region)} · General`;
+        return;
+      }
+
+      if (state.selectedDockIdx >= previewItems.length) state.selectedDockIdx = 0;
+      previewItems.forEach((ch, idx) => {
+        const card = document.createElement("div");
+        card.className = "tv-card" + (idx === state.selectedDockIdx ? " is-active" : "");
+        const hasLogo = ch.logo && ch.logo.startsWith("https://") && !ch.logo.toLowerCase().endsWith(".svg");
+        card.innerHTML = `${hasLogo ? `<img src="${escapeHtml(ch.logo)}" alt="" onerror="this.style.display='none'">` : ""}<div class="tv-card-label">${escapeHtml(ch.name)}</div>`;
+        card.onclick = () => {
+          state.selectedDockIdx = idx;
+          renderPreview();
+        };
+        dock.appendChild(card);
+      });
+
+      const active = previewItems[state.selectedDockIdx];
+      $("tvHeroTitle").textContent = active.name;
+      const cat = (active.category || "general").replace(/^\w/, m => m.toUpperCase());
+      $("tvHeroMeta").innerHTML = `<span class="tv-live-dot">${escapeHtml(tr.live)}</span> · ${escapeHtml(state.region)} · ${escapeHtml(cat)}`;
+    }
+
+    function parseM3u(text) {
+      const rows = text.split(/\r?\n/);
+      let pendingName = "", pendingCat = "general", pendingLogo = "";
+      let added = 0, skipped = 0;
+      // Remove blank starter row before importing
+      if (state.channels.length === 1 && !state.channels[0].name.trim() && !state.channels[0].url.trim()) {
+        state.channels = [];
+      }
+      for (const raw of rows) {
+        const line = raw.trim();
+        if (!line) continue;
+        if (line.startsWith("#EXTINF:")) {
+          const comma = line.lastIndexOf(",");
+          pendingName = comma >= 0 ? line.slice(comma + 1).trim() : "";
+          const g = line.match(/group-title="([^"]*)"/i);
+          pendingCat = g && g[1].trim() ? g[1].trim().toLowerCase() : "general";
+          const l = line.match(/tvg-logo="([^"]*)"/i);
+          pendingLogo = l && l[1].trim().startsWith("https://") && !l[1].trim().toLowerCase().endsWith(".svg") ? l[1].trim() : "";
+          continue;
+        }
+        if (line.startsWith("#")) continue;
+        if (!isSafeHttpsUrl(line)) {
+          skipped++;
+        } else {
+          state.channels.push({
+            name: pendingName || new URL(line).hostname,
+            url: line,
+            category: pendingCat,
+            logo: pendingLogo
+          });
+          added++;
+        }
+        pendingName = ""; pendingCat = "general"; pendingLogo = "";
+      }
+      renderChannels();
+      renderPreview();
+      return { added, skipped };
+    }
+
+    function handleFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const { added, skipped } = parseM3u(String(reader.result || ""));
+        $("m3uStatus").textContent = `Imported ${added} HTTPS stream(s). Skipped ${skipped} non-HTTPS or restricted entry/entries.`;
+      };
+      reader.readAsText(file);
+    }
+
+    $("langSelect").addEventListener("change", e => { state.locale = e.target.value; applyLanguage(); });
+    $("regionSelect").addEventListener("change", e => { state.region = e.target.value; renderPreview(); });
+    $("wallpaperSelect").addEventListener("change", e => { state.wallpaperIndex = Number(e.target.value) || 0; renderPreview(); });
+    $("blocklist").addEventListener("input", renderPreview);
+    $("hidden").addEventListener("input", renderPreview);
+    $("addBtn").onclick = () => { state.channels.push({ name: "", url: "", category: "general", logo: "" }); renderChannels(); renderPreview(); };
+    $("resetBtn").onclick = () => {
+      state.channels = [{ name: "", url: "", category: "general", logo: "" }];
+      $("blocklist").value = "";
+      $("hidden").value = "";
+      $("m3uStatus").textContent = "";
+      renderChannels();
+      renderPreview();
+    };
+    $("m3uInput").addEventListener("change", e => handleFile(e.target.files && e.target.files[0]));
+    const dropZone = $("dropZone");
+    dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.classList.add("is-drag"); });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("is-drag"));
+    dropZone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropZone.classList.remove("is-drag");
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      handleFile(file);
+    });
+    $("downloadBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(buildObject(), null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = 'profile.json';
+      a.download = "profile.json";
       a.click();
     };
-
-    document.getElementById('copyBtn').onclick = async () => {
+    $("copyBtn").onclick = async () => {
       await navigator.clipboard.writeText(JSON.stringify(buildObject(), null, 2));
-      const btn = document.getElementById('copyBtn');
-      btn.textContent = 'Copied!';
-      setTimeout(() => { btn.textContent = 'Copy JSON'; }, 1500);
+      const tr = I18N[state.locale];
+      $("copyBtn").textContent = tr.copied;
+      setTimeout(() => { $("copyBtn").textContent = tr.copy; }, 1500);
     };
 
-    addRow();
+    populateWallpapers();
+    renderChannels();
+    applyLanguage();
+    setInterval(updateClock, 30000);
   </script>
 </body>
 </html>
