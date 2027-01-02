@@ -347,6 +347,11 @@
       color: #d4d4d8;
       font-weight: 500;
     }
+    .badge.ok { background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .badge.warn { background: rgba(234, 179, 8, 0.16); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.35); }
+    .ch-reason { grid-column: 2 / -1; font-size: 11px; color: #fde047; padding: 0 2px; }
+    .ch-row.is-blocked { border-color: rgba(234, 179, 8, 0.45); background: #1a1810; }
+    .ch-row-top { display: contents; }
   </style>
 </head>
 <body>
@@ -361,6 +366,7 @@
         </div>
       </div>
       <div class="topbar-actions">
+        <span class="badge ok" id="shieldBadge">Shield loading...</span>
         <select id="langSelect" aria-label="Language">
           <option value="en">English</option>
           <option value="fr">Français</option>
@@ -458,6 +464,8 @@
           <div class="ch-list" id="channels"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button type="button" class="ghost" id="addBtn">+ Add channel</button>
+            <button type="button" class="ghost" id="importProfileBtn">Import profile.json</button>
+            <input type="file" id="profileFileInput" accept=".json,application/json" style="display:none">
             <button type="button" class="ghost" id="resetBtn">Reset</button>
           </div>
         </div>
@@ -667,8 +675,12 @@
     };
 
     const CREDENTIAL_PARAMS = new Set(["username", "password", "pass", "pwd"]);
+    const PRIVATE_TOKEN_PARAMS = new Set(["hdnea", "hdnts", "edgeauth", "k_sig", "key-pair-id", "policy", "signature"]);
     const DRM_WORDS = ["drm", "license", "widevine", "playready", "fairplay", "clearkey", "streamingkeydelivery"];
     const XTREAM_RE = /(?:\/(get|player_api|panel_api)\.php$|^\/(live|movie|series)\/[^/]+\/[^/]+\/\d+)/i;
+
+    const blockedDomains = new Set();
+    const blockedNames = new Set();
 
     const state = {
       locale: (navigator.language || "en").slice(0, 2),
@@ -684,21 +696,95 @@
 
     const $ = id => document.getElementById(id);
 
-    function isSafeHttpsUrl(raw) {
-      try {
-        const u = new URL(String(raw || "").trim());
-        if (u.protocol !== "https:") return false;
-        if (u.username || u.password) return false;
-        if (XTREAM_RE.test(u.pathname)) return false;
-        const lower = raw.toLowerCase();
-        if (DRM_WORDS.some(w => lower.includes(w))) return false;
-        for (const k of u.searchParams.keys()) {
-          if (CREDENTIAL_PARAMS.has(k.toLowerCase())) return false;
-        }
-        return true;
-      } catch {
-        return false;
+    function normalizeKey(val) {
+      return String(val || "")
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    }
+
+    function isPrivateHost(host) {
+      const h = String(host || "").trim().toLowerCase().replace(/^\[|\]$/g, "");
+      if (!h) return true;
+      if (h === "localhost" || h.endsWith(".localhost") || h.endsWith(".local") ||
+          h === "0.0.0.0" || h === "::1" || h === "::" ||
+          h.startsWith("fe80:") || h.startsWith("fc") || h.startsWith("fd")) return true;
+      const v4 = h.startsWith("::ffff:") ? h.slice(7) : h;
+      if (/^(?:0x[0-9a-f]+|\d+)$/.test(v4)) return true;
+      const parts = v4.split(".");
+      if (parts.length === 4 && parts.every(p => /^\d+$/.test(p) && Number(p) <= 255)) {
+        const [a, b] = parts.map(Number);
+        if (a === 10 || a === 127 || a === 0) return true;
+        if (a === 192 && b === 168) return true;
+        if (a === 169 && b === 254) return true;
+        if (a === 172 && b >= 16 && b <= 31) return true;
       }
+      return false;
+    }
+
+    function getStreamRejection(rawUrl, channelName = "") {
+      const trimmed = String(rawUrl || "").trim();
+      if (!trimmed) return "Empty URL";
+      let u;
+      try { u = new URL(trimmed); } catch { return "Invalid URL"; }
+      if (u.protocol !== "https:") return "HTTPS required";
+      if (u.username || u.password) return "Embedded credentials blocked";
+      if (isPrivateHost(u.hostname)) return "Private/local host blocked";
+      const host = u.hostname.toLowerCase();
+      for (const dom of blockedDomains) {
+        if (host === dom || host.endsWith("." + dom)) return "Blocked domain (" + dom + ")";
+      }
+      if (channelName && blockedNames.has(normalizeKey(channelName))) {
+        return "Channel on blocklist";
+      }
+      const lower = trimmed.toLowerCase();
+      if (DRM_WORDS.some(w => lower.includes(w))) return "DRM/license URL blocked";
+      const path = u.pathname.toLowerCase();
+      if (/\.(mp4|mkv|html|htm)$/.test(path)) return "Non-HLS/VOD file blocked";
+      if (XTREAM_RE.test(path)) return "Xtream path blocked";
+      for (const k of u.searchParams.keys()) {
+        const lk = k.toLowerCase();
+        if (CREDENTIAL_PARAMS.has(lk)) return "Credential param blocked";
+        if (PRIVATE_TOKEN_PARAMS.has(lk)) return "Private token param blocked";
+      }
+      return null;
+    }
+
+    function isSafeHttpsUrl(raw, name = "") {
+      return getStreamRejection(raw, name) === null;
+    }
+
+    async function loadBlocklists() {
+      const sources = [
+        "./blocklist.json",
+        "https://iptv-org.github.io/api/blocklist.json"
+      ];
+      for (const src of sources) {
+        try {
+          const res = await fetch(src, { cache: "no-store" });
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            for (const item of data) {
+              if (!item || typeof item !== "object") continue;
+              if (item.domain) blockedDomains.add(String(item.domain).trim().toLowerCase().replace(/^\./, ""));
+              if (item.channel) {
+                const nk = normalizeKey(item.channel);
+                if (nk) blockedNames.add(nk);
+              }
+            }
+          }
+        } catch {
+          // Offline or blocked; built-in StreamGuard rules remain active
+        }
+      }
+      const total = blockedDomains.size + blockedNames.size;
+      const badge = $("shieldBadge");
+      badge.textContent = total > 0 ? `StreamGuard · ${total} blocked` : "StreamGuard active";
+      renderChannels();
+      renderPreview();
     }
 
     function escapeHtml(s) {
@@ -763,7 +849,7 @@
 
     function buildObject() {
       const customChannels = state.channels
-        .filter(c => c.name.trim() && isSafeHttpsUrl(c.url))
+        .filter(c => c.name.trim() && isSafeHttpsUrl(c.url, c.name))
         .map(c => {
           const entry = {
             name: c.name.trim(),
@@ -792,8 +878,9 @@
       const listEl = $("channels");
       listEl.innerHTML = "";
       state.channels.forEach((ch, idx) => {
+        const reason = ch.url.trim() ? getStreamRejection(ch.url, ch.name) : null;
         const row = document.createElement("div");
-        row.className = "ch-row";
+        row.className = "ch-row" + (reason ? " is-blocked" : "");
         row.draggable = true;
         row.innerHTML = `
           <div class="ch-handle" title="Drag">⋮⋮</div>
@@ -805,10 +892,24 @@
             <button type="button" class="ghost small" data-act="down" title="Down">↓</button>
             <button type="button" class="ghost small" data-act="del" title="Remove">×</button>
           </div>
+          ${reason ? `<div class="ch-reason">Skipped by StreamGuard: ${escapeHtml(reason)}</div>` : ""}
         `;
         row.querySelectorAll("input").forEach(inp => {
           inp.addEventListener("input", () => {
             state.channels[idx][inp.dataset.field] = inp.value;
+            const nextReason = state.channels[idx].url.trim() ? getStreamRejection(state.channels[idx].url, state.channels[idx].name) : null;
+            row.classList.toggle("is-blocked", Boolean(nextReason));
+            let reasonEl = row.querySelector(".ch-reason");
+            if (nextReason) {
+              if (!reasonEl) {
+                reasonEl = document.createElement("div");
+                reasonEl.className = "ch-reason";
+                row.appendChild(reasonEl);
+              }
+              reasonEl.textContent = "Skipped by StreamGuard: " + nextReason;
+            } else if (reasonEl) {
+              reasonEl.remove();
+            }
             renderPreview();
           });
         });
@@ -902,7 +1003,7 @@
           continue;
         }
         if (line.startsWith("#")) continue;
-        if (!isSafeHttpsUrl(line)) {
+        if (!isSafeHttpsUrl(line, pendingName)) {
           skipped++;
         } else {
           state.channels.push({
@@ -936,6 +1037,41 @@
     $("blocklist").addEventListener("input", renderPreview);
     $("hidden").addEventListener("input", renderPreview);
     $("addBtn").onclick = () => { state.channels.push({ name: "", url: "", category: "general", logo: "" }); renderChannels(); renderPreview(); };
+    $("importProfileBtn").onclick = () => $("profileFileInput").click();
+    $("profileFileInput").addEventListener("change", e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          if (parsed.defaults) {
+            if (parsed.defaults.locale && I18N[parsed.defaults.locale]) state.locale = parsed.defaults.locale;
+            if (parsed.defaults.region) { state.region = parsed.defaults.region; $("regionSelect").value = state.region; }
+            if (Number.isInteger(parsed.defaults.wallpaperIndex) && parsed.defaults.wallpaperIndex >= 0 && parsed.defaults.wallpaperIndex < WALLPAPERS.length) {
+              state.wallpaperIndex = parsed.defaults.wallpaperIndex;
+              $("wallpaperSelect").value = String(state.wallpaperIndex);
+            }
+          }
+          if (Array.isArray(parsed.extraBlocklist)) $("blocklist").value = parsed.extraBlocklist.join("\n");
+          if (Array.isArray(parsed.hiddenChannels)) $("hidden").value = parsed.hiddenChannels.join("\n");
+          if (Array.isArray(parsed.customChannels)) {
+            state.channels = parsed.customChannels.map(c => ({
+              name: String(c.name || ""),
+              url: String(c.url || ""),
+              category: String(c.category || "general"),
+              logo: String(c.logo || "")
+            }));
+          }
+          renderChannels();
+          applyLanguage();
+          $("m3uStatus").textContent = "Loaded existing profile.json.";
+        } catch {
+          $("m3uStatus").textContent = "Could not parse profile.json.";
+        }
+      };
+      reader.readAsText(file);
+    });
     $("resetBtn").onclick = () => {
       state.channels = [{ name: "", url: "", category: "general", logo: "" }];
       $("blocklist").value = "";
@@ -971,6 +1107,7 @@
     populateWallpapers();
     renderChannels();
     applyLanguage();
+    loadBlocklists();
     setInterval(updateClock, 30000);
   </script>
 </body>
