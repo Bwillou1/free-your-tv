@@ -30,6 +30,16 @@ export interface TvPairingControllerOptions {
 }
 
 const MAX_COMMAND_AGE_SECONDS = 300;
+const DEFAULT_PAIR_TOKEN_TTL_MS = 60 * 60 * 1000; // 60 minutes
+
+function tokensEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
 
 function hasTag(event: NostrEvent, name: string, value: string): boolean {
   return event.tags.some((tag) => tag[0] === name && tag[1] === value);
@@ -53,12 +63,13 @@ function isPhoneMessage(message: SyncMessage): boolean {
 
 /** TV-side Nostr identity, pairing authorization, and persistent state owner. */
 export class TvPairingController {
-  readonly payload: PairingPayload;
+  payload: PairingPayload;
   private readonly identity = loadOrCreateTvIdentity();
   private readonly signaling: NostrSignaling;
   private readonly statusListeners = new Set<(status: PairingStatus) => void>();
   private state: TvSyncState;
   private remotePublicKey: string | null = null;
+  private pairTokenExpiresAt: number;
   private lastStateEventAt = 0;
   private status: PairingStatus = 'connecting';
   private started = false;
@@ -67,6 +78,7 @@ export class TvPairingController {
 
   constructor(private readonly options: TvPairingControllerOptions) {
     this.payload = createPairingPayload(this.identity.publicKey);
+    this.pairTokenExpiresAt = Date.now() + DEFAULT_PAIR_TOKEN_TTL_MS;
     this.state = options.initialState ?? loadTvSyncState() ?? emptyTvSyncState();
     if (!this.state.settings) {
       this.state = { ...this.state, settings: { ...DEFAULT_PREFERENCES } };
@@ -130,6 +142,18 @@ export class TvPairingController {
     }
   }
 
+  /**
+   * Immediately disconnects any paired phone and rotates the QR pairing token
+   * so previously photographed/shared QR codes can no longer control the TV.
+   */
+  revokePairing(): PairingPayload {
+    this.remotePublicKey = null;
+    this.payload = createPairingPayload(this.identity.publicKey);
+    this.pairTokenExpiresAt = Date.now() + DEFAULT_PAIR_TOKEN_TTL_MS;
+    if (!this.closed) this.setStatus('waiting');
+    return this.payload;
+  }
+
   close(): void {
     if (this.closed) return;
     this.closed = true;
@@ -156,9 +180,19 @@ export class TvPairingController {
     if (!isNostrEnvelope(payload) || !isSyncMessage(payload.message) || !isPhoneMessage(payload.message)) return;
 
     const message = payload.message;
-    // The QR capability is required for every command, not only the first one.
-    // A new ephemeral phone identity can pair again with the same QR token.
-    if (payload.token !== this.payload.pairToken) return;
+    // Reject expired QR pairing tokens so a past visitor cannot keep controlling
+    // the TV remotely after leaving the room.
+    if (Date.now() > this.pairTokenExpiresAt) {
+      if (this.remotePublicKey !== null) {
+        this.remotePublicKey = null;
+        this.setStatus('waiting');
+      }
+      return;
+    }
+    // Constant-time capability check required for every incoming phone message.
+    if (!tokensEqual(payload.token, this.payload.pairToken)) return;
+    // Lock the active session to the first paired phone until explicitly revoked.
+    if (this.remotePublicKey !== null && this.remotePublicKey !== senderPublicKey) return;
     const isNewPair = this.remotePublicKey !== senderPublicKey;
     if (isNewPair) {
       this.remotePublicKey = senderPublicKey;
